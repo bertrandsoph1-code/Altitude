@@ -1,7 +1,10 @@
 'use strict';
-/* Grades et prestiges. Le grade mesure le travail réussi, pas le niveau scolaire (voir « Mes niveaux »).
-   seuils : points pour atteindre chaque grade. prestige : [notions confirmées, nombre de matières] demandés en plus du dernier grade. */
-const REGLE_GRADES = { seuils: [0, 25, 65, 125, 200, 300, 415, 550, 710, 900, 1110, 1350], maitrise: 30, confirme: 60, boss: 120, jour: 30, crocs: 20, prestige: [[4, 3], [10, 4], [18, 5], [28, 5], [40, 6]], crocsPrestige: 300, enigme: 40 };
+/* Une seule échelle : 10 prestiges, 4 étapes dans chacun. Le personnage grandit à chaque prestige, et seul le travail le fait grandir.
+   Le prestige mesure le travail réussi, pas le niveau scolaire (voir « Mes étoiles »).
+   seuils : points, depuis le début, pour chaque prestige. preuves : notions confirmées ou revues plusieurs jours après, depuis le début.
+     prixPoint : Crocs par point manquant, seulement à la dernière étape.
+   par : 'enfant' = tous les personnages de l'enfant ont le même prestige ; 'perso' = chaque personnage part de zéro. revoir : délais, en jours, entre deux vérifications d'une notion confirmée. */
+const REGLE_GRADES = { seuils: [0, 1500, 5000, 9000, 12000, 14000, 15500, 17000, 18000, 18900, 19900], preuves: [0, 1, 12, 35, 60, 85, 110, 130, 145, 160, 180], etapes: 4, par: 'enfant', maitrise: 30, confirme: 60, revu: 40, revoir: [21, 45, 60], boss: 120, jour: 30, prixPoint: 8, enigme: 40 };
 /* nom, symbole (dans un carré de 60 centré en 0,0) */
 const GRADES = [
   ['Promeneur', '<path d="M-16-18h16v20l16 6v12h-32z" fill="#a86a32"/><path d="M-16 14h32" fill="none"/>'],
@@ -14,13 +17,10 @@ const GRADES = [
   ['Bâtisseur de refuge', '<path d="M-20 20V-2h40v22z" fill="#a86a32"/><path d="M-27 0L0-24 27 0z" fill="#e0233f"/><path d="M-6 20V6H6v14z" fill="#ffd21f"/>'],
   ['Dompteur de tempête', '<path d="M-20 0q-4-16 12-16 10-12 22 0 14 2 8 16z" fill="#fff"/><path d="M4 2L-8 14H2l-4 12L12 10H2z" fill="#ffd21f"/>'],
   ['Maître des glaces', '<path d="M0-24V24M-21-12L21 12M-21 12L21-12M-7-20l7 7 7-7M-7 20l7-7 7 7" fill="none" stroke="#1b6fa8" stroke-width="5"/>'],
-  ['Gardien des cimes', '<path d="M-28 20L-10-10 0 6 10-16 28 20z" fill="#5b6fb0"/><path d="M10-16l7 14-7-3-5 4z" fill="#fff"/><path d="M-22-14q6-8 11 0 5-8 11 0" fill="none"/>'],
   ['Légende du sommet', '<path d="M-26 22L0-10 26 22z" fill="#33406b"/><path d="M0-10l10 12-6-1-4 4-4-4-6 1z" fill="#fff"/><path d="M0-32l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#ffd21f"/>']
 ];
-const METAUX = [['#c98a4b', '#f0c08a'], ['#9fb0d6', '#e8eefb'], ['#e8a800', '#ffe98a'], ['#35a8d8', '#c9f3ff']]; // un métal pour 3 grades
-const PRESTIGES = [['Premier sommet', '#e0233f'], ['Crête d’argent', '#8d9bc4'], ['Aiguille d’or', '#ffb400'], ['Dôme de glace', '#35c3ee'], ['Toit du monde', '#9b4dff']];
-const INSIGNE = (i, p = 0) => { const [a, b] = METAUX[Math.min(3, Math.floor(i / 3))], c = p ? PRESTIGES[p - 1][1] : ''; return `<svg viewBox="-60 -66 120 132" class="insigne" aria-hidden="true"><g ${T5}>${p ? `<path d="M0-62L54-31V31L0 62-54 31V-31z" fill="${c}"/>` : ''}<path d="M0-50L44-25V25L0 50-44 25V-25z" fill="${a}"/><path d="M0-39L34-19V19L0 39-34 19V-19z" fill="${b}" stroke="none"/><g transform="scale(.86)">${GRADES[i][1]}</g>${[...Array(i % 3 + 1)].map((_, k) => `<circle cx="${(k - i % 3 / 2) * 14}" cy="45" r="5" fill="#fff"/>`).join('')}</g></svg>`; };
-const EMBLEME = p => `<svg viewBox="-70 -70 140 140" class="insigne" aria-hidden="true"><g ${T5}><path d="${[...Array(16)].map((_, k) => { const r = k % 2 ? 50 : 64, t = k * Math.PI / 8; return `${k ? 'L' : 'M'}${(Math.sin(t) * r).toFixed(1)} ${(-Math.cos(t) * r).toFixed(1)}`; }).join('')}z" fill="${PRESTIGES[p - 1][1]}"/><circle r="40" fill="#fff"/><path d="M-32 22L-8-16 4 2 14-10 34 22z" fill="#33406b"/><path d="M-8-16l8 12-5-1-4 4-6-4z" fill="#fff"/>${[...Array(p)].map((_, k) => `<path transform="translate(${(k - (p - 1) / 2) * 15} 34) scale(.5)" d="M0-14l4 9 10 1-8 6 3 10-9-5-9 5 3-10-8-6 10-1z" fill="#ffd21f"/>`).join('')}</g></svg>`;
+const METAUX = [['#c98a4b', '#f0c08a'], ['#9fb0d6', '#e8eefb'], ['#e8a800', '#ffe98a'], ['#35a8d8', '#c9f3ff']]; // un métal pour 3 prestiges
+const INSIGNE = p => { const [a, b] = METAUX[Math.min(3, Math.floor(p / 3))]; return `<svg viewBox="-60 -66 120 132" class="insigne" aria-hidden="true"><g ${T5}><path d="M0-58L50-29V29L0 58-50 29V-29z" fill="${a}"/><path d="M0-45L39-22V22L0 45-39 22V-22z" fill="${b}" stroke="none"/><g transform="scale(.9)">${GRADES[p][1]}</g>${p ? `<circle cx="36" cy="42" r="19" fill="#e0233f"/>` : ''}</g>${p ? `<text x="36" y="51" text-anchor="middle" font-size="${p > 9 ? 22 : 26}" font-weight="700" fill="#fff">${p}</text>` : ''}</svg>`; };
 /* Énigmes du sommet, CM1 et un peu plus : une par jour, à partir du premier prestige. [matière, question, bonne réponse, [3 autres], explication] */
 const ENIGMES = [
   ['Maths', 'Un jeu coûte 24 €. Son prix baisse de moitié. Puis ce nouveau prix augmente de moitié. Combien coûte-t-il à la fin ?', '18 €', ['24 €', '12 €', '30 €'], 'La moitié de 24, c’est 12 : il coûte 12 €. La moitié de 12, c’est 6 : 12 + 6 = 18 €. Les deux moitiés ne sont pas calculées sur le même prix.'],

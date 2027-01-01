@@ -342,7 +342,7 @@ function JEUX(A) {
   function termine() {
     const { id, moi, lui } = J, r = J.r || R(id), serieux = J.essais >= 4 && J.essais - J.hasard >= J.essais * .6, gagne = moi > lui, rec = moi > r.rec, st = S(); let surprise = '', s2 = '';
     if (serieux) {
-      gagneCrocs(gagne ? 20 : 10);
+      gagneCrocs(gagne ? 10 : 5);
       r.nb++; st.parties = (st.parties || 0) + 1; r.rec = Math.max(r.rec, moi); const e = ROUTE.indexOf(st.parties);
       if (e >= 0 && !st.lu?.[e]) { surprise = btn('Ouvrir le nouvel épisode', `episode:${e}`, 'gros'); s2 = '<p><b>Un nouvel épisode de l’histoire est ouvert.</b></p>'; }
       else if ((st.dossier || 0) < DOSSIER.length) { st.dossier = (st.dossier || 0) + 1; surprise = btn('Voir la page trouvée', `page:${st.dossier - 1}`, 'gros'); s2 = '<p><b>Pandy a trouvé une page du dossier secret.</b></p>'; }

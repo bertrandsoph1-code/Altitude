@@ -2,12 +2,9 @@
 /* Réglages CM1 du calendrier. Jour validé : 12 min de vrai travail (8 jusqu'à la v13). Expédition : 3 missions, 4 min d'arcade, réserve 10 min. */
 const RYTHME = { n: 3, min: 4, max: 10, jour: 12 };
 const NIVEAU_JEU = 'cm1', DOSSIER_OCR = '../ocr/';
-const CALENDRIER = { jour: 25, semaine: [5, 100], mois: 20 };
+const CALENDRIER = { jour: 15, semaine: [5, 60], mois: 20 };
 const SERIE = { jokers: 2, coffres: { 3: 30, 7: 60, 14: 120, 30: 250 } };
-/* Échelle des classes : la classe est atteinte quand 7 notions visées sur 10 ont la maîtrise demandée. 'sup' = exercices de CM2 réussis dans ce nombre de notions. */
-const NIVEAUX = { defaut: [['CE2', 0], ['CM1', 55]], maths: [['CE2', 0], ['CM1', 55], ['CM2', 'sup', 7]] };
-const ASSEZ = { reponses: 12, part: .5 }; // en dessous : « à découvrir »
-const NOTE_NIVEAUX = { anglais: 'Comparé au programme d’anglais de l’école primaire, pas à une section internationale.' };
+const NOTE_MATIERES = { anglais: 'Comparé au programme d’anglais de l’école primaire, pas à une section internationale.' };
 /* Cadeaux du calendrier, un par mois (janvier d'abord), et objets exclusifs des coffres de série. Même repère que les trophées. */
 const CADEAU_MOIS = [
   ['Le bonhomme de neige', '<circle cy="-32" r="32" fill="#fff"/><circle cy="-82" r="23" fill="#fff"/><path d="M-20-100h40v-26h-40z" fill="#33406b"/><path d="M-30-100h60" stroke-width="8"/><path d="M0-82l20 5-20 4z" fill="#f26a1b"/><path d="M-8-90v1M8-90v1M0-44v1M0-28v1" stroke-width="7"/><path d="M-24-64q24 12 48 0" fill="none" stroke="#e0233f" stroke-width="9"/>'],

@@ -1,0 +1,45 @@
+'use strict';
+/* Étoiles par notion et valeur des exercices en plus.
+   e.et = meilleur nombre d'étoiles atteint, gardé pour toujours. st.tx = { j : jour, t : { notion : sorte de paie fixée au début du jour }, n : { notion : bonnes réponses payées } }. */
+function ETOILES(A) {
+  const S = () => A.st(), { btn, pl, montre, dit, actions } = A;
+  const calcule = c => { const e = A.lis(c), T = S().troph?.[c] || 0; return e.ok || T > 1 ? 4 : A.acquis(c) || T ? 3 : e.m === null ? 0 : e.m >= 35 && !e.est ? 2 : 1; };
+  const nb = c => { const e = S().sk[c], n = calcule(c); if (!e) return n; if (n > (e.et || 0)) e.et = n; return e.et || 0; };
+  const oubliee = c => nb(c) > 2 && A.lis(c).m < 70, total = () => A.toutes().reduce((a, s) => a + nb(s.cle), 0);
+  const PATH = 'M0-10l3 6.5 7 .8-5.2 4.8 1.4 7L0 5.6-6.2 9.1l1.4-7L-10-2.7l7-.8z';
+  const dessin = (n, max = 4) => `<svg class="etoiles" viewBox="-12 -12 ${max * 24} 24" role="img" aria-label="${n} étoile${n > 1 ? 's' : ''} sur ${max}">${[...Array(max)].map((_, i) => `<path transform="translate(${i * 24} 0)" d="${PATH}" fill="${i < n ? '#ffc400' : '#e1e5f3'}" stroke="${ENCRE}" stroke-width="2.4" stroke-linejoin="round"/>`).join('')}</svg>`;
+  /* ---------- Valeur d'un exercice : fixée une fois par jour et par notion, sur tout le travail déjà fait. Se tromper exprès ne la change donc pas tout de suite, et une notion déjà à 3 étoiles ne redevient jamais un défi. ---------- */
+  const tx = () => { const s = S(), j = A.jour(); return s.tx?.j === j ? s.tx : s.tx = { j, t: {}, n: {} }; };
+  const sorte = c => { const t = tx().t; if (!t[c]) { const e = A.lis(c), n = nb(c); t[c] = n > 2 ? oubliee(c) ? 'cours' : 'su' : n && e.n >= 4 && e.m < 55 ? 'defi' : 'cours'; } return t[c]; };
+  const fois = c => ({ defi: '×3', cours: '×1', su: '×0,5' })[sorte(c)];
+  const pastille = c => A.calme(c) ? '' : sorte(c) === 'defi' ? `<em class="fois defi">Notion défi ${CROC}×3</em>` : `<em class="fois">${CROC}${fois(c)}</em>`;
+  function paie(c, mode, suspect, fautes) { // Crocs d'une bonne réponse
+    if (A.calme(c) || suspect) return 0; const k = sorte(c); if (mode !== 'pratique') return mode === 'parc' ? PAIE.mission[k] : 2;
+    const N = tx().n, n = N[c] = (N[c] || 0) + 1, v = k === 'defi' && fautes > 3 ? PAIE.cours : PAIE[k]; return n <= PAIE.plein ? v : n <= 2 * PAIE.plein ? Math.floor(v / 2) : 0;
+  }
+  function releve(c) { const e = S().sk[c]; if (!e || e.df || sorte(c) !== 'defi' || nb(c) < 3) return 0; e.df = 1; return A.crocs(PAIE.releve); } // le progrès sur une notion difficile, payé une seule fois
+  const va = c => A.lis(c).lecon || A.lis(c).m >= 35 ? `pratique:${c}` : `lecon:${c}:0`;
+  /* Exercices mis en avant : d'abord les notions défi, dans l'ordre du programme de l'année, puis celles qui approchent d'une étoile. */
+  function conseils(mat) { const L = A.toutes().map(s => s.cle).filter(c => !mat || c.startsWith(mat + '.')), ordre = c => { const i = A.priorites().indexOf(c); return i < 0 ? 999 : i; }, r = c => sorte(c) === 'defi' ? 0 : nb(c) === 0 ? 3 : nb(c) < 3 ? 1 : oubliee(c) ? 2 : 4; return L.filter(c => r(c) < 4).sort((a, b) => r(a) - r(b) || ordre(a) - ordre(b)); }
+  function plus() { const L = conseils(), M = [], P = []; for (const c of L) { const m = c.split('.')[0]; if (M.includes(m)) continue; M.push(m); P.push(c); if (P.length === 3) break; } return P; }
+  const domaines = m => DOMAINES[m.id].map(([n, L]) => ({ n, L: L.map(i => m.id + '.' + i) })), somme = L => L.reduce((a, c) => a + nb(c), 0);
+  const fort = () => { let b = null; for (const m of A.matieres()) for (const d of domaines(m)) { const L = d.L.filter(c => !A.calme(c)), v = somme(L) / L.length / 4; if (v >= .5 && somme(L) >= 6 && (!b || v > b.v)) b = { m: m.id, n: d.n, v }; } return b; };
+  const jauge = L => { const k = L.filter(c => !A.calme(c)); return `<span class="jauge" role="img" aria-label="${somme(k)} étoiles sur ${k.length * 4}"><i style="width:${somme(k) / k.length / 4 * 100}%"></i></span>`; };
+  const pas = c => { const n = nb(c), e = A.lis(c); return oubliee(c) ? 'Une petite série pour la rafraîchir.' : n === 0 ? 'Première étoile : lis la leçon et essaie.' : n === 1 ? 'Deuxième étoile : entraîne-toi un peu.' : n === 2 ? 'Troisième étoile : réussis-la avec assurance.' : n === 3 ? e.pret > A.jour() ? `Quatrième étoile : elle reviendra à partir du ${A.date(e.pret)}, dans tes missions.` : 'Quatrième étoile : réussis-la encore, dans une mission.' : 'Tu l’as prouvé plusieurs jours après.'; };
+  const ligne = c => `<button class="l-notion" data-a="skill:${c}"><span><b>${A.titre(c)}</b><small>${ETOILES_NOMS[nb(c)]}${oubliee(c) ? '. <u>À rafraîchir</u>' : ''}</small></span>${dessin(nb(c))}${nb(c) ? pastille(c) : ''}</button>`;
+  const propose = c => `<div class="propose"><div><small>Ta prochaine étoile</small><b>${A.titre(c)}</b><span>${pas(c)}</span></div>${dessin(nb(c))}${pastille(c)}${btn('J’y vais', va(c), 'gros')}</div>`;
+  actions.niveaux = x => {
+    A.calmeTout(); const M = A.matieres(), m = M.find(k => k.id === x), F = fort();
+    if (m) { const P = conseils(m.id)[0]; montre(`${A.tetiere(`Mes étoiles : ${m.nom}`)}<div class="page large"><section class="carte">${P ? propose(P) : '<p><b>Toutes les notions ont au moins 3 étoiles. Chapeau.</b></p>'}</section>${domaines(m).map(d => `<section class="carte domaine"><h2>${d.n}${F?.m === m.id && F.n === d.n ? ' <em>Ton point fort</em>' : ''}</h2>${d.L.filter(c => !A.calme(c)).map(ligne).join('')}</section>`).join('')}<div class="rang">${btn('Toutes les matières', 'niveaux', 'doux')}</div></div>`); A.garde(); return dit('1 étoile, je découvre. 2, je m’entraîne. 3, je sais faire. 4, je maîtrise : je réussis encore plusieurs jours après.'); }
+    const E = plus();
+    montre(`${A.tetiere('Mes étoiles', btn('Mes trophées', 'progres', 'doux'))}<div class="page large"><section class="carte"><div class="titre"><h2>Exercices en plus</h2><span class="bourse">${dessin(1, 1)}${total()}</span></div><p>Ici, tu choisis. Plus la notion est difficile pour toi, plus tu gagnes de Crocs.</p><div class="proposes">${E.map(propose).join('')}</div></section>
+    <div class="niveaux">${M.map(m => { const D = domaines(m), T = D.flatMap(d => d.L).filter(c => !A.calme(c)); return `<section class="carte ${F?.m === m.id ? 'fort' : ''}">${F?.m === m.id ? `<em>Point fort : ${F.n}</em>` : ''}<h2>${m.nom}</h2><p class="classe">${dessin(1, 1)} ${somme(T)}</p>${D.map(d => `<div class="dom"><span>${d.n}</span>${jauge(d.L)}</div>`).join('')}<div class="rang">${btn('Voir les notions', `niveaux:${m.id}`, 'doux')}</div></section>`; }).join('')}</div></div>`); A.garde();
+    dit(F ? `Ton point fort du moment : ${F.n}. Une étoile gagnée ne se perd jamais.` : 'Chaque notion a 4 étoiles. Une étoile gagnée ne se perd jamais.', '', F ? 'content' : 'malin');
+  };
+  /* ---------- Pour les parents : une lecture franche, par domaine ---------- */
+  function position(L) { const V = L.filter(c => A.lis(c).m !== null && !A.lis(c).est), r = V.reduce((a, c) => a + A.lis(c).n, 0); if (r < LIVRET_ASSEZ) return null; const v = V.reduce((a, c) => a + A.valeur(c), 0) / V.length; return { v, n: LIVRET.filter(x => x[0] <= v).pop()[1], vus: V.length }; }
+  const lacunes = m => m.skills.map(s => m.id + '.' + s.id).filter(c => { const e = A.lis(c); return e.m !== null && !e.est && e.n >= 4 && e.m < 55; });
+  const parent = () => `<section class="carte"><h2>Points forts et lacunes</h2><p class="note">Une indication tirée du jeu, pas une évaluation de l’école. Les quatre positions sont celles du livret scolaire : objectifs non atteints, partiellement atteints, atteints, dépassés. Elles portent sur les notions déjà travaillées. Votre enfant, lui, voit seulement ses étoiles.</p>${A.matieres().map(m => { const P = domaines(m).map(d => [d, position(d.L)]), b = lacunes(m), bases = b.filter(c => A.lis(c).m < 35), f = P.filter(x => x[1]?.v >= 65).map(x => x[0].n), titres = L => L.map(A.titre).join(', '); return `<div class="detail"><h3>${m.nom}</h3><table class="livret">${P.map(([d, p]) => `<tr><td>${d.n}</td><td class="p${p ? LIVRET.findIndex(x => x[1] === p.n) : 'x'}">${p ? `Objectifs ${p.n}` : 'Pas assez de réponses'}</td><td>${p ? `${p.vus} sur ${d.L.length} notions vues` : ''}</td></tr>`).join('')}</table>${f.length ? `<p><b>Points forts :</b> ${f.join(', ')}.</p>` : ''}${b.length ? `<p><b>Lacunes à travailler :</b> ${titres(b)}.</p>` : ''}${bases.length ? `<p><b>Dont des bases des années précédentes à consolider :</b> ${titres(bases)}.</p>` : ''}${A.note(m.id) ? `<p class="note">${A.note(m.id)}</p>` : ''}</div>`; }).join('')}</section>`;
+  const bilan = m => { const P = domaines(m).map(d => [d.n, position(d.L)]).filter(x => x[1]), b = lacunes(m); return `${m.nom} : ${P.length ? P.map(([n, p]) => `${n}, objectifs ${p.n}`).join(' ; ') : 'pas encore assez de réponses'}${b.length ? `. À travailler : ${b.map(A.titre).join(', ')}` : ''}`; };
+  return { nb, dessin, sorte, pastille, paie, releve, total, plus, va, parent, bilan, oubliee, pas, somme, position, domaines };
+}
