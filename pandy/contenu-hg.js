@@ -226,3 +226,33 @@ AJOUTE(GEO_CM1, 'internet', 2,
   Q('À quoi servent les antennes 4G et 5G ?', 'à relier les téléphones au réseau sans fil', ['à produire de l’électricité', 'à prévoir la pluie', 'à guider les bateaux sous la mer'], 'Le téléphone parle à l’antenne par ondes, puis l’antenne est reliée au réseau.'));
 AJOUTE(GEO_CM1, 'internet', 3,
   Q('Pourquoi un opérateur installe-t-il d’abord beaucoup d’antennes dans une grande ville ?', 'Beaucoup d’habitants s’en servent au même endroit.', ['Les antennes ne marchent pas à la campagne.', 'Il n’y a pas de câbles en ville.', 'C’est plus joli.'], 'À la campagne et en montagne, il faut couvrir de grands espaces pour peu d’habitants : la couverture y est plus inégale.'));
+
+/* ---------- AJOUT v12 : François Ier et la Renaissance. Dates vérifiées (Larousse, Hérodote). ---------- */
+HISTOIRE_CM1.push(
+{ id: 'renaissance', titre: 'François Ier et la Renaissance', indice: 'Deux dates à garder : 1515, il devient roi et gagne à Marignan. 1539, l’ordonnance de Villers-Cotterêts.',
+  lecon: [
+    ['Un jeune roi', 'François Ier devient roi en janvier <b>1515</b>, à 20 ans. En septembre, il gagne la bataille de <b>Marignan</b>, en Italie. Il règne jusqu’à sa mort, en <b>1547</b>.', D.temps([['1515', 'roi, puis Marignan'], ['1519', 'début de Chambord'], ['1539', 'Villers-Cotterêts', 1], ['1547', 'mort du roi']])],
+    ['La Renaissance', 'En Italie, puis dans toute l’Europe, artistes et savants s’inspirent de l’<b>Antiquité</b> et observent le monde autrement. Grâce à l’<b>imprimerie</b>, leurs idées voyagent bien plus vite que les livres copiés à la main.', ''],
+    ['Des châteaux pour briller', 'Le roi fait construire <b>Chambord</b> et transforme <b>Fontainebleau</b>. Ce ne sont plus des forteresses : grandes fenêtres, escaliers, décors. Ils montrent sa richesse et sa puissance.', D.tableau([['', 'château fort', 'château de la Renaissance'], ['but', 'se défendre', 'habiter et impressionner'], ['ouvertures', 'petites', 'grandes fenêtres']])],
+    ['L’ordonnance de Villers-Cotterêts', 'Une <b>ordonnance</b> est une loi décidée par le roi. En août <b>1539</b>, celle-ci demande que les textes de la justice et de l’administration soient écrits en <b>français</b>, et non plus en <b>latin</b>.', ''],
+    ['Un roi qui organise', 'La même loi demande aux curés de noter les <b>baptêmes</b> dans un registre : on sait mieux qui est né, et quand. Le roi est mieux obéi et mieux informé. Mais beaucoup d’habitants parlent encore breton, occitan ou une autre langue.', '']
+  ],
+  autre: ['Imagine que tu es au tribunal', 'On te juge, et tout est écrit en latin. Tu ne comprends rien ! Avec l’ordonnance de 1539, les actes doivent être en français, pour que leur sens soit clair. Voilà l’idée à retenir.', ''],
+  q: { 1: [
+    Q('En quelle année François Ier devient-il roi ?', '1515', ['1492', '1598', '1789'], 'La même année, il gagne la bataille de Marignan.'),
+    Q('Dans quel pays la Renaissance commence-t-elle ?', 'en Italie', ['en Angleterre', 'en Amérique', 'en Égypte'], 'François Ier la découvre pendant ses guerres en Italie, et l’encourage en France.'),
+    Q('Quel château François Ier a-t-il fait construire ?', 'Chambord', ['Versailles', 'la tour Eiffel', 'le Colisée'], 'Le chantier commence en 1519. Versailles, c’est Louis XIV.')
+  ], 2: [
+    Q('Que demande l’ordonnance de Villers-Cotterêts, en 1539 ?', 'd’écrire les actes de justice en français', ['de construire des écoles partout', 'd’arrêter toutes les guerres', 'd’apprendre le latin à tous'], 'Avant, beaucoup de ces textes étaient en latin, que presque personne ne comprenait.'),
+    Q('Quelle langue le français remplace-t-il dans ces textes officiels ?', 'le latin', ['l’anglais', 'l’italien', 'le grec'], 'Le latin était la langue des savants, de l’Église et de beaucoup d’actes de justice.'),
+    Q('Qu’est-ce qu’une ordonnance, au temps des rois ?', 'une loi décidée par le roi', ['une fête au château', 'un tableau italien', 'une armée'], 'Aujourd’hui, on connaît surtout l’ordonnance du médecin. Le mot parle aussi d’un ordre écrit.'),
+    Q('Quelle invention aide les idées de la Renaissance à voyager ?', 'l’imprimerie', ['le téléphone', 'le train', 'la radio'], 'Un livre imprimé se reproduit bien plus vite qu’un livre copié à la main.'),
+    Q('Que doivent noter les curés dans un registre, à partir de 1539 ?', 'les baptêmes', ['les repas du roi', 'le prix du pain', 'les batailles'], 'Ces registres sont les ancêtres de notre état civil.')
+  ], 3: [
+    Q('À quoi reconnaît-on un château de la Renaissance ?', 'à ses grandes fenêtres et à ses décors', ['à ses murs presque sans ouvertures', 'à son ascenseur', 'à ses tentes'], 'Il sert à habiter et à impressionner. Un château fort sert d’abord à se défendre.'),
+    Q('Après 1539, tous les habitants du royaume parlent-ils français ?', 'Non, beaucoup parlent encore une autre langue.', ['Oui, dès le lendemain.', 'Non, tous parlent latin.', 'Oui, parce que le roi l’a dit.'], 'La loi change les textes officiels. À la maison, on parle longtemps breton, occitan, basque et bien d’autres langues.'),
+    Q('Pourquoi écrire les actes en français rend-il aussi le roi plus fort ?', 'Ses lois sont mieux comprises et mieux appliquées.', ['Il n’a plus besoin de soldats.', 'Il gagne des tableaux.', 'Il peut quitter la France.'], 'Une même langue écrite aide à gouverner tout le royaume.'),
+    Q('Range ces événements du plus ancien au plus récent.', 'Marignan, début de Chambord, Villers-Cotterêts', ['Chambord, Villers-Cotterêts, Marignan', 'Villers-Cotterêts, Marignan, Chambord', 'Marignan, Villers-Cotterêts, Chambord'], '1515, puis 1519, puis 1539.'),
+    h => { const [q, a, b] = h.parmi([['François Ier devient roi en 1515. Combien d’années plus tard signe-t-il l’ordonnance de Villers-Cotterêts, en 1539 ?', 1539, 1515], ['Chambord commence en 1519. Combien d’années plus tard l’ordonnance de Villers-Cotterêts est-elle signée, en 1539 ?', 1539, 1519], ['L’ordonnance date de 1539. Combien d’années plus tard le roi meurt-il, en 1547 ?', 1547, 1539]]); return num(q, a - b, `${a} − ${b} = ${a - b} ans.`); }
+  ] } }
+);

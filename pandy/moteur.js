@@ -209,7 +209,7 @@ actions.pose = id => { if (EXCLUS[id] && (st.exclu || []).includes(id)) { st.mai
 
 /* ---------- Niveau de chaque matière, sur l'échelle des classes ---------- */
 function classe(mat) { // { i, L } : i = -1 tant qu'il n'y a pas assez de réponses ; manque = notions à faire monter pour la classe suivante
-  const L = NIVEAUX[mat] || NIVEAUX.defaut, V = vise(mat), vus = V.filter(c => lis(c).m !== null && !lis(c).est), rep = MAT(mat).skills.reduce((a, s) => a + lis(mat + '.' + s.id).n, 0), base = L[0][1] === 0 ? 0 : -1;
+  const L = NIVEAUX[mat] || NIVEAUX.defaut, V = vise(mat).filter(c => !HORS_ECHELLE.includes(c)), vus = V.filter(c => lis(c).m !== null && !lis(c).est), rep = MAT(mat).skills.reduce((a, s) => a + lis(mat + '.' + s.id).n, 0), base = L[0][1] === 0 ? 0 : -1;
   if (rep < ASSEZ.reponses || vus.length < V.length * ASSEZ.part) return { i: -2, L, vus: vus.length, V, manque: V.filter(c => !vus.includes(c)) };
   const sup = MAT(mat).skills.filter(s => lis(mat + '.' + s.id).sup).length, tient = ([, k, n]) => k === 'sup' ? sup >= n : V.filter(c => lis(c).m >= k).length >= V.length * .7; let i = base; while (L[i + 1] && tient(L[i + 1])) i++;
   const s = L[i + 1], manque = !s ? [] : s[1] === 'sup' ? MAT(mat).skills.filter(x => x.q[4] && !lis(mat + '.' + x.id).sup).map(x => mat + '.' + x.id) : V.filter(c => !(lis(c).m >= s[1]));
@@ -295,7 +295,7 @@ const difficile = mat => { const L = P().matieres.map(m => m.id).filter(m => ind
 function plan(k) { // matière de la mission k de l'expédition ; aucune répétition tant qu'il reste des matières
   const e = AR.exp(), M = P().matieres.map(m => m.id); e.plan = (e.plan || []).filter(m => M.includes(m));
   while (e.plan.length <= Math.max(k, AR.nb() - 1)) {
-    const n = Math.floor(e.plan.length / M.length) * M.length, pris = e.plan.slice(n), der = e.plan[e.plan.length - 1], note = m => { const t = st.derMat?.[m]?.[0], j = t ? (Date.now() - t) / 864e5 : 4; return besoin(m) + Math.min(j, 4) * .5 + Math.random() * .3; };
+    const n = Math.floor(e.plan.length / M.length) * M.length, pris = e.plan.slice(n), der = e.plan[e.plan.length - 1], note = m => { const t = st.derMat?.[m]?.[0], j = t ? (Date.now() - t) / 864e5 : 4; return besoin(m) + (PRIORITE[m] >= jour() ? .8 : 0) + Math.min(j, 4) * .5 + Math.random() * .3; };
     e.plan.push(M.filter(m => !pris.includes(m) && m !== der).map(m => [note(m), m]).sort((a, b) => b[0] - a[0])[0][1]); garde();
   }
   return e.plan[k];

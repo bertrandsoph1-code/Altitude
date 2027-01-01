@@ -399,3 +399,60 @@ AJOUTE(MATHS, 'donnees', 2,
 AJOUTE(MATHS, 'donnees', 3,
   h => { const r = h.n(1, 2), b = h.n(5, 7); return qcm(h, 'On tire une bille sans regarder. Quelle phrase est vraie ?', 'Bleu est plus probable que rouge.', ['Il y a 2 couleurs, donc une chance sur deux pour chacune.', 'Rouge est impossible.', 'Bleu est certain.'], `Deux résultats possibles ne veulent pas dire deux chances égales : il y a ${b} bleues et seulement ${r} ${r > 1 ? 'rouges' : 'rouge'}.`, { vis: D.sac([['rouge', r], ['bleue', b]]) }); },
   h => { const n = h.parmi([4, 5, 6, 8]); return qcm(h, `Une roue a ${n} parts égales, dont une seule est dorée. Quelle est la chance de tomber sur la part dorée ?`, `1 chance sur ${n}`, ['1 chance sur 2', `${n} chances sur 1`, `1 chance sur ${n + 3}`], `${n} parts égales, 1 seule dorée : 1 chance sur ${n}. Gagner ou perdre, ce n’est pas une chance sur deux.`); });
+
+/* ---------- AJOUTS v12 : comparer des fractions, multiplication posée à deux chiffres. Exercices originaux. ---------- */
+const FOIS2 = (a, b) => { const u = a * (b % 10), d = a * (b - b % 10), t = [a, b, u, d, a * b].map(String), w = t[4].length; return `<pre class="pose" aria-label="${a} fois ${b}, posé en colonnes">  ${t[0].padStart(w)}\n× ${t[1].padStart(w)}\n${'─'.repeat(w + 2)}\n  ${t[2].padStart(w)}\n+ ${t[3].padStart(w)}\n${'─'.repeat(w + 2)}\n  ${t[4]}</pre>`; };
+const MOTS_F = { 2: ['demi', 'demis'], 3: ['tiers', 'tiers'], 4: ['quart', 'quarts'], 5: ['cinquième', 'cinquièmes'], 6: ['sixième', 'sixièmes'], 8: ['huitième', 'huitièmes'], 10: ['dixième', 'dixièmes'] }, NB_F = ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf'];
+MATHS.push(
+{ id: 'fractions2', titre: 'Comparer et calculer avec des fractions', indice: 'Même nombre en bas : compare le nombre de parts. Même nombre en haut : compare la taille des parts.',
+  lecon: [
+    ['Les mêmes parts', `Dans ${frac(5, 8)} et ${frac(3, 8)}, les parts ont la même taille : des huitièmes. 5 parts, c’est plus que 3 parts : ${frac(5, 8)} est plus grand que ${frac(3, 8)}.`, D.barre(5, 8) + D.barre(3, 8)],
+    ['Des parts de taille différente', `${frac(1, 3)} ou ${frac(1, 6)} ? Plus on coupe, plus les parts sont <b>petites</b>. Une part sur 3 est donc plus grande qu’une part sur 6.`, D.barre(1, 3) + D.barre(1, 6)],
+    ['Comparer à 1', `Si le haut est plus petit que le bas, la fraction est <b>plus petite que 1</b>. S’ils sont égaux, elle vaut <b>1</b>. Si le haut est plus grand, elle <b>dépasse 1</b>.`, D.tableau([['plus petit que 1', frac(3, 4)], ['égal à 1', frac(4, 4)], ['plus grand que 1', frac(5, 4)]])],
+    ['Deux écritures, un nombre', `${frac(1, 2)} et ${frac(4, 8)} colorent la même longueur. En coupant chaque part en 4, on multiplie le haut <b>et</b> le bas par 4. Ce sont deux fractions égales.`, D.barre(1, 2) + D.barre(4, 8)],
+    ['Enlever des parts', `${frac(7, 8)} − ${frac(2, 8)} = ${frac(5, 8)} : on enlève 2 huitièmes à 7 huitièmes. On ne touche jamais au nombre du bas, car la taille des parts ne change pas.`, D.barre(5, 8)]
+  ],
+  autre: ['Pense à un gâteau', `Un gâteau pour 3 ou le même gâteau pour 6 : dans quel cas ta part est-elle la plus grosse ? Pour 3, bien sûr. Donc ${frac(1, 3)} est plus grand que ${frac(1, 6)}, même si 6 est plus grand que 3.`, D.barre(1, 3) + D.barre(1, 6)],
+  q: { 1: [
+    h => { const b = h.parmi([2, 3, 4, 5, 6, 8, 10]), k = h.n(0, 2), a = k === 1 ? b : k ? b + h.n(1, 4) : h.n(1, b - 1), C = ['plus petite que 1', 'égale à 1', 'plus grande que 1']; return qcm(h, `La fraction ${frac(a, b)} est :`, C[k], C.filter((x, i) => i !== k), `Il faut ${b} parts pour faire 1. Ici, on en a ${a}.`, { vis: D.barre(a, b) }); },
+    h => { const b = h.parmi([3, 4, 5, 6, 8, 10]), a = h.n(2, Math.min(9, b + 2)); return qcmFrac(h, `Comment écrit-on « <b>${NB_F[a]} ${MOTS_F[b][1]}</b> » ?`, [a, b], [[b, a], [a, b + 1], [a + 1, b], [a + b, b], [a, b + 2]], `${NB_F[a][0].toUpperCase() + NB_F[a].slice(1)} parts, et chaque part est un ${MOTS_F[b][0]} : ${frac(a, b)}.`); },
+    h => { const b = h.parmi([6, 7, 8, 9, 10]), L = h.melange([...Array(b - 1).keys()].map(i => i + 1)).slice(0, 4), m = Math.max(...L); return qcm(h, 'Quelle est la <b>plus grande</b> fraction ?', frac(m, b), L.filter(x => x !== m).map(x => frac(x, b)), `Les parts ont la même taille. On compare seulement le nombre de parts : ${m} est le plus grand.`); }
+  ], 2: [
+    h => { const a = h.n(1, 5), L = h.melange([2, 3, 4, 5, 6, 8, 9, 10]).slice(0, 4), m = Math.min(...L); return qcm(h, 'Quelle est la <b>plus grande</b> fraction ?', frac(a, m), L.filter(x => x !== m).map(x => frac(a, x)), `On a ${a} ${a > 1 ? 'parts' : 'part'} à chaque fois. Les parts les plus grandes sont celles qu’on obtient en coupant le moins : en ${m}.`); },
+    h => { const b = h.parmi([5, 6, 7, 8, 9, 10]), a = h.n(3, b + 2), c = h.n(1, a - 1); return num(`Complète : ${frac(a, b)} − ${frac(c, b)} = ${frac('?', b)}`, a - c, `On enlève des parts de même taille : ${a} − ${c} = ${a - c}. Le bas ne change pas.`); },
+    h => { const [b, k] = h.parmi([[2, 2], [2, 3], [2, 4], [2, 5], [3, 2], [3, 3], [4, 2], [5, 2]]), a = h.n(1, b - 1); return num(`Complète pour que les deux fractions soient égales : ${frac(a, b)} = ${frac('?', b * k)}`, a * k, `On coupe chaque part en ${k}. Le bas est multiplié par ${k}, le haut aussi : ${a} × ${k} = ${a * k}.`, { vis: D.barre(a, b) }); },
+    h => { const b = h.parmi([2, 3, 4, 5, 6, 8]), e = h.n(2, 5); return num(`Complète : ${e} = ${frac('?', b)}`, e * b, `Pour faire 1, il faut ${b} parts. Pour faire ${e}, il en faut ${e} × ${b} = ${e * b}.`); }
+  ], 3: [
+    h => { const b = h.parmi([6, 8, 10, 12]), a = h.n(1, 3), c = h.n(1, b - a - 1), r = b - a - c; return num(`Une tarte est coupée en ${b} parts égales. Inès mange ${frac(a, b)} de la tarte, Tom en mange ${frac(c, b)}. Il reste ${frac('?', b)} de la tarte.`, r, `La tarte entière, c’est ${frac(b, b)}. Mangé : ${a} + ${c} = ${a + c} parts. Reste : ${b} − ${a + c} = ${r}.`); },
+    h => { const b = h.parmi([3, 4, 5, 6, 8]), e = h.n(1, 4), r = h.n(1, b - 1); return num(`Complète : ${e} + ${frac(r, b)} = ${frac('?', b)}`, e * b + r, `${e} = ${frac(e * b, b)}. On ajoute ${r} ${r > 1 ? 'parts' : 'part'} : ${e * b} + ${r} = ${e * b + r}.`); },
+    h => { const [a, b, c, d] = h.parmi([[1, 2, 3, 8], [3, 4, 5, 8], [1, 2, 7, 12], [2, 3, 5, 6], [1, 3, 5, 12], [3, 5, 7, 10], [1, 4, 3, 8], [2, 5, 3, 10]]), k = d / b, g = a * k > c, [x, y] = g ? [frac(a, b), frac(c, d)] : [frac(c, d), frac(a, b)]; return qcm(h, `Compare ${frac(a, b)} et ${frac(c, d)}.`, `${x} est la plus grande.`, [`${y} est la plus grande.`, 'Elles sont égales.'], `On met tout en parts de même taille : ${frac(a, b)} = ${frac(a * k, d)}. Puis on compare ${a * k} et ${c}.`, { vis: D.barre(a, b) + D.barre(c, d) }); },
+    h => { const a = h.n(1, 3), L = h.melange([[a, 8], [a, 5], [a, 4], [a + 4, 4]]); return ordre(h, CROIS, L.map(([x, y]) => [frac(x, y), x / y]), `Même nombre en haut : plus on coupe, plus c’est petit. Et ${frac(a + 4, 4)} dépasse 1, c’est la plus grande.`); }
+  ], 4: [
+    h => { const L = h.melange([3, 4, 5, 6, 7, 8, 9, 10]).slice(0, 4), m = Math.max(...L); return qcm(h, 'Défi CM2 : quelle fraction est la <b>plus proche de 1</b> ?', frac(m - 1, m), L.filter(x => x !== m).map(x => frac(x - 1, x)), `À chaque fois, il manque une seule part pour faire 1. La plus petite part manquante, c’est ${frac(1, m)}.`); }
+  ] } },
+
+{ id: 'multiplication', titre: 'La multiplication à deux chiffres', indice: 'Deux lignes : d’abord les unités, puis les dizaines. La deuxième ligne finit par un zéro, car on multiplie par des dizaines.',
+  lecon: [
+    ['Couper le calcul en deux', '34 × 26, c’est 34 × 20 et encore 34 × 6. On fait les deux calculs, puis on les ajoute.', D.modele([['34 × 26', [['34 × 20 = 680', 210, 1], ['204', 80]]]])],
+    ['La première ligne : les unités', '34 × 6 : 6 × 4 = 24, j’écris 4 et je retiens 2. Puis 6 × 3 = 18, et 18 + 2 = 20. J’obtiens <b>204</b>.', ''],
+    ['La deuxième ligne : les dizaines', 'On multiplie par 20, pas par 2. J’écris d’abord un <b>zéro</b>, puis 34 × 2 = 68. J’obtiens <b>680</b>.', ''],
+    ['On ajoute les deux lignes', '204 + 680 = <b>884</b>. Pense à barrer les retenues de la première ligne avant de commencer la deuxième : elles ne servent plus.', FOIS2(34, 26)],
+    ['Vérifier en dix secondes', '34 × 26, c’est proche de 30 × 30 = 900. 884 est possible. Si tu trouves 272, le zéro de la deuxième ligne a disparu !', '']
+  ],
+  autre: ['Pense à une salle de cinéma', '34 rangées de 26 places. Compte d’abord 20 places par rangée : 680 places. Il reste 6 places par rangée : 204 places. En tout : 884. Personne n’est oublié.', FOIS2(34, 26)],
+  q: { 1: [
+    h => { const a = h.n(12, 48), d = h.n(2, 6); return num(`Calcule : <b>${a} × ${d * 10}</b>`, a * d * 10, `${a} × ${d} = ${a * d}, puis on multiplie par 10 : ${fr(a * d * 10)}.`); },
+    h => { const a = h.n(123, 489), b = h.n(3, 8); return num(`Pose et calcule : <b>${a} × ${b}</b>`, a * b, `${a - a % 100} × ${b} = ${fr((a - a % 100) * b)}, puis ${a % 100} × ${b} = ${a % 100 * b}. En tout : ${fr(a * b)}.`); }
+  ], 2: [
+    h => { const a = h.n(23, 89), u = h.n(2, 9), d = h.n(2, 6), b = d * 10 + u; return num(`Pose et calcule : <b>${a} × ${b}</b>`, a * b, `Première ligne : ${a} × ${u} = ${a * u}. Deuxième ligne : ${a} × ${d * 10} = ${fr(a * d * 10)}. En tout : ${fr(a * b)}.`); },
+    h => { const a = h.n(23, 78), u = h.n(2, 9), d = h.n(2, 6); return num(`On pose ${a} × ${d * 10 + u}. La première ligne est ${a * u}. Quel nombre écrit-on sur la <b>deuxième ligne</b> ?`, a * d * 10, `On multiplie par ${d} dizaines : ${a} × ${d * 10} = ${fr(a * d * 10)}. Il finit par un zéro.`); },
+    h => { const [x, y, z] = h.parmi([['caisses', 'oranges', 'Un marchand reçoit'], ['cartons', 'livres', 'Une bibliothèque reçoit'], ['boîtes', 'perles', 'Un atelier commande'], ['paquets', 'images', 'Un club achète']]), a = h.n(13, 38), b = h.n(12, 48); return num(`${z} <b>${a} ${x}</b> de <b>${b} ${y}</b>. Combien cela fait-il de ${y} ?`, a * b, `${a} × ${b} = ${fr(a * b)} ${y}.`); }
+  ], 3: [
+    h => { const a = h.n(124, 489), u = h.n(2, 9), d = h.n(2, 5), b = d * 10 + u; return num(`Pose et calcule : <b>${a} × ${b}</b>`, a * b, `${a} × ${u} = ${fr(a * u)}, puis ${a} × ${d * 10} = ${fr(a * d * 10)}. En tout : ${fr(a * b)}.`); },
+    h => { const a = h.n(23, 68), u = h.n(3, 8), d = h.n(2, 5), b = d * 10 + u; return qcm(h, `Zou calcule ${a} × ${b}. Ses deux lignes sont ${a * u} et ${a * d}. Quelle est son erreur ?`, 'Il manque le zéro de la deuxième ligne.', ['La première ligne est fausse.', 'Il fallait soustraire les deux lignes.', 'Il n’y a pas d’erreur.'], `La deuxième ligne doit être ${a} × ${d * 10} = ${fr(a * d * 10)}, et non ${a * d}.`); },
+    h => { const n = h.n(14, 28), p = h.n(12, 25), t = Math.ceil(n * p / 100) * 100 + h.n(0, 2) * 100; return num(`Une classe de ${n} élèves part au musée. L’entrée coûte ${p} € par élève. L’école a ${t} €. Combien lui reste-t-il, en euros ?`, t - n * p, `Entrées : ${n} × ${p} = ${n * p} €. Reste : ${t} − ${n * p} = ${t - n * p} €.`); },
+    h => { const a = h.n(12, 26), b = h.n(15, 32), c = h.n(18, 95); return num(`Un théâtre a ${a} rangées de ${b} fauteuils, et ${c} places au balcon. Combien y a-t-il de places en tout ?`, a * b + c, `Rangées : ${a} × ${b} = ${a * b}. Avec le balcon : ${a * b} + ${c} = ${a * b + c}.`); }
+  ], 4: [
+    h => { const a = h.n(1024, 2980), u = h.n(2, 9), d = h.n(2, 4), b = d * 10 + u; return num(`Défi CM2 : <b>${fr(a)} × ${b}</b>`, a * b, `${fr(a)} × ${u} = ${fr(a * u)}, puis ${fr(a)} × ${d * 10} = ${fr(a * d * 10)}. En tout : ${fr(a * b)}.`); }
+  ] } }
+);
