@@ -271,3 +271,4 @@ main{padding-bottom:240px}
 .decide{margin-top:22px}
 @media(max-width:620px){.arene .heros svg{height:84px}.arene .vilain svg{height:104px}.arene .milieu b{font-size:20px}.pv{gap:2px}.pv i{height:14px}}
 @media(prefers-reduced-motion:reduce){.boss-pret svg,.duel svg,.arene *,.gagnes svg{animation:none!important}}
+.calme{justify-content:center;margin:6px 16px 14px}

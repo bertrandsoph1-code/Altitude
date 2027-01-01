@@ -68,7 +68,7 @@ SCIENCES_6E.push(
   autre: ['Ouvre une pomme', 'Au bout de la pomme, à l’opposé de la queue, il y a de petits restes secs : c’est ce qui reste de la fleur. Et au centre, les pépins sont les graines. Une pomme, c’est une ancienne fleur.', ''],
   q: { 1: [
     Q('Quel insecte transporte souvent le pollen ?', 'l’abeille', ['la fourmi', 'le moustique', 'le pou'], 'Elle se couvre de pollen en cherchant du nectar.'),
-    Q('Que trouve-t-on dans un fruit ?', 'des graines', ['des racines', 'des étamines', 'des feuilles'], 'Pépins et noyaux contiennent les graines.'),
+    Q('Que trouve-t-on dans un fruit ?', 'des graines', ['des racines', 'des étamines', 'des feuilles'], 'Les pépins sont des graines. Un noyau en contient une.'),
     Q('De quelle partie de la plante vient la cerise ?', 'de la fleur', ['de la racine', 'de la feuille', 'de l’écorce'], 'Le pistil de la fleur de cerisier se transforme en cerise.')
   ], 2: [
     Q('Où est fabriqué le pollen ?', 'dans les étamines', ['dans le pistil', 'dans les pétales', 'dans les racines'], 'Regarde la poudre jaune au bout des étamines.', ),

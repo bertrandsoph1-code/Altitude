@@ -43,7 +43,7 @@ FRANCAIS.push(
     Q('<q>Maître Corbeau, sur un arbre perché,<br>Tenait en son bec un fromage.</q> Pourquoi La Fontaine écrit-il « Maître Corbeau » ?', 'pour le traiter comme une personne', ['parce qu’il est professeur', 'parce qu’il est vieux', 'pour la rime'], 'Dans les fables, les animaux parlent et agissent comme des humains.')
   ], 3: [
     Q('<q>Les sanglots longs<br>Des violons<br>De l’automne<br>Blessent mon cœur<br>D’une langueur<br>Monotone.</q> Quel sentiment domine ?', 'la tristesse', ['la colère', 'la joie', 'la peur'], '« Sanglots », « blessent », « langueur » : le poète se sent triste, comme l’automne. (Verlaine)'),
-    Q('Dans « Les sanglots longs des violons », quel son se répète ?', 'le son « on »', ['le son « i »', 'le son « ou »', 'le son « é »'], 'L<b>on</b>gs, viol<b>on</b>s : ce son grave imite l’instrument. Répéter une voyelle s’appelle une assonance.'),
+    Q('Dans « Les sanglots longs des violons », quel son se répète ?', 'le son « on »', ['le son « i »', 'le son « ou »', 'le son « u »'], 'L<b>on</b>gs, viol<b>on</b>s : ce son grave imite l’instrument. Répéter une voyelle s’appelle une assonance.'),
     Q('Transforme en métaphore : « Ses yeux brillent comme des étoiles. »', 'Ses yeux sont des étoiles.', ['Ses yeux brillent beaucoup.', 'Ses yeux ressemblent à des étoiles.', 'Il regarde les étoiles.'], 'La métaphore supprime l’outil de comparaison : « comme » et « ressemblent à » disparaissent.'),
     Q('<q>Demain, dès l’aube, à l’heure où blanchit la campagne,<br>Je partirai. Vois-tu, je sais que tu m’attends.</q> Que remarques-tu sur « Je partirai » ?', 'La phrase se termine au début du vers.', ['Elle rime avec campagne.', 'Elle est à l’imparfait.', 'Elle compte 12 syllabes.'], 'La phrase déborde sur le vers suivant et s’arrête net : on sent la décision. Ce débordement s’appelle un rejet. (Victor Hugo)')
   ] } },
@@ -51,7 +51,7 @@ FRANCAIS.push(
 { id: 'theatre', titre: 'Ruses et théâtre', indice: 'Au théâtre, sépare ce que l’on dit (répliques) et ce que l’on fait (didascalies). Puis demande-toi qui trompe qui.',
   lecon: [
     ['Un texte pour être joué', 'Une pièce est découpée en <b>actes</b> et en <b>scènes</b>. Ce que dit un personnage est une <b>réplique</b>. Les indications de jeu, souvent en italique, sont des <b>didascalies</b> : on ne les dit pas, on les fait.', '<p class="phrase"><b>ZOU</b>, <i>cachant le gâteau.</i> Quel gâteau ?</p>'],
-    ['Le plaisir de la ruse', 'Dans les <b>fabliaux</b>, les farces et les comédies, le plus faible gagne souvent par la ruse : Renart, Maître Pathelin, Scapin. Le spectateur s’amuse, car il <b>sait</b> ce que la victime ne sait pas.', ''],
+    ['Le plaisir de la ruse', 'Dans le <b>Roman de Renart</b>, les <b>fabliaux</b>, les farces et les comédies, le plus faible gagne souvent par la ruse. Pense à Renart, à Maître Pathelin ou à Scapin. Le spectateur s’amuse, car il <b>sait</b> ce que la victime ne sait pas.', ''],
     ['Faire rire', 'Le comique vient des <b>gestes</b> (coups de bâton), des <b>mots</b> (répétitions, jeux de mots), de la <b>situation</b> (quiproquo) ou du <b>caractère</b> (l’avare qui ne pense qu’à son argent). Un <b>quiproquo</b> : prendre une personne ou une chose pour une autre.', '']
   ],
   autre: ['Pense à un film', 'Le scénario contient les dialogues, ce sont les répliques, et des notes : « il sort en claquant la porte », ce sont les didascalies. Et tu ris quand tu vois le voleur derrière la porte alors que le héros ne le voit pas.', ''],
