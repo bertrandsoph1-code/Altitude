@@ -180,3 +180,8 @@ button{border-radius:8px;color:var(--nuit)}
 #guide .tete{display:flex;align-items:center;gap:12px}#guide .tete svg{width:72px;height:74px}#guide h1{font-size:38px;margin:0}#guide ol{list-style:none;padding:0;margin:10px 0;display:grid;gap:12px}#guide li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}#guide li>svg{width:100%;border:3px solid var(--nuit);border-radius:6px;display:block}#guide li b{font:400 24px Bangers,Lexend,sans-serif;letter-spacing:.04em}#guide li p{margin:2px 0 0;line-height:1.45}#guide svg text{font-family:Lexend,sans-serif}#guide .rang{margin-top:10px}.fin-guide{margin:6px 0}
 @media(max-width:620px){#guide li{grid-template-columns:96px minmax(0,1fr)}#guide .tete svg{width:54px;height:56px}#guide h1{font-size:30px}}
 .ordre .date{display:inline-block;color:#ffd21f;font-weight:600;font-size:.85em}.ordre .date button{font-size:16px;color:var(--nuit)}
+
+.cap .rang>button.borne{background:#7b3fc4;color:#fff}.cap .rang>button.borne:disabled{background:#33406b;color:#dfe4f7;opacity:1;box-shadow:none}
+.cap>.moi+div{flex:1 1 240px;min-width:0}
+main{padding-bottom:240px}
+#bas,.carte .rang,.page .rang{scroll-margin-bottom:130px}
