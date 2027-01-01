@@ -179,7 +179,7 @@ AJOUTE(SCIENCES_CM1, 'cerveau', 3,
 
 /* Puberté : accord du parent le 01/01/2027. calme = jamais dans le boss, les courses, le test ni les conseils ; pas de BD ni de trophée ; seulement dans « La montagne ».
    Programme de CM1 : changements visibles et rythmes différents. Règles, fécondation et organes internes : CM2 et 6e, ne pas les ajouter. */
-SCIENCES_CM1.push({ id: 'puberte', calme: true, titre: 'Le corps change : la puberté', indice: 'Chaque corps change à son rythme. Il n’y a pas de bon ou de mauvais moment.',
+SCIENCES_CM1.push({ id: 'puberte', calme: true, intro: 'Une leçon calme, à ton rythme. Tu peux la lire seul, ou avec ton papa.', pied: 'Tu peux en parler avec ton papa pour en savoir plus.', titre: 'Le corps change : la puberté', indice: 'Chaque corps change à son rythme. Il n’y a pas de bon ou de mauvais moment.',
   lecon: [
     ['De l’enfance à l’âge adulte', 'La <b>puberté</b> est la période où le corps d’un enfant devient peu à peu un corps d’adulte. Elle arrive à tout le monde et elle dure plusieurs années.', D.temps([['enfance', 'le corps grandit régulièrement'], ['puberté', 'le corps grandit plus vite et change', 1], ['âge adulte', 'le corps a fini de grandir']])],
     ['On grandit plus vite', 'Pendant la puberté, la taille et la masse du corps augmentent <b>plus vite</b> qu’avant. Cette courbe montre les <b>centimètres gagnés chaque année</b> : cet enfant grandit surtout vers 13 ans. C’est un exemple : pour un autre, ce sera plus tôt ou plus tard.', COURBE([['9 ans', 5], ['10', 5], ['11', 6], ['12', 8], ['13', 10], ['14', 7], ['15', 3]], 'exemple inventé : centimètres gagnés chaque année, de 9 à 15 ans')],
