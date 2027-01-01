@@ -13,6 +13,7 @@ const DEBLOQUE = { ordre: ['ninja', 'comete', 'renard', 'robot', 'dino', 'eclips
 const ARTICLES3D = ['baskets', 'bottes', 'cargo', 'eclair', 'maillot', 'explorateur', 'glace', 'casquette', 'bonnet', 'couronne', 'lunettes', 'ski', 'sac', 'cape', 'ailes', 'ballon', 'lampe'];
 /* Passage à la 3D, une seule fois par progression : ce qui n'existe plus est remboursé au prix payé, le reste est gardé. */
 function passage3D(st) {
+  if (st.p3 && PERSOS[st.av]?.[1] === null && !(st.poss || []).includes('a:' + st.av)) st.poss = [...st.poss || [], 'a:' + st.av]; // choisi au premier écran de la v11 : il le garde
   if (st.p3) return; st.p3 = 1; if (!st.sk) return;
   const perdu = c => { const [t, id] = c.split(':'); return t === 'a' ? !PERSOS[id] || PERSOS[id][1] === 0 : t === 't' && !ARTICLES3D.includes(id); }, prix = c => { const [t, id] = c.split(':'); return t === 'a' ? AVATARS[id]?.[1] || 0 : TENUES[id]?.[2] || 0; };
   if (st.av && PERSOS[st.av]?.[1] === null && !(st.poss || []).includes('a:' + st.av)) st.poss = [...st.poss || [], 'a:' + st.av]; // déjà utilisé : il reste à lui
