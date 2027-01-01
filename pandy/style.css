@@ -198,6 +198,12 @@ main{padding-bottom:240px}
 .cap .rang>button.borne{background:#7b3fc4;color:#fff}.cap .rang>button.borne:disabled{background:#33406b;color:#dfe4f7;opacity:1;box-shadow:none}
 .cap>.moi+div{flex:1 1 240px;min-width:0}
 
+.extrait{margin:0 0 14px;padding:12px 16px;background:#fff8e6;color:#1b1433;border-left:6px solid #ffd21f;border-radius:6px;font-weight:400;font-size:1.05em;line-height:1.6}
+.scene.message.presse{background:#fff8e6;color:#1b1433;border-color:#1b1433}
+
+.envoi{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:0 0 18px}.envoi p{flex:1 1 260px;margin:0}
+.carte .note{color:#4a4170}
+
 /* CM1 : le coffre */
 .coffre{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;max-width:640px;margin:auto}.coffre .porte{grid-column:1/-1;display:flex;justify-content:center}.coffre .porte svg{width:150px;height:auto}.coffre .porte.ouvert #roue{transform:rotate(135deg);transform-origin:110px 98px;transition:transform .7s}
 .cadrans{display:grid;gap:10px}.cadrans button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;padding:8px 14px;background:#fff;border:3px solid var(--nuit);border-radius:8px;font-weight:600;font-size:20px;color:var(--nuit);text-align:left}.cadrans b{min-width:76px;text-align:center;background:#e6e9f5;border-radius:6px;padding:6px 8px;font-size:22px}.cadrans .ici{outline:5px solid var(--soleil)}.cadrans .ici b{background:var(--soleil)}.cadrans .bon b{background:#19c58a}.cadrans .faux b{background:#ff9aa8}

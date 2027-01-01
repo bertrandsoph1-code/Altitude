@@ -8,7 +8,8 @@ const MINI = {
   frise: { nom: 'La machine à remonter le temps', mat: 'histoire', verbe: 'Range', txt: 'Glisse chaque événement au bon endroit dans le temps.' },
   rangs: { nom: 'Le grand classement', mat: 'geo', verbe: 'Classe', txt: 'Range les pays du moins peuplé au plus peuplé.' },
   labo: { nom: 'Le labo', mat: 'sciences', verbe: 'Teste', txt: 'Prédis le résultat, lance l’expérience, puis explique pourquoi.' },
-  verbes: { nom: 'Le décodeur', mat: 'francais', verbe: 'Décode', txt: 'Assemble le bon début et la bonne fin du verbe.' }
+  verbes: { nom: 'Le décodeur', mat: 'francais', verbe: 'Décode', txt: 'Assemble le bon début et la bonne fin du verbe.' },
+  redac: { nom: 'The newsroom', mat: 'anglais', verbe: 'Corrige', txt: 'Corrige les articles en anglais avant l’impression du journal.' }
 };
 const RIVAUX = [['Zou', 'zou'], ['Bako', 'bako'], ['Maude', 'maude'], ['Sana', 'sana'], ['M. Bidault', 'bidault']];
 const ROUTE = [1, 2, 4, 7, 10, 14]; // parties sérieuses qui ouvrent les épisodes de l'histoire
@@ -47,8 +48,8 @@ function enigmePont(d, h) { // longueurs en centièmes ; p = [[texte, valeur]], 
     return { s: 'maths.calcul', d, L, t: d === 4 ? `${fr(L)} cm` : `${fr(L / 100)} m`, p: o, sol: o.map((x, i) => x[2] ? i : -1).filter(i => i >= 0) };
   }
 }
-function lireMessage(m) { // découpe en mots : { t, faute?, juste, s, exp, fin }
-  return [...m.matchAll(/\[([^|\]]+)\|([^|]+)\|([^|]+)\|([^\]]+)\](\S*)|(\S+)/g)].map(x => x[6] ? { t: x[6], mot: /[\p{L}\d]/u.test(x[6]) } : { t: x[1], mot: true, faute: true, juste: x[2], s: 'francais.' + x[3], exp: x[4], fin: x[5] || '' });
+function lireMessage(m, mat = 'francais') { // découpe en mots : { t, faute?, juste, s, exp, fin }
+  return [...m.matchAll(/\[([^|\]]+)\|([^|]+)\|([^|]+)\|([^\]]+)\](\S*)|(\S+)/g)].map(x => x[6] ? { t: x[6], mot: /[\p{L}\d]/u.test(x[6]) } : { t: x[1], mot: true, faute: true, juste: x[2], s: mat + '.' + x[3], exp: x[4], fin: x[5] || '' });
 }
 
 function JEUX(A) {
@@ -69,7 +70,7 @@ function JEUX(A) {
   function commence(id) {
     const r = R(id); r.le = Date.now();
     J = { id, r, tour: 0, moi: 0, lui: 0, essais: 0, hasard: 0, suite: [], rates: {}, pts: 0, rival: RIVAUX[r.riv % RIVAUX.length], vus: [], cr: 0 };
-    S().sess = null; A.garde(); ({ tir: tourTir, pont: tourPont, pirate: tourPirate, frise: tourFrise, rangs: tourFrise, labo: tourLabo, verbes: tourVerbe, coffre: tourCoffre })[id]();
+    S().sess = null; A.garde(); ({ tir: tourTir, pont: tourPont, pirate: tourPirate, frise: tourFrise, rangs: tourFrise, labo: tourLabo, verbes: tourVerbe, redac: tourPirate, coffre: tourCoffre })[id]();
   }
   const d = () => Math.max(1, Math.min(4, Math.round(J.r.niv)));
   /* La difficulté bouge vite : deux réussites d'affilée font monter d'un cran, une erreur redescend d'un demi-cran. */
@@ -91,14 +92,14 @@ function JEUX(A) {
   actions.pret = () => { const f = J?.pret; if (f) { J.pret = null; f(); } };
   actions.explique = () => {
     if (!J) return; J.nbAide = (J.nbAide || 0) + 1; if (!J.fini) J.aide = true;
-    const k = J.nbAide, h = J.id === 'tir' ? AIDE.tir.autre(J.q, k) : J.id === 'pont' ? AIDE.pont.autre(J.q, k) : AIDE[J.id].compare ? (k % 2 ? AIDE[J.id].lecon() : `<b>On élimine ensemble.</b><p>${J.c[0]} est ${AIDE[J.id].compare(J.c, J.pose.filter(q => q !== J.c)[Math.floor((J.pose.length - (J.fini ? 1 : 0)) / 2)])}.</p>`) : J.id === 'pirate' ? AIDE.pirate.autre(J.M, J.trouve, k) : AIDE[J.id].autre(J.q, k);
+    const k = J.nbAide, h = J.id === 'tir' ? AIDE.tir.autre(J.q, k) : J.id === 'pont' ? AIDE.pont.autre(J.q, k) : AIDE[J.id].compare ? (k % 2 ? AIDE[J.id].lecon() : `<b>On élimine ensemble.</b><p>${J.c[0]} est ${AIDE[J.id].compare(J.c, J.pose.filter(q => q !== J.c)[Math.floor((J.pose.length - (J.fini ? 1 : 0)) / 2)])}.</p>`) : J.M ? AIDE[J.id].autre(J.M, J.trouve, k) : AIDE[J.id].autre(J.q, k);
     $('#verdict').innerHTML = `<div class="retour aideur">${h}</div>`; const b = $('[data-a=explique]'); if (b) b.textContent = 'Explique-moi encore'; dit(k > 2 ? 'Si ça coince encore, appelle ton parent : regardez le dessin ensemble.' : 'Lis ça tranquillement. Pas clair ? Redemande !', '', 'pensif'); $('#verdict').scrollIntoView({ block: 'nearest', behavior: calme ? 'auto' : 'smooth' });
   };
-  const tableau = (total, unite) => `<div class="score"><span><b>Toi</b><i>${J.moi}</i></span><em>${unite} ${Math.min(J.tour + 1, total)} / ${total}</em><span><i>${J.lui}</i><b>${J.id === 'pirate' ? 'Le pirate' : J.rival[0]}</b></span></div>`;
+  const tableau = (total, unite) => `<div class="score"><span><b>Toi</b><i>${J.moi}</i></span><em>${unite} ${Math.min(J.tour + 1, total)} / ${total}</em><span><i>${J.lui}</i><b>${J.id === 'pirate' ? 'Le pirate' : J.id === 'redac' ? 'Les coquilles' : J.rival[0]}</b></span></div>`;
   const bas = (b, retour = '') => `<div id="verdict" role="status">${retour}</div><div class="rang" id="bas">${b}${btn('Explique-moi', 'explique', 'doux')}${btn('Quitter', 'quitte', 'lien')}</div>`;
   const ecran = h => montre(`<div class="jeu">${h}</div>`, J.tour === 0);
   function verdict(html, bien) { $('#verdict').innerHTML = `<div class="retour ${bien ? 'oui' : ''}">${html}</div>`; }
-  function suite(f, pause) { $('#bas').innerHTML = btn('Continuer', 'jsuite', 'gros') + (J.id === 'pirate' ? '' : btn('Explique-moi', 'explique', 'doux')) + btn('Quitter', 'quitte', 'lien'); J.apres = f; const b = $('#bas .gros'); if (pause) return souffle(b); b.disabled = true; attends(1500, () => { b.disabled = false; }); $('#bas').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  function suite(f, pause) { $('#bas').innerHTML = btn('Continuer', 'jsuite', 'gros') + (J.M ? '' : btn('Explique-moi', 'explique', 'doux')) + btn('Quitter', 'quitte', 'lien'); J.apres = f; const b = $('#bas .gros'); if (pause) return souffle(b); b.disabled = true; attends(1500, () => { b.disabled = false; }); $('#bas').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   actions.jsuite = () => { const f = J?.apres; if (f) { J.apres = null; f(); } };
   actions.quitte = () => { J = null; A.accueil(); };
   actions.son = (_, b) => { S().son = S().son === false; A.garde(); b.textContent = S().son === false ? 'Son coupé' : 'Son activé'; SON.pose(); };
@@ -200,22 +201,23 @@ function JEUX(A) {
   };
 
   /* ===== 3. Message piraté : trouver les erreurs, sans fausse alerte ===== */
+  const UN = () => J.id === 'redac' ? 'Article' : 'Message';
   function tourPirate() {
     if (J.tour >= 3) return termine();
-    const n = d(), r = J.r; r.vus = r.vus || {}; let L = PIRATE[n].map((_, i) => i).filter(i => !(r.vus[n] || []).includes(i) && !J.vus.includes(n + '.' + i));
-    if (!L.length) { r.vus[n] = []; L = PIRATE[n].map((_, i) => i).filter(i => !J.vus.includes(n + '.' + i)); }
+    const EN = J.id === 'redac', BANQ = EN ? REDAC : PIRATE, n = d(), r = J.r; r.vus = r.vus || {}; let L = BANQ[n].map((_, i) => i).filter(i => !(r.vus[n] || []).includes(i) && !J.vus.includes(n + '.' + i));
+    if (!L.length) { r.vus[n] = []; L = BANQ[n].map((_, i) => i).filter(i => !J.vus.includes(n + '.' + i)); }
     const i = L[Math.floor(A.alea() * L.length)]; (r.vus[n] = r.vus[n] || []).push(i); J.vus.push(n + '.' + i);
-    const M = lireMessage(PIRATE[n][i]), N = AIDE.pirate.types(M), neuf = N.filter(x => !vu()['pirate.' + x]);
-    expliqueAvant(neuf, AIDE.pirate.lecon(neuf, !Object.keys(vu()).some(k => k.startsWith('pirate.'))), () => jouerPirate(n, M));
+    const M = lireMessage(BANQ[n][i], EN ? 'anglais' : 'francais'), N = AIDE[J.id].types(M), neuf = N.filter(x => !vu()[J.id + '.' + x]);
+    expliqueAvant(neuf, AIDE[J.id].lecon(neuf, !Object.keys(vu()).some(k => k.startsWith(J.id + '.'))), () => jouerPirate(n, M));
   }
   function jouerPirate(n, M) {
     Object.assign(J, { nbAide: 0, aide: false, n, M, trouve: [], alertes: 0, rapides: 0, fini: false, t0: Date.now(), tap: Date.now() });
-    const tot = M.filter(w => w.faute).length;
-    ecran(`${tableau(3, 'Message')}<p class="ordre">${n < 3 ? `Le pirate a changé <b>${tot} mots</b>. Touche-les.` : 'Combien de mots a-t-il changés ? <b>À toi de voir.</b> Touche-les.'}</p>
-    <div class="scene message"><div class="pile" id="pile"></div><p>${M.map((w, k) => w.mot ? `<button data-a="mot:${k}">${w.t}${w.fin || ''}</button>` : `<span>${w.t}</span>`).join(' ')}</p></div>${bas(btn('Envoyer le message', 'envoie', 'gros'))}`);
-    pile(); dit(J.tour ? 'Lis tout le message une fois avant de toucher.' : 'Un pirate modifie les messages de Céleste. Touche chaque mot mal écrit : il se répare. Mais attention, 3 fausses alertes et la radio coupe !', '', J.tour ? 'malin' : 'surpris');
+    const tot = M.filter(w => w.faute).length, EN = J.id === 'redac';
+    ecran(`${tableau(3, UN())}<p class="ordre">${EN ? (n < 3 ? `Il y a <b>${tot} erreurs</b>. Touche-les.` : 'Combien y a-t-il d’erreurs ? <b>À toi de voir.</b> Touche-les.') : n < 3 ? `Le pirate a changé <b>${tot} mots</b>. Touche-les.` : 'Combien de mots a-t-il changés ? <b>À toi de voir.</b> Touche-les.'}</p>
+    <div class="scene message${EN ? ' presse" lang="en' : ''}"><div class="pile" id="pile"></div><p>${M.map((w, k) => w.mot ? `<button data-a="mot:${k}">${w.t}${w.fin || ''}</button>` : `<span>${w.t}</span>`).join(' ')}</p></div>${bas(btn(EN ? 'Print it!' : 'Envoyer le message', 'envoie', 'gros'))}`);
+    pile(); dit(EN ? (J.tour ? 'Lis tout l’article une fois avant de toucher.' : 'Le journal part à l’impression ! Touche chaque mot faux : il se corrige. Mais 3 fausses alertes, et l’imprimante se bloque.') : J.tour ? 'Lis tout le message une fois avant de toucher.' : 'Un pirate modifie les messages de Céleste. Touche chaque mot mal écrit : il se répare. Mais attention, 3 fausses alertes et la radio coupe !', '', J.tour ? 'malin' : 'surpris');
   }
-  const pile = () => { const n = J.M.filter(w => w.faute).length; $('#pile').innerHTML = `<span>Radio ${[0, 1, 2].map(i => `<i class="${i < 3 - J.alertes ? '' : 'vide'}"></i>`).join('')}</span><span>${pl(J.trouve.length, 'mot réparé', 'mots réparés')}${J.n < 3 ? ` sur ${n}` : ''}</span>`; };
+  const pile = () => { const n = J.M.filter(w => w.faute).length; $('#pile').innerHTML = `<span>${J.id === 'redac' ? 'Imprimante' : 'Radio'} ${[0, 1, 2].map(i => `<i class="${i < 3 - J.alertes ? '' : 'vide'}"></i>`).join('')}</span><span>${pl(J.trouve.length, ...(J.id === 'redac' ? ['mot corrigé', 'mots corrigés'] : ['mot réparé', 'mots réparés']))}${J.n < 3 ? ` sur ${n}` : ''}</span>`; };
   actions.mot = (k, b) => {
     if (!J || J.fini || b.classList.contains('repare') || b.classList.contains('sain')) return; const w = J.M[k], t = Date.now(), vite = t - J.tap < 1100; J.tap = t;
     if (w.faute) { J.trouve.push(+k); b.classList.add('repare'); b.textContent = w.juste + w.fin; SON.bien(); verdict(`<b><s>${w.t}</s> ${w.juste}</b> : ${w.exp}`, true); pile(); if (J.n < 3 && J.trouve.length === J.M.filter(x => x.faute).length) { J.fini = true; attends(1800, clore); } }
@@ -226,11 +228,11 @@ function JEUX(A) {
     const M = J.M, rate = M.map((w, k) => k).filter(k => M[k].faute && !J.trouve.includes(k)), alea = J.rapides >= 2, gagne = !rate.length; let pause = false; const part = (Date.now() - J.t0) / Math.max(1, J.trouve.length + rate.length);
     const r0 = J.r.niv; J.trouve.forEach(k => { J.t0 = Date.now() - part; bilan({ s: M[k].s, d: J.n }, true, { aide: alea || J.aide }); }); rate.forEach(k => { J.t0 = Date.now() - part; pause = bilan({ s: M[k].s, d: J.n }, false, { alea }) || pause; });
     J.r.niv = alea ? r0 : Math.max(1, Math.min(4, r0 + (gagne ? (J.alertes ? .4 : .7) : rate.length > 1 ? -.6 : -.2))); // un message compte pour un tour
-    if (!alea) gagneCrocs(J.trouve.length + (gagne ? 5 : 0)); if (gagne) J.moi++; else J.lui++; J.tour++; $('.score').outerHTML = tableau(3, 'Message');
+    if (!alea) gagneCrocs(J.trouve.length + (gagne ? 5 : 0)); if (gagne) J.moi++; else J.lui++; J.tour++; $('.score').outerHTML = tableau(3, UN());
     vue.querySelectorAll('.message button').forEach(b => { const k = +b.dataset.a.split(':')[1]; b.disabled = true; if (rate.includes(k)) { b.classList.add('manque'); b.textContent = M[k].juste + M[k].fin; } });
-    boum(gagne ? 'RÉPARÉ !' : 'PIRATÉ !', gagne); (gagne ? SON.fin : SON.mal)();
-    if (gagne) { verdict('<b>Message sauvé.</b> Tu as trouvé toutes les erreurs.', true); dit(J.alertes ? 'Reçu cinq sur cinq !' : 'Aucune fausse alerte. Le pirate est vert de rage.', '', 'content'); }
-    else { verdict(`<b>Il en restait ${rate.length} :</b><ul>${rate.map(k => `<li><s>${M[k].t}</s> <b>${M[k].juste}</b> : ${M[k].exp}</li>`).join('')}</ul>`); if (!pause) dit('Le pirate en a caché, le malin. Regarde lesquelles.', '', 'pensif'); }
+    const EN = J.id === 'redac'; boum(gagne ? (EN ? 'PRINTED!' : 'RÉPARÉ !') : EN ? 'OOPS!' : 'PIRATÉ !', gagne); (gagne ? SON.fin : SON.mal)();
+    if (gagne) { verdict(`<b>${EN ? 'Article parfait' : 'Message sauvé'}.</b> Tu as trouvé toutes les erreurs.`, true); dit(EN ? (J.alertes ? 'Ready to print. Good job!' : 'Not a single false alarm. The editor is impressed.') : J.alertes ? 'Reçu cinq sur cinq !' : 'Aucune fausse alerte. Le pirate est vert de rage.', '', 'content'); }
+    else { verdict(`<b>Il en restait ${rate.length} :</b><ul>${rate.map(k => `<li><s>${M[k].t}</s> <b>${M[k].juste}</b> : ${M[k].exp}</li>`).join('')}</ul>`); if (!pause) dit(EN ? 'Celles-là étaient bien cachées. Regarde lesquelles.' : 'Le pirate en a caché, le malin. Regarde lesquelles.', '', 'pensif'); }
     suite(tourPirate, pause);
   }
 
@@ -344,12 +346,12 @@ function JEUX(A) {
       r.nb++; st.parties = (st.parties || 0) + 1; r.rec = Math.max(r.rec, moi); const e = ROUTE.indexOf(st.parties);
       if (e >= 0 && !st.lu?.[e]) { surprise = btn('Ouvrir le nouvel épisode', `episode:${e}`, 'gros'); s2 = '<p><b>Un nouvel épisode de l’histoire est ouvert.</b></p>'; }
       else if ((st.dossier || 0) < DOSSIER.length) { st.dossier = (st.dossier || 0) + 1; surprise = btn('Voir la page trouvée', `page:${st.dossier - 1}`, 'gros'); s2 = '<p><b>Pandy a trouvé une page du dossier secret.</b></p>'; }
-      if (gagne && id !== 'pirate' && !J.extra) r.riv++;
+      if (gagne && id !== 'pirate' && id !== 'redac' && !J.extra) r.riv++;
     }
     const pire = Object.entries(J.rates).sort((a, b) => b[1] - a[1])[0], nb = A.badges(), suivant = RIVAUX[r.riv % RIVAUX.length][0]; const mat = J.mat || MINI[id].mat, extra = J.extra || ''; if (serieux && gagne && A.difficile(mat)) { gagneCrocs(10); s2 += '<p><b>Bonus matière difficile : +10 Crocs.</b></p>'; } A.mission(mat, serieux, id); A.releve(); const cr = J.cr; J = null; A.garde(); SON.fin();
-    const R1 = id === 'parc' ? 'bonnes réponses' : id === 'frise' || id === 'rangs' ? 'cartes bien placées' : id === 'tir' ? 'buts' : id === 'pont' ? 'ponts du premier coup' : id === 'coffre' ? 'coffres ouverts du premier coup' : id === 'labo' ? 'expériences réussies' : id === 'verbes' ? 'verbes décodés' : 'messages sauvés';
+    const R1 = id === 'parc' ? 'bonnes réponses' : id === 'frise' || id === 'rangs' ? 'cartes bien placées' : id === 'tir' ? 'buts' : id === 'pont' ? 'ponts du premier coup' : id === 'coffre' ? 'coffres ouverts du premier coup' : id === 'labo' ? 'expériences réussies' : id === 'verbes' ? 'verbes décodés' : id === 'redac' ? 'articles imprimés' : 'messages sauvés';
     montre(`<div class="page"><section class="carte fin"><h1>${gagne ? 'Victoire !' : moi === lui ? 'Match nul' : 'Battu de peu'}</h1><p class="final">${moi} <small>à</small> ${lui}</p>
-    ${serieux ? `<p>${rec && moi ? `<b>Nouveau record : ${moi} ${R1}.</b> ` : r.rec ? `Ton record : ${r.rec} ${R1}. ` : ''}</p><p class="gain">${CROC}+${cr} Crocs</p><p>${gagne && id !== 'pirate' && !extra ? ` Prochain adversaire : <b>${suivant}</b>.` : ''}</p>${s2}` : '<p>Trop de coups au hasard : cette partie ne compte pas et n’ouvre pas de surprise. La prochaine, tu la joues pour de vrai ?</p>'}
+    ${serieux ? `<p>${rec && moi ? `<b>Nouveau record : ${moi} ${R1}.</b> ` : r.rec ? `Ton record : ${r.rec} ${R1}. ` : ''}</p><p class="gain">${CROC}+${cr} Crocs</p><p>${gagne && id !== 'pirate' && id !== 'redac' && !extra ? ` Prochain adversaire : <b>${suivant}</b>.` : ''}</p>${s2}` : '<p>Trop de coups au hasard : cette partie ne compte pas et n’ouvre pas de surprise. La prochaine, tu la joues pour de vrai ?</p>'}
     ${extra}${nb.length ? `<p><b>Nouveau badge :</b> ${nb.join(', ')}</p>` : ''}${pire && pire[1] > 1 ? `<p>Le piège de cette partie : <b>${A.titre(pire[0])}</b>. ${btn('Voir l’astuce', `skill:${pire[0]}`, 'lien')}</p>` : ''}
     <div class="rang">${surprise}${btn('Dépenser mes Crocs', 'perso:tenues', 'doux')}${btn('Mission suivante', 'accueil', surprise ? 'doux' : 'gros')}</div></section>${A.jauge()}</div>`);
     dit(gagne ? 'Quelle partie ! Tu peux t’arrêter là, ou continuer l’expédition.' : 'Bien tenté. Tu peux t’arrêter là, ou continuer l’expédition.', '', gagne ? 'content' : 'malin');
@@ -366,6 +368,7 @@ function JEUX(A) {
   };
   ART.frise = () => `<path d="M0 0H300V150H0z" fill="#076563"/><path d="M0 0H300V150H0z" fill="url(#trame)"/><path d="M14 112H286" stroke="#fff" stroke-width="7"/><path d="M50 100v24M120 100v24M190 100v24M256 100v24" stroke="#fff" stroke-width="5"/><path d="M30 90l20-44 20 44z" fill="#ffd21f" stroke="${ENCRE}" stroke-width="5"/><path d="M98 90V56h44v34M94 56l26-18 26 18z" fill="#fff" stroke="${ENCRE}" stroke-width="5"/><path d="M110 62v28M120 62v28M130 62v28" stroke="${ENCRE}" stroke-width="4"/>${tete('moi', 190, 14, 62)}<circle cx="256" cy="66" r="24" fill="#8d9bc4" stroke="${ENCRE}" stroke-width="5"/><path d="M256 52v14l10 8" stroke="${ENCRE}" stroke-width="5" fill="none"/>`;
   ART.rangs = () => `<path d="M0 0H300V150H0z" fill="#26306a"/><circle cx="92" cy="76" r="56" fill="#5cc8ee" stroke="${ENCRE}" stroke-width="5"/><path d="M58 44q20-16 36-8l6 18-20 14-6 22-16-12zM98 78q22-12 36 2 2 22-20 36-14-10-16-38zM108 36l24 10 6 16-18-4z" fill="#19c58a" stroke="${ENCRE}" stroke-width="4"/><path d="M176 128V96h30v32zM212 128V70h30v58zM248 128V34h30v94z" fill="#ffd21f" stroke="${ENCRE}" stroke-width="5"/>`;
+  ART.redac = () => `<path d="M0 0H300V150H0z" fill="#c2325a"/><path d="M0 0H300V150H0z" fill="url(#trame)"/><path d="M92 16L214 8 224 138 100 146z" fill="#fff8e6" stroke="${ENCRE}" stroke-width="5" stroke-linejoin="round"/><text x="157" y="42" text-anchor="middle" transform="rotate(-4 157 42)" font-family="Bangers,sans-serif" font-size="27" fill="${ENCRE}">THE NEWS</text><path d="M108 56l98-7M110 72l38-3M110 86l38-3M112 100l38-3M113 114l90-7M114 128l60-5" stroke="#8a7fb0" stroke-width="6"/><path d="M160 66l44-3 2 30-44 3z" fill="#49b6e6" stroke="${ENCRE}" stroke-width="4"/><path d="M110 86l38-3" stroke="#e0233f" stroke-width="7"/>${tete('maude', 48, 46, 88)}${tete('moi', 258, 30, 78)}`;
   ART.coffre = () => `<path d="M0 0H300V150H0z" fill="#522a86"/><path d="M0 0H300V150H0z" fill="url(#trame)"/><rect x="122" y="16" width="140" height="118" rx="10" fill="#7d8bb8" stroke="${ENCRE}" stroke-width="6"/><circle cx="192" cy="75" r="32" fill="#ffd21f" stroke="${ENCRE}" stroke-width="6"/><path d="M192 32v86M149 75h86" stroke="${ENCRE}" stroke-width="8"/><circle cx="192" cy="75" r="10" fill="#e0233f" stroke="${ENCRE}" stroke-width="5"/>${tete('moi', 62, 24, 84)}`;
   ART.parc = () => `<path d="M0 0H300V150H0z" fill="#f26a1b"/><path d="M0 150L90 60 130 92 214 14 300 120V150z" fill="#33406b" stroke="${ENCRE}" stroke-width="5"/><path d="M214 14l34 42-20 2-14 12-26-12z" fill="#fff"/><path d="M214 14V-10l26 10-26 10" fill="#e0233f" stroke="${ENCRE}" stroke-width="4"/><path d="M40 128L96 92 140 104 196 54" stroke="#ffd21f" stroke-width="6" stroke-dasharray="12 8" fill="none"/>${tete('moi', 132, 26, 62)}`;
   return { stop: () => { J = null; }, commence, finir: o => { J = { rates: {}, cr: 0, pts: 0, ...o }; termine(); }, rival: () => RIVAUX[(S().parties || 0) % RIVAUX.length], tete: (q, x, y, w) => tete(q, x, y, w), get partie() { return J; },

@@ -1,8 +1,8 @@
 'use strict';
 /* Assemblage du parcours CM1, petites planches, messages piratés, labo. Ne pas changer l'ordre des messages. */
-const PARCOURS = [{ id: 'cm1', nom: 'Parcours CM1', matieres: [{ id: 'maths', nom: 'Maths', skills: MATHS }, { id: 'francais', nom: 'Français', skills: FRANCAIS }, { id: 'histoire', nom: 'Histoire', skills: HISTOIRE_CM1 }, { id: 'geo', nom: 'Géographie', skills: GEO_CM1 }, { id: 'sciences', nom: 'Sciences', skills: SCIENCES_CM1 }] }];
-const MI_ANNEE = { maths: ['mental', 'grands', 'calcul', 'multiples', 'fractions', 'geometrie', 'problemes', 'mesures', 'division', 'durees'], francais: ['nature', 'sujet', 'present', 'accords', 'imparfait', 'homophones', 'futur', 'phrase', 'mots', 'lecture'], histoire: ['reperes', 'moyenage', 'rois'], geo: ['nourrir', 'deplacer'], sciences: ['melanges', 'ombres', 'vivant', 'cerveau'] };
-const AVANT = { 'maths.calcul': 'maths.grands', 'maths.multiples': 'maths.mental', 'maths.decimaux': 'maths.fractions', 'maths.division': 'maths.mental', 'maths.problemes': 'maths.mental', 'maths.aires': 'maths.mesures', 'maths.mesures': 'maths.grands', 'maths.durees': 'maths.mental', 'francais.sujet': 'francais.nature', 'francais.complements': 'francais.sujet', 'francais.accords': 'francais.nature', 'francais.present': 'francais.sujet', 'francais.imparfait': 'francais.present', 'francais.futur': 'francais.present', 'francais.passecompose': 'francais.present', 'francais.homophones': 'francais.nature', 'histoire.moyenage': 'histoire.reperes', 'histoire.rois': 'histoire.reperes', 'histoire.explorations': 'histoire.reperes', 'histoire.revolution': 'histoire.rois' };
+const PARCOURS = [{ id: 'cm1', nom: 'Parcours CM1', matieres: [{ id: 'maths', nom: 'Maths', skills: MATHS }, { id: 'francais', nom: 'Français', skills: FRANCAIS }, { id: 'histoire', nom: 'Histoire', skills: HISTOIRE_CM1 }, { id: 'geo', nom: 'Géographie', skills: GEO_CM1 }, { id: 'sciences', nom: 'Sciences', skills: SCIENCES_CM1 }, { id: 'anglais', nom: 'Anglais', skills: ANGLAIS_CM1 }] }];
+const MI_ANNEE = { maths: ['mental', 'grands', 'calcul', 'multiples', 'fractions', 'geometrie', 'problemes', 'mesures', 'division', 'durees'], francais: ['nature', 'sujet', 'present', 'accords', 'imparfait', 'homophones', 'futur', 'phrase', 'mots', 'lecture'], histoire: ['reperes', 'moyenage', 'rois'], geo: ['nourrir', 'deplacer'], sciences: ['melanges', 'ombres', 'vivant', 'cerveau'], anglais: ['be', 'present', 'words', 'nouns', 'reading', 'spelling'] };
+const AVANT = { 'maths.calcul': 'maths.grands', 'maths.multiples': 'maths.mental', 'maths.decimaux': 'maths.fractions', 'maths.division': 'maths.mental', 'maths.problemes': 'maths.mental', 'maths.aires': 'maths.mesures', 'maths.mesures': 'maths.grands', 'maths.durees': 'maths.mental', 'francais.sujet': 'francais.nature', 'francais.complements': 'francais.sujet', 'francais.accords': 'francais.nature', 'francais.present': 'francais.sujet', 'francais.imparfait': 'francais.present', 'francais.futur': 'francais.present', 'francais.passecompose': 'francais.present', 'francais.homophones': 'francais.nature', 'histoire.moyenage': 'histoire.reperes', 'histoire.rois': 'histoire.reperes', 'histoire.explorations': 'histoire.reperes', 'histoire.revolution': 'histoire.rois', 'anglais.present': 'anglais.be', 'anglais.past': 'anglais.present', 'anglais.questions': 'anglais.present' };
 
 const BD = {
   'maths.grands': ['Quarante mille cinquante, ça s’écrit 4050. Facile !', 'Il te manque quelqu’un. Après « mille », il faut trois chiffres.'],
@@ -44,7 +44,15 @@ const BD = {
   'sciences.ombres': ['La Lune s’allume et s’éteint comme une lampe.', 'Elle n’a pas d’ampoule. Quelqu’un l’éclaire.'],
   'sciences.vivant': ['La chauve-souris vole : c’est un oiseau.', 'Un oiseau avec des poils ? Regarde de plus près.'],
   'sciences.cerveau': ['Je révise en regardant la télé. Je suis super efficace !', 'Que dit ta leçon ? … Et que dit ton dessin animé ?'],
-  'sciences.objets': ['Mon robot est bête : il a foncé dans le mur !', 'Il a fait exactement ce que tu lui as écrit.']
+  'sciences.objets': ['Mon robot est bête : il a foncé dans le mur !', 'Il a fait exactement ce que tu lui as écrit.'],
+  'anglais.reading': ['« The library is closed. » La librairie est fermée, zut !', 'Library, c’est la bibliothèque. Et si tu lisais la suite ?'],
+  'anglais.words': ['Rainbow… un arc avec des gouttes dedans ?', 'Presque ! L’arc de la pluie : un arc-en-ciel.'],
+  'anglais.be': ['I have 9 years!', 'Tu possèdes neuf années ? Dans un coffre ?'],
+  'anglais.present': ['She like bamboo.', 'Il manque une lettre, et elle adore se cacher derrière she.'],
+  'anglais.past': ['Yesterday, I goed to the forest.', 'Go est un rebelle. Il a changé de costume : went.'],
+  'anglais.nouns': ['Look, two mouses!', 'Mice ! Les souris aussi ont leurs secrets.'],
+  'anglais.spelling': ['I am to hungry.', 'Il manque un o. Trop de faim, trop de o !'],
+  'anglais.questions': ['You like bamboo?', 'Commence par do, et je te réponds oui.']
 };
 const PLUS = {
   'maths.grands': ['Cent mille secondes, c’est un peu plus d’<b>une journée</b>. Et un million de secondes ? Presque 12 jours.', 'Le plus grand nombre à 6 chiffres est 999\u202f999. Ajoute 1 : tu passes à <b>un million</b>, et une nouvelle classe s’ouvre.'],
@@ -86,7 +94,15 @@ const PLUS = {
   'sciences.ombres': ['<b>Ton ombre te suit partout.</b> Sauf quand elle te précède.', 'Plante un bâton au soleil et marque le bout de son ombre toutes les heures : tu viens de fabriquer une horloge.'],
   'sciences.vivant': ['<b>Cherche les cousins.</b> Certains vont te surprendre.', 'Le panda est un ours, mais il mange presque seulement du bambou, parfois plus de 10 heures par jour.'],
   'sciences.cerveau': ['<b>1,3 kilo environ,</b> et c’est lui qui lit cette phrase.', 'Le cerveau pèse peu, mais il utilise environ un cinquième de l’énergie du corps.'],
-  'sciences.objets': ['<b>À toi de programmer.</b> Attention, le robot obéit vraiment.', 'Donne des ordres à un parent pour faire une tartine : « prends le couteau, ouvre le pot… » Il doit suivre exactement. Fou rire garanti.']
+  'sciences.objets': ['<b>À toi de programmer.</b> Attention, le robot obéit vraiment.', 'Donne des ordres à un parent pour faire une tartine : « prends le couteau, ouvre le pot… » Il doit suivre exactement. Fou rire garanti.'],
+  'anglais.reading': ['Les Britanniques adorent les histoires courtes et drôles : elles sont parfaites pour lire sans dictionnaire.', 'Lis une page à voix haute, puis raconte-la en <b>trois phrases</b>, en français ou en anglais.'],
+  'anglais.words': ['<b>Butterfly</b>, papillon, contient « butter » et « fly » : beurre et mouche.', 'Invente deux mots collés en anglais et dessine-les. Un <b>catbus</b>, par exemple ?'],
+  'anglais.be': ['<b>I</b> prend toujours une majuscule, même au milieu d’une phrase. Pas you, ni we.', 'Présente-toi en quatre phrases : deux avec <b>I am</b>, deux avec <b>I have</b>.'],
+  'anglais.present': ['Le <b>s</b> de « he plays » est le dernier survivant : autrefois, l’anglais avait bien plus de terminaisons.', 'Raconte la journée de quelqu’un de ta famille : <b>he</b> ou <b>she</b>. Compte tes s.'],
+  'anglais.past': ['Les verbes rebelles sont souvent parmi les plus utilisés : be, have, go, see, make…', 'Écris ta journée d’hier en cinq phrases. Puis relis seulement les verbes.'],
+  'anglais.nouns': ['<b>Sheep</b> et <b>fish</b> ne changent pas au pluriel : one sheep, two sheep.', 'Cherche trois rebelles de plus. <i>Goose, geese. Tooth, teeth. Person, people.</i>'],
+  'anglais.spelling': ['Il y a longtemps, on prononçait le <b>k</b> de knee et de knight. Le son est parti, la lettre est restée.', 'Invente une phrase avec <b>their</b>, <b>there</b> et <b>they’re</b>. Fais-la corriger par un adulte.'],
+  'anglais.questions': ['<b>Who, what, where, when, why</b> : les journalistes les appellent les cinq W.', 'Interviewe quelqu’un en anglais avec ces cinq questions, et note ses réponses.']
 };
 
 /* [mot faux|mot juste|notion|explication]. Le reste du message est correct. */

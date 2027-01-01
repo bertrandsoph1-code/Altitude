@@ -139,3 +139,12 @@ const AIDE = {
     }
   }
 };
+/* ---- The newsroom : mêmes aides, autres pièges, en anglais ---- */
+AIDE.redac = { ...AIDE.pirate,
+  truc: n => `<li><b>${TRUC_EN[n][0]}.</b> ${TRUC_EN[n][1]}<br><span class="ex">${TRUC_EN[n][2]}</span></li>`,
+  lecon(N, debut) { return `<h2>${debut ? 'Welcome to the newsroom' : 'New traps'}</h2>${debut ? '<p>The paper is printed in five minutes, and the articles are full of mistakes. Read the whole article. When a word is wrong, tap it and it is corrected. Do not tap a correct word: after 3 false alarms, the printer stops.</p>' : ''}<p>In this article, look out for:</p><ul>${N.map(this.truc).join('')}</ul>`; },
+  autre(M, trouve, k) {
+    const R = M.map((w, i) => i).filter(i => M[i].faute && !trouve.includes(i)); if (!R.length) return '<b>You found them all.</b> Print it!';
+    const i = R[0], n = M[i].s.split('.')[1]; if (k % 2) return `<b>Look for this trap:</b><ul>${this.truc(n)}</ul>`;
+    const a = Math.max(0, i - 2), b = Math.min(M.length, i + 3); return `<b>Look at this part only:</b><p class="zoom">“${M.slice(a, b).map(w => w.t + (w.fin || '')).join(' ')}”</p><p>One word is wrong here. ${TRUC_EN[n][1]}</p>`;
+  } };

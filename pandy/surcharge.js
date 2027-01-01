@@ -38,6 +38,12 @@
     filtre: '<b>Que retient un filtre ?</b> Les grains trop gros pour ses trous, comme le sable. Le sel ou le sucre dissous passent avec l’eau.'
   };
   L.dessin = { melange: () => BAL([['se dissout : sel, sucre', 250, '#49b6e6'], ['reste visible : sable', 120, '#c98a4b']], 'Dans l’eau'), ombre: () => `<svg class="aide" viewBox="0 0\u202f600\u202f300" role="img" aria-label="Une lampe, un objet et son ombre">${SCENE_L.ombre({ mur: false, plus: 1 }, 0)}</svg>`, balance: () => BAL([['2 kg 50 g = 2\u202f050 g', 205, '#ffd21f'], ['2\u202f500 g', 250, '#e0233f']], 'En grammes, on compare facilement'), filtre: () => `<svg class="aide" viewBox="0 0\u202f600\u202f300" role="img" aria-label="Le sable reste dans le filtre">${SCENE_L.filtre({ n: 'sable' }, 1)}</svg>` };
+  AIDE.redac.lecon = function (N, debut) { return `<h2>${debut ? 'La rédaction du journal' : 'Nouveaux pièges'}</h2>${debut ? '<p>Le journal part à l’impression, mais les articles sont pleins d’erreurs.</p><ol><li><b>Lis tout l’article</b> une fois, sans rien toucher.</li><li><b>Relis phrase par phrase.</b> Cherche le sujet, puis regarde son verbe.</li><li>Touche chaque mot faux : il se corrige. Après 3 fausses alertes, l’imprimante se bloque.</li></ol>' : ''}<p>Dans cet article, surveille :</p><ul>${N.map(this.truc).join('')}</ul>`; };
+  AIDE.redac.autre = function (M, trouve, k) {
+    const R = M.map((w, i) => i).filter(i => M[i].faute && !trouve.includes(i)); if (!R.length) return '<b>Tu as tout trouvé.</b> Imprime !';
+    const i = R[0], n = M[i].s.split('.')[1]; if (k % 2) return `<b>Cherche ce piège :</b><ul>${this.truc(n)}</ul>`;
+    const a = Math.max(0, i - 2), b = Math.min(M.length, i + 3); return `<b>Regarde seulement ce morceau :</b><p class="zoom" lang="en">“${M.slice(a, b).map(w => w.t + (w.fin || '')).join(' ')}”</p><p>Un mot est faux dedans. ${TRUC_EN[n][1]}</p>`;
+  };
   AIDE.coffre = {
     lecon: () => `<h2>Le coffre à 3 cadrans</h2><ol><li>Fais les <b>trois calculs de tête</b>. Prends ton temps, il n’y a pas de chrono.</li><li><b>Relis</b> tes trois nombres.</li><li>Ouvre. S’il y a une erreur, le coffre te dit combien, mais pas laquelle ! Tu as un deuxième essai.</li></ol><p><b>Astuce :</b> + 39, c’est + 40 puis − 1. Et × 5, c’est × 10 puis la moitié.</p>`,
     autre(q, k) { const c = q.L[(k - 1) % 3]; return `<b>Pour ${c.q.replace(/ = \?.*/, '')} :</b><p>${c.aide}</p>`; }
