@@ -56,6 +56,7 @@ function ARCADE(A) {
     const s = S(); if (document.hidden) return true; s.arcade = Math.max(0, s.arcade - Math.min(ms, 500) / 1000); G.sauve += ms; if (G.sauve > 3000) { G.sauve = 0; A.garde(); }
     const c = $('#chrono'); if (c) { const t = duree(s.arcade) + (s.arcade <= 30 ? ', dernier effort !' : ''); if (c.textContent !== t) c.textContent = t; c.className = s.arcade <= 30 ? 'vite30' : ''; } return s.arcade > 0;
   }
+  const pause = () => !!document.querySelector('#sortie[open]'); // question « Retour à l'accueil ? » affichée : le jeu et le temps s'arrêtent
   function stop() { if (G) { G.fin = true; G = null; A.garde(); } }
   function fini(pourquoi) {
     const { id, score } = G, s = S(), r = s.recArc = s.recArc || {}, rec = score > (r[id] || 0); if (rec) r[id] = score; stop(); const encore = s.arcade > 15; if (!encore) s.arcade = 0; A.garde();
@@ -96,7 +97,7 @@ function ARCADE(A) {
       for (const s of L) { x.globalAlpha = s.abri ? .55 : 1; x.strokeStyle = '#120d24'; x.lineWidth = 4; const P = s.p; for (let i = P.length - 1; i > 0; i--) if (vu(P[i][0], P[i][1]) && i % 2 === 0) { x.fillStyle = s.peau[2][(i >> 2) % s.peau[2].length]; x.beginPath(); x.arc(P[i][0], P[i][1], 12 - 4 * i / P.length, 0, 7); x.stroke(); x.fill(); }
         x.fillStyle = s.peau[3]; x.beginPath(); x.arc(s.x, s.y, 14, 0, 7); x.stroke(); x.fill(); for (const k of [-.6, .6]) { const u = s.x + Math.cos(s.a + k) * 8, v = s.y + Math.sin(s.a + k) * 8; x.fillStyle = '#fff'; x.beginPath(); x.arc(u, v, 5, 0, 7); x.fill(); x.fillStyle = '#120d24'; x.beginPath(); x.arc(u + Math.cos(s.a) * 2, v + Math.sin(s.a) * 2, 2.6, 0, 7); x.fill(); } } x.globalAlpha = 1; x.restore();
     }
-    const boucle = t => { if (g.fin) return; const ms = Math.min(50, Math.max(0, t - g.t)), vrai = t - g.t; g.t = t; const ok = pas(ms / 1000); peins(); $('#sc').textContent = g.score; if (!temps(vrai)) return fini('Temps écoulé'); if (!ok) return fini('Aïe, touché !'); requestAnimationFrame(boucle); }; requestAnimationFrame(boucle);
+    const boucle = t => { if (g.fin) return; if (pause()) { g.t = t; return requestAnimationFrame(boucle); } const ms = Math.min(50, Math.max(0, t - g.t)), vrai = t - g.t; g.t = t; const ok = pas(ms / 1000); peins(); $('#sc').textContent = g.score; if (!temps(vrai)) return fini('Temps écoulé'); if (!ok) return fini('Aïe, touché !'); requestAnimationFrame(boucle); }; requestAnimationFrame(boucle);
   }
 
   /* ========== Murs de glacier ========== */
@@ -115,7 +116,7 @@ function ARCADE(A) {
       const R = [...Array(N).keys()], l = R.filter(i => Gr[i].every(q => q !== null)), k = R.filter(i => R.every(j => Gr[j][i] !== null)); l.forEach(i => R.forEach(j => eclat.push([j, i, 1]))); k.forEach(i => R.forEach(j => eclat.push([i, j, 1]))); l.forEach(i => Gr[i].fill(null)); k.forEach(i => R.forEach(j => { Gr[j][i] = null; })); const z = l.length + k.length; g.score += 10 * z * z;
       if (main.every(q => !q)) distribue(); g.bloque = !main.some(q => q && rentre(q.f)); } prise = null; };
     const bloc = (f, n, ox, oy, t) => f.forEach(([a, b]) => dessineBloc(x, ox + a * t, oy + b * t, t, S().bloc, n));
-    const boucle = t => { if (g.fin) return; const ms = t - g.t; g.t = t; x.clearRect(0, 0, W, H); x.fillStyle = '#17204d'; x.fillRect(0, 0, W, W); x.strokeStyle = '#33406b'; x.lineWidth = 1.5; for (let i = 0; i <= N; i++) { x.beginPath(); x.moveTo(i * T, 0); x.lineTo(i * T, W); x.moveTo(0, i * T); x.lineTo(W, i * T); x.stroke(); }
+    const boucle = t => { if (g.fin) return; if (pause()) { g.t = t; return requestAnimationFrame(boucle); } const ms = t - g.t; g.t = t; x.clearRect(0, 0, W, H); x.fillStyle = '#17204d'; x.fillRect(0, 0, W, W); x.strokeStyle = '#33406b'; x.lineWidth = 1.5; for (let i = 0; i <= N; i++) { x.beginPath(); x.moveTo(i * T, 0); x.lineTo(i * T, W); x.moveTo(0, i * T); x.lineTo(W, i * T); x.stroke(); }
       Gr.forEach((l, v) => l.forEach((q, u) => q !== null && dessineBloc(x, u * T, v * T, T, S().bloc, q)));
       main.forEach((P, i) => { if (!P || prise?.i === i) return; const [w, h] = dims(P.f); x.globalAlpha = rentre(P.f) ? 1 : .35; bloc(P.f, P.n, place(i) - w * petit / 2, W + T * 1.4 - h * petit / 2, petit); x.globalAlpha = 1; });
       if (prise) { const P = main[prise.i], [w, h] = dims(P.f), [u, v] = cible(); if (va(P.f, u, v)) { x.fillStyle = '#ffd21f88'; P.f.forEach(([a, b]) => x.fillRect((u + a) * T, (v + b) * T, T, T)); } bloc(P.f, P.n, prise.x - w * T / 2, prise.y - T * 1.4 - h * T / 2, T); }

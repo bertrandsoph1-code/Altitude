@@ -91,7 +91,7 @@ let JX = null, BQ = null, AR = null, SE = null, DF = null, GR = null, QT = null;
 const HP = o => `<svg viewBox="0 0 36 30" aria-hidden="true"><path d="M3 10h7l9-8v26l-9-8H3z" fill="#fff"/><path d="${o ? 'M24 9q5 6 0 12M29 5q9 10 0 20' : 'M24 10l9 10M33 10l-9 10'}" fill="none" stroke="${o ? '#ffd21f' : '#ff8a98'}" stroke-width="3.5" stroke-linecap="round"/></svg>`;
 const occupe = () => !!(sess || JX?.partie || AR?.partie);
 function entete() {
-  $('#haut').innerHTML = `<b>Altitude</b><button class="bourse" data-a="perso:tenues" ${occupe() ? 'disabled' : ''} aria-label="${st.crocs} Crocs, ouvrir mon perso">${CROC}${fr(st.crocs)}</button><button class="hp" data-a="son" aria-pressed="${st.son !== false}" aria-label="Son ${st.son === false ? 'coupé' : 'activé'}">${HP(st.son !== false)}</button><button class="mode" data-a="guide" ${AR?.partie ? 'disabled' : ''} aria-label="Mode d’emploi">?</button><button data-a="parent">Espace parent</button>`;
+  $('#haut').innerHTML = `<button class="logo" data-a="logo" aria-label="Altitude, retour à l’accueil">Altitude</button><button class="bourse" data-a="perso:tenues" ${occupe() ? 'disabled' : ''} aria-label="${st.crocs} Crocs, ouvrir mon perso">${CROC}${fr(st.crocs)}</button><button class="hp" data-a="son" aria-pressed="${st.son !== false}" aria-label="Son ${st.son === false ? 'coupé' : 'activé'}">${HP(st.son !== false)}</button><button class="mode" data-a="guide" ${AR?.partie ? 'disabled' : ''} aria-label="Mode d’emploi">?</button><button data-a="parent">Espace parent</button>`;
 }
 function dit(html, boutons = '', mine = 'malin') { // le compagnon, toujours visible, réductible
   const ici = $('#leo'), el = ici || $('#pic'); if (ici) $('#pic').innerHTML = '';
@@ -224,6 +224,15 @@ actions.niveaux = () => {
 actions.vu = i => { st.quest[i].vu = true; garde(); accueil(); };
 actions.mat = m => { const y = scrollY; st.mat = m; garde(); actions.montagne(); scrollTo(0, y); };
 actions.accueil = accueil;
+/* Le titre, en haut à gauche, ramène à l'accueil. En pleine activité, on demande d'abord : un appui par erreur ne fait rien perdre. */
+actions.logo = () => {
+  const ecrit = [...document.querySelectorAll('#vue textarea:not([readonly]),#pic textarea')].some(t => t.value.trim() && t.value !== t.defaultValue), A = !!AR.partie;
+  if (!occupe() && !ecrit) { accueil(); return scrollTo(0, 0); } $('#sortie')?.remove();
+  const D = document.createElement('dialog'); D.id = 'sortie'; D.innerHTML = `<h1>Retour à l’accueil ?</h1><p>${A ? 'La partie est en pause. Si tu pars, elle s’arrête, mais ton temps d’arcade restant est gardé.' : ecrit && !occupe() ? 'Ton texte n’est pas encore enregistré. Si tu pars, il sera perdu.' : 'Ce que tu as déjà réussi et tes Crocs sont gardés, mais cette activité s’arrête ici.'}</p><div class="rang"><button class="gros" data-a="reste">${ecrit && !occupe() ? 'Je reste ici' : 'Je continue'}</button><button class="doux" data-a="sors">Retour à l’accueil</button></div>`;
+  document.body.append(D); D.addEventListener('close', () => D.remove()); D.showModal();
+};
+actions.reste = () => $('#sortie')?.close();
+actions.sors = () => { $('#sortie')?.close(); if (sess?.mode === 'test') st.testEn = { ...sess }; accueil(); scrollTo(0, 0); };
 function carte(mat, pro) {
   const el = $('#carte'), W = el.clientWidth, L = MAT(mat).skills, cols = W < 560 ? 2 : W < 900 ? 4 : 5, lig = Math.ceil(L.length / cols), H = lig * 156 + 110, large = Math.min(W - 24, 1000);
   const pos = L.map((s, i) => { const r = Math.floor(i / cols), c = i % cols, k = r % 2 ? cols - 1 - c : c; return [(W - large) / 2 + large * (k + .5) / cols, H - 122 - r * 156 - (k % 2) * 22]; });
