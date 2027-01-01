@@ -2,7 +2,8 @@
 /* Calendrier : récompenses fixes, connues d'avance. Un jour manqué ne fait rien perdre.
    CADEAU_MOIS : objet de maison offert à 20 jours dans le mois, un par mois (janvier à décembre). [nom, dessin], base en y = 0. */
 /* Rythme de départ, modifiable dans l'Espace parent : missions par expédition, minutes d'arcade gagnées, réserve maximum, minutes de travail pour valider un jour. */
-const RYTHME = { n: 3, min: 5, max: 15, jour: 15 };
+const RYTHME = { n: 4, min: 7, max: 15, jour: 20 };
+const NIVEAU_JEU = '6e', DOSSIER_OCR = 'ocr/'; // niveau des devoirs et du tour du monde ; dossier de lecture des photos
 const CALENDRIER = { jour: 25, semaine: [5, 100], mois: 20 };
 const CADEAU_MOIS = [
   ['Igloo lumineux', '<path d="M-64 0a64 62 0 0 1 128 0z" fill="#dff3ff"/><path d="M-62-16H62M-54-34H54M-34-52H34M-30-16V0M30-16V0M0-34v-18" stroke="#8fc6e6" stroke-width="4"/><path d="M-22 0v-16a22 20 0 0 1 44 0V0z" fill="#ffd21f"/>'],

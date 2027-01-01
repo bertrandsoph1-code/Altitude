@@ -26,6 +26,7 @@ function migre() {
   if (st.alt === undefined && st.sk) { const v = ['maths', 'francais'].map(m => indice(m) || 0); st.alt = Math.round((v[0] + v[1]) / 2 * 48); } // ajout de matières : on garde l'altitude acquise
   if (!st.v2) { st.v2 = 1; for (const c in st.sk) { const e = st.sk[c]; if (e.m !== null && !e.n && !e.ok) e.est = 4; } }
   if (typeof st.crocs !== 'number') { st.crocs = Object.values(st.sk).reduce((a, e) => a + (e.m !== null ? 10 : 0) + (e.lecon ? 15 : 0) + (e.ok ? 30 : 0), 0) + Object.values(st.test).flat().length * 10; cadeau = st.crocs; }
+  if (st.reg && !st.reg20) { if (st.reg.jour === 15) { st.reg.jour = 20; if (st.reg.n === 3) st.reg.n = 4; if (st.reg.min === 5) st.reg.min = 7; } } st.reg20 = 1; // passage à 20 minutes ; un autre réglage choisi par le parent est respecté
   st.sk || delete st.av; passage3D(st);
 }
 const crocs = n => { st.crocs += n; return n; };
@@ -86,8 +87,8 @@ migre();
 const $ = s => document.querySelector(s), vue = $('#vue');
 const actions = {}; // data-a="nom:argument"
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [n, ...r] = b.dataset.a.split(':'); actions[n]?.(r.join(':'), b); });
-function montre(html, haut = true) { window.PERSO3D?.arrete(); vue.innerHTML = typo(html); if (haut) { scrollTo(0, 0); vue.focus({ preventScroll: true }); } entete(); }
-let JX = null, BQ = null, AR = null, SE = null, DF = null, GR = null, QT = null, MO = null, BM = null;
+function montre(html, haut = true) { MD?.ferme(); window.PERSO3D?.arrete(); vue.innerHTML = typo(html); if (haut) { scrollTo(0, 0); vue.focus({ preventScroll: true }); } entete(); }
+let JX = null, BQ = null, AR = null, SE = null, DF = null, GR = null, QT = null, MO = null, BM = null, MD = null;
 const HP = o => `<svg viewBox="0 0 36 30" aria-hidden="true"><path d="M3 10h7l9-8v26l-9-8H3z" fill="#fff"/><path d="${o ? 'M24 9q5 6 0 12M29 5q9 10 0 20' : 'M24 10l9 10M33 10l-9 10'}" fill="none" stroke="${o ? '#ffd21f' : '#ff8a98'}" stroke-width="3.5" stroke-linecap="round"/></svg>`;
 const occupe = () => !!(sess || JX?.partie || AR?.partie);
 function entete() {
@@ -132,7 +133,7 @@ function guide() {
 actions.guide = () => guide(); actions.guideok = () => { st.guide = 1; garde(); $('#guide')?.close(); };
 /* ---------- Camp de base : un seul grand bouton, tout le reste dans le bandeau du bas ---------- */
 function accueil() {
-  JX.stop(); AR.stop(); AR.oublie(); if (!st.av) { sess = null; fond(''); return BQ.entree(); }
+  MD?.ferme(); JX.stop(); AR.stop(); AR.oublie(); if (!st.av) { sess = null; fond(''); return BQ.entree(); }
   sess = null; st.sess = null; semaine(); AR.credite(); SE.ajoute(0); garde(); fond('');
   const mat = courante(), rev = aRevoir(), conf = P().matieres.flatMap(m => aConfirmer(m.id)), n = SE.suite(), j = jour(), m = AR.exp().m, neufs = HISTOIRE.filter((e, i) => i < ouverts() && !st.lu?.[i]).length + DF.aLire(), cof = (st.coffre || []).length, arc = st.arcade || 0, troph = DF.bulle(); if (st.guide) GR.fete();
   const tuile = (a, ic, t, d, x = '') => `<button data-a="${a}" class="${x}"><svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="${ENCRE}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${ic}</g></svg><span><b>${t}</b><small>${d}</small></span></button>`;
@@ -141,12 +142,12 @@ function accueil() {
   ${GR.camp()}
   <div class="affiche"><p>${m < AR.nb() ? `Mission ${m + 1} sur ${AR.nb()}` : 'Mission bonus'}</p><h1>${MAT(mat).nom}</h1><button class="gros jouer" data-a="jouer">Jouer</button><div class="extras">${MO.camp()}${cof ? `<button class="coffre-pret" data-a="coffre">${COFFRE(0)}<b>Un coffre t’attend !</b></button>` : BM.camp()}${DF.appel()}</div></div>
   <div class="scene-bas"><div id="leo"></div>${GR.silhouette()}<button class="moi" data-a="perso:tenues" aria-label="Mon perso">${BQ.svg()}</button></div>
-  <nav class="quai">${tuile('histoire', '<path d="M8 12q12-6 22 2 10-8 22-2v36q-12-5-22 2-10-7-22-2z" fill="#fff"/><path d="M30 14v36"/>', 'Histoire', neufs ? pl(neufs, 'nouvel épisode', 'nouveaux épisodes') : 'À suivre', neufs ? 'neuf' : '')}
+  <nav class="quai">${tuile('devoirs', '<path d="M12 6h30l8 8v40H12z" fill="#fff"/><path d="M20 20h20M20 30h22M20 40h12"/><path d="M36 50l4-12 12-14 7 6-12 14z" fill="#ffd21f"/>', 'Mes devoirs', MD.faire() ? pl(MD.faire(), 'à faire', 'à faire') : 'Dictée, poésie', MD.faire() ? 'neuf' : '')}
+  ${tuile('histoire', '<path d="M8 12q12-6 22 2 10-8 22-2v36q-12-5-22 2-10-7-22-2z" fill="#fff"/><path d="M30 14v36"/>', 'Histoire', neufs ? pl(neufs, 'nouvel épisode', 'nouveaux épisodes') : 'À suivre', neufs ? 'neuf' : '')}
   ${tuile('perso:maison', '<path d="M12 52V28h36v24z" fill="#a86a32"/><path d="M4 30L30 8l26 22z" fill="#e0233f"/><path d="M25 52V38h10v14z" fill="#ffd21f"/>', 'Ma maison', `${st.crocs} Crocs`)}
   ${tuile('niveaux', '<path d="M8 52V38h12v14zM24 52V26h12v26zM40 52V12h12v40z" fill="#19c58a"/>', 'Mes niveaux', 'Par matière')}
   ${tuile('montagne', '<path d="M4 52L26 12l12 18 6-8 14 30z" fill="#5b6fb0"/><path d="M26 12l8 13-6-2-6 5-4-4z" fill="#fff"/>', 'La montagne', 'Entraînement')}
-  ${AR.minutes() ? tuile('arcade', '<path d="M14 6h32l4 24-3 24H13l-3-24z" fill="#7b3fc4"/><path d="M19 14h22v16H19z" fill="#120d24"/><circle cx="38" cy="40" r="4" fill="#ffd21f"/><path d="M19 40h10M24 35v10"/>', 'Arcade', arc > 0 ? `${Math.max(1, Math.floor(arc / 60))} min à jouer` : `Encore ${AR.manque()[0] || 'un peu'}`, arc > 0 ? 'neuf' : 'ferme') : ''}
-  ${tuile('progres', '<path d="M30 6l7 15 16 2-12 11 3 17-14-8-14 8 3-17L7 23l16-2z" fill="#ffd21f"/>', 'Mes trophées', `${DF.nbTroph()} sur ${DF.maxTroph()}`)}</nav></div>`);
+  ${AR.minutes() ? tuile('arcade', '<path d="M14 6h32l4 24-3 24H13l-3-24z" fill="#7b3fc4"/><path d="M19 14h22v16H19z" fill="#120d24"/><circle cx="38" cy="40" r="4" fill="#ffd21f"/><path d="M19 40h10M24 35v10"/>', 'Arcade', arc > 0 ? `${Math.max(1, Math.floor(arc / 60))} min à jouer` : `Encore ${AR.manque()[0] || 'un peu'}`, arc > 0 ? 'neuf' : 'ferme') : ''}</nav></div>`);
   decor(); BQ.veille();
   if (!st.guide) guide();
   const rep = st.quest.find(k => k.rep && !k.vu), f = SE.fete();
@@ -179,7 +180,7 @@ actions.montagne = () => {
   montre(`${tetiere('La montagne')}<div class="cap bas"><div><p>Toutes les notions, pour t’entraîner librement, sans Crocs. Conseil : <b>${SK[pro].titre}</b>.</p></div><div class="rang" style="margin:0">${btn('J’y vais', `skill:${pro}`)}</div></div>
   <div class="onglets">${P().matieres.map(m => `<button data-a="mat:${m.id}" aria-pressed="${m.id === mat}">${m.nom}</button>`).join('')}</div><div id="carte"></div>
   <div class="cle"><span><i></i>à découvrir</span><span><i style="background:#ffd21f"></i>en cours</span><span><i style="background:#19c58a"></i>confirmée, balise allumée</span></div>`);
-  carte(mat, pro); dit('Le temps d’entraînement compte aussi pour ta journée.');
+  carte(mat, pro); dit('Le temps d’entraînement compte aussi pour ta journée.', mat === 'geo' ? btn('Le tour du monde', 'pays') : '');
 };
 actions.progres = () => {
   fond(''); const S = semaine(), q = (n, max, txt) => `<div class="${n >= max ? '' : 'non'}"><b>${Math.min(n, max)} / ${max}</b>${txt}</div>`;
@@ -210,7 +211,7 @@ actions.pose = id => { if (EXCLUS[id] && (st.exclu || []).includes(id)) { st.mai
 
 /* ---------- Niveau de chaque matière, sur l'échelle des classes ---------- */
 function classe(mat) { // { i, L } : i = -1 tant qu'il n'y a pas assez de réponses ; manque = notions à faire monter pour la classe suivante
-  const L = NIVEAUX[mat] || NIVEAUX.defaut, V = vise(mat), vus = V.filter(c => lis(c).m !== null && !lis(c).est), rep = MAT(mat).skills.reduce((a, s) => a + lis(mat + '.' + s.id).n, 0), base = L[0][1] === 0 ? 0 : -1;
+  const L = NIVEAUX[mat] || NIVEAUX.defaut, V = NIVEAU_BASE[mat]?.map(x => mat + '.' + x) || vise(mat), vus = V.filter(c => lis(c).m !== null && !lis(c).est), rep = MAT(mat).skills.reduce((a, s) => a + lis(mat + '.' + s.id).n, 0), base = L[0][1] === 0 ? 0 : -1;
   if (rep < ASSEZ.reponses || vus.length < V.length * ASSEZ.part) return { i: -2, L, vus: vus.length, V, manque: V.filter(c => !vus.includes(c)) };
   const sup = MAT(mat).skills.filter(s => lis(mat + '.' + s.id).sup).length, tient = ([, k, n]) => k === 'sup' ? sup >= n : V.filter(c => lis(c).m >= k).length >= V.length * .7; let i = base; while (L[i + 1] && tient(L[i + 1])) i++;
   const s = L[i + 1], manque = !s ? [] : s[1] === 'sup' ? MAT(mat).skills.filter(x => x.q[4] && !lis(mat + '.' + x.id).sup).map(x => mat + '.' + x.id) : V.filter(c => !(lis(c).m >= s[1]));
@@ -220,7 +221,7 @@ const echelle = c => `<div class="echelle">${c.L.map(([n], i) => `<i class="${i 
 const fort = () => { const L = P().matieres.map(m => [m, classe(m.id)]).filter(x => x[1].i >= 0); return L.length < 2 ? null : L.sort((a, b) => (indice(b[0].id) || 0) - (indice(a[0].id) || 0))[0][0]; };
 actions.niveaux = () => {
   JX.stop(); AR.stop(); sess = null; fond(''); const F = fort();
-  montre(`${tetiere('Mes niveaux')}<div class="page large"><div class="niveaux">${P().matieres.map(m => { const c = classe(m.id); return `<section class="carte ${F === m ? 'fort' : ''}">${F === m ? '<em>Ton point fort</em>' : ''}<h2>${m.nom}</h2><p class="classe">${c.i === -2 ? 'À découvrir' : c.nom ? `Niveau ${c.nom}` : `En route vers la ${c.suiv}`}</p>${echelle(c)}<p>${c.i === -2 ? `Encore quelques missions et je te dis où tu en es. Notions explorées : ${c.vus} sur ${c.V.length}.` : c.suiv ? `Pour atteindre le niveau ${c.suiv}, fais monter : <b>${c.manque.slice(0, 2).map(x => SK[x].titre).join(', ')}</b>.` : 'Tu es en haut de l’échelle du jeu. Chapeau.'}</p></section>`; }).join('')}</div></div>`);
+  montre(`${tetiere('Mes niveaux', btn('Mes trophées', 'progres', 'doux'))}<div class="page large"><div class="niveaux">${P().matieres.map(m => { const c = classe(m.id); return `<section class="carte ${F === m ? 'fort' : ''}">${F === m ? '<em>Ton point fort</em>' : ''}<h2>${m.nom}</h2><p class="classe">${c.i === -2 ? 'À découvrir' : c.nom ? `Niveau ${c.nom}` : `En route vers la ${c.suiv}`}</p>${echelle(c)}<p>${c.i === -2 ? `Encore quelques missions et je te dis où tu en es. Notions explorées : ${c.vus} sur ${c.V.length}.` : c.suiv ? `Pour atteindre le niveau ${c.suiv}, fais monter : <b>${c.manque.slice(0, 2).map(x => SK[x].titre).join(', ')}</b>.` : 'Tu es en haut de l’échelle du jeu. Chapeau.'}</p></section>`; }).join('')}</div></div>`);
   dit(F ? `Ton point fort, c’est : ${F.nom}. Et chaque matière peut monter.` : 'Joue dans chaque matière : ton niveau apparaîtra ici.', '', F ? 'content' : 'malin');
 };
 actions.vu = i => { st.quest[i].vu = true; garde(); accueil(); };
@@ -291,6 +292,7 @@ const niveauDe = c => { const m = lis(c).m ?? 15; return m < 35 ? 1 : m < 65 ? 2
 
 /* ---------- Choix de la matière : le jeu décide, selon les besoins et le temps écoulé ---------- */
 const vise = mat => (MI_ANNEE[mat] || MAT(mat).skills.map(s => s.id)).map(s => mat + '.' + s), acquis = c => { const e = lis(c); return e.ok || (e.m >= ACQUIS && !e.est); };
+const rangAnnee = c => { const [m, s] = c.split('.'), i = (SUITE_ANNEE[m] || []).indexOf(s); return i < 0 ? 99 : i; };
 const besoin = mat => { const L = vise(mat); return L.filter(c => !acquis(c)).length / L.length; };
 const difficile = mat => { const L = P().matieres.map(m => m.id).filter(m => indice(m) !== null).sort((a, b) => besoin(b) - besoin(a) || indice(a) - indice(b)); return L.length > 1 && L[0] === mat; };
 function plan(k) { // matière de la mission k de l'expédition ; aucune répétition tant qu'il reste des matières
@@ -301,15 +303,15 @@ function plan(k) { // matière de la mission k de l'expédition ; aucune répét
   }
   return e.plan[k];
 }
-const JEU_DE = { maths: ['tir', 'pont'], francais: ['verbes', 'pirate'], histoire: ['frise'], geo: ['rangs'], sciences: ['labo'], anglais: ['redac'] };
+const JEU_DE = { maths: ['tir', 'pont'], francais: ['verbes', 'pirate'], histoire: ['frise'], geo: ['rangs', 'pays'], sciences: ['labo'], anglais: ['redac'] };
 const courante = () => plan(AR.exp().m);
 function ouvertes(mat) { // notions à travailler, dans l'ordre : l'objectif de mi-année d'abord
-  const V = vise(mat), reste = MAT(mat).skills.filter(s => !s.calme).map(s => mat + '.' + s.id).filter(c => !V.includes(c)), t = jour(), L = [...V, ...reste].filter(c => !acquis(c)), dispo = L.filter(c => lis(c).pause !== t);
+  const V = vise(mat), reste = MAT(mat).skills.filter(s => !s.calme).map(s => mat + '.' + s.id).filter(c => !V.includes(c)).sort((a, b) => rangAnnee(a) - rangAnnee(b)), t = jour(), L = [...V, ...reste].filter(c => !acquis(c)), dispo = L.filter(c => lis(c).pause !== t);
   return dispo.length ? dispo : L.length ? L : [...V, ...reste].sort((a, b) => valeur(a) - valeur(b));
 }
 function options() { // deux missions de la même matière ; jamais deux mini-jeux de suite dans une matière
   const mat = courante(), N = ouvertes(mat), der = st.derMat?.[mat]?.[1], J = JEU_DE[mat] || [], parc = c => ['parc:' + c, 'parc', SK[c].titre, 'Sonde ce que tu sais, et grimpe plus haut que ton rival.', lis(c).m === null ? 'Nouvelle notion' : 'À consolider'];
-  const L = [parc(N[0])]; if (J.length && !J.includes(der)) { const g = J[(st.parties || 0) % J.length], m = MINI[g]; L.push(['jeu:' + g, g, m.nom, m.txt, st.jeux?.[g]?.rec ? 'Record ' + st.jeux[g].rec : 'Mini-jeu']); } else if (N[1]) L.push(parc(N[1])); return L;
+  const L = [parc(N[0])]; if (J.length && !J.includes(der)) { const g = J[(st.parties || 0) % J.length], m = MINI[g]; L.push(g === 'pays' ? ['pays:m', 'pays', 'Le tour du monde', 'Situe les continents, les océans et les pays sur la carte.', 'Explore'] : ['jeu:' + g, g, m.nom, m.txt, st.jeux?.[g]?.rec ? 'Record ' + st.jeux[g].rec : 'Mini-jeu']); } else if (N[1]) L.push(parc(N[1])); return L;
 }
 const permis = id => options().some(o => o[0] === 'jeu:' + id);
 
@@ -562,7 +564,8 @@ MO = MONSTRE({ $, btn, pl, montre, dit, actions, st: () => st, garde, jour, croc
 BM = BOITE({ btn, pl, montre, dit, actions, st: () => st, garde, jour, crocs, fond, tetiere, fait: () => SE.fait(jour()), minutes: () => Math.max(1, Math.ceil((SE.but() - SE.sec()) / 60)), objet: id => DESSIN(id), melange: l => hasard(graine()).melange(l) });
 JX = JEUX({ trophees: () => DF.annonce() + GR.ligne(), entete, $, vue, btn, montre, dit, actions, pl, st: () => st, garde, depart, graine, note: noteJeu, permis, difficile, alea: Math.random, badges, releve, crocs, mission: (...a) => AR.mission(...a), jauge: () => AR.jauge(), accueil: () => accueil(), indice: c => SK[c].indice, titre: c => SK[c].titre, moi: () => BQ.moi(), visage: () => BQ.visage() });
 BQ = BOUTIQUE({ quete: () => QT, etape: (...a) => GR.etape(...a), cle: CLE, $, vue, btn, montre, dit, actions, st: () => st, garde, occupe, calme: () => { JX.stop(); AR.stop(); }, accueil: () => accueil() });
-AR = ARCADE({ compte: s => SE.ajoute(s), $, vue, btn, montre, dit, actions, pl, st: () => st, garde, occupe, accueil: () => accueil(), matieres: () => P().matieres, travaille: () => !AR?.partie && (occupe() || !!$('[data-a^="lecon"],[data-a^="finlecon"]')) });
+AR = ARCADE({ moi: () => BQ.moi(), compte: s => SE.ajoute(s), $, vue, btn, montre, dit, actions, pl, st: () => st, garde, occupe, accueil: () => accueil(), matieres: () => P().matieres, travaille: () => !AR?.partie && (occupe() || !!$('[data-a^="lecon"],[data-a^="finlecon"],.py')) });
+MD = MODULES({ $, btn, montre, dit, actions, tetiere, st: () => st, garde, jour, crocs, entete, niveau: NIVEAU_JEU, ocr: DOSSIER_OCR, calme: () => { JX.stop(); AR.stop(); sess = null; fond(''); }, accueil: () => accueil(), mission: (...a) => AR.mission(...a), travail: ok => AR.travail(ok), temps: s => AR.temps(s), jauge: () => AR.jauge(), permis: a => options().some(o => o[0] === a) });
 window.__jeu = { joue: id => JX.commence(id), get arcade() { return AR.partie; }, get partie() { return JX.partie; }, get st() { return st; }, get q() { return Q0; }, get sess() { return sess; } };
 if (st.sess?.mode === 'test') { st.testEn = st.sess.cour ? st.sess : null; st.sess = null; accueil(); } // le test n'est plus un passage obligé : on le garde de côté
 else if (st.sess?.cour && SK[st.sess.cour.s] && (st.sess.mode !== 'parc' || st.sess.rival) && st.sess.mode !== 'jour' && (st.sess.mode !== 'boss' || DF.ouvert()) && (st.sess.mode !== 'monstre' || st.mj?.j === jour())) { sess = st.sess; try { question(); } catch (e) { accueil(); } } else accueil();

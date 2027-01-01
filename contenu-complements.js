@@ -122,7 +122,13 @@ Object.assign(PLUS, {
   'maths.vitesse': ['<b>Aller vite puis lentement.</b> La moyenne cache un piège que beaucoup d’adultes ratent.', 'Sur un trajet de 10 km, rouler à 100 km/h plutôt qu’à 80 fait gagner 1 minute et demie. Vérifie : 7,5 minutes contre 6.']
 });
 Object.assign(AVANT, { 'geo.mumbai': 'geo.metropoles', 'francais.epithete': 'francais.accords', 'maths.vitesse': 'maths.durees' });
-/* Objectif de mi-année : ces notions alternent avec les bases. */
-MI_ANNEE.maths = ['calcul', 'donnees', 'durees', 'vitesse', ...MI_ANNEE.maths.filter(x => !['calcul', 'durees'].includes(x))];
-MI_ANNEE.geo = ['metropoles', 'mumbai', ...MI_ANNEE.geo.filter(x => x !== 'metropoles')];
-MI_ANNEE.francais.splice(2, 0, 'epithete');
+/* Ordre des notions : d'abord l'objectif de mi-année, puis la suite de l'année. Les acquis ne changent pas. */
+Object.assign(MI_ANNEE, {
+  maths: ['calcul', 'donnees', 'vitesse', 'decimaux', 'droites', 'aires', 'durees', 'fractions', 'division', 'grands', 'priorites'],
+  francais: ['odyssee', 'present', 'epithete', 'mbp', 'recit', 'quand', 'nature', 'peur', 'sujet', 'doublef', 'passecompose', 'homophones', 'complements', 'merveilleux', 'mots', 'imparfait', 'accords', 'lecture'],
+  histoire: ['reperes', 'origines', 'neolithique', 'ecriture', 'grecs'], geo: ['metropoles', 'mumbai', 'monde', 'contraintes', 'agricole'],
+  sciences: ['densite', 'melanges', 'signal', 'matiere', 'mouvement', 'energie']
+});
+const SUITE_ANNEE = { maths: ['fracalc', 'pourcent', 'proportion', 'angles', 'cercle', 'symetrie', 'volumes', 'hasard', 'mystere'], francais: ['monstres', 'origine', 'phrase', 'poesie', 'conditionnel', 'theatre', 'aventure'], histoire: ['rome', 'monotheisme', 'empire', 'chretiens', 'soie'], geo: ['littoraux'], sciences: ['aliments', 'vivant', 'fleurs', 'terre', 'evolution', 'climat'] };
+/* Notions qui servent à l'échelle des niveaux : liste inchangée, pour qu'un niveau atteint ne baisse pas quand le jeu gagne des notions. */
+const NIVEAU_BASE = { maths: ['calcul', 'fractions', 'aires', 'droites', 'decimaux', 'grands', 'priorites', 'division', 'durees'], francais: ['present', 'imparfait', 'passecompose', 'recit', 'sujet', 'complements', 'mots', 'lecture', 'nature', 'accords', 'homophones'], geo: ['monde', 'contraintes', 'agricole'], sciences: ['matiere', 'densite', 'melanges', 'energie', 'signal'] };

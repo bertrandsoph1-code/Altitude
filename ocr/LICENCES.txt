@@ -1,0 +1,3 @@
+tesseract.js 7.0.0 et tesseract.js-core : licence Apache 2.0 (github.com/naptha/tesseract.js)
+Modèle fra : tessdata, licence Apache 2.0
+worker.min.js : une correction (nom de la langue lu dans code et non dans data).
