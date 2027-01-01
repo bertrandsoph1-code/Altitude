@@ -43,7 +43,7 @@ function qConj(h, verbes, t, pers = [0, 1, 2, 3, 4, 5], aide = '') {
   if (comp && V[v].e) p = h.parmi([2, 5]); // avec être, seulement il, elle, ils, elles : l'accord est sans ambiguïté
   const f = comp ? compose(v, t, p, fem) : conj(v, t, p);
   const s = p === 2 ? (fem ? 'elle ' : 'il ') : p === 5 ? (fem ? 'elles ' : 'ils ') : p === 0 ? ELI(f) : S6[p] + ' ';
-  return txt(`Conjugue au <b>${NOM[t]}</b> : <span class="trou">${s}…</span> (${v})`, f, `On écrit « ${s}<b>${f}</b> ». ${aide}`, { avant: s });
+  return txt(`Conjugue ${t === 'im' ? "à l’" : "au "}<b>${NOM[t]}</b> : <span class="trou">${s}…</span> (${v})`, f, `On écrit « ${s}<b>${f}</b> ». ${aide}`, { avant: s });
 }
 
 const FRANCAIS = [

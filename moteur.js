@@ -52,7 +52,7 @@ function noteJeu(c, d, juste, o) {
   if (juste) semaine().corr += o.aide ? 1 : 0; return juste ? points(5 * d) : 0;
 }
 function depart(id) { // première partie : on part un peu en dessous de ce que l'on croit savoir
-  const l = ({ tir: ['maths.fractions', 'maths.decimaux'], pont: ['maths.calcul'], pirate: ['francais.homophones', 'francais.accords', 'francais.passecompose'], frise: ['histoire.origines', 'histoire.neolithique', 'histoire.ecriture'], rangs: ['geo.monde', 'geo.contraintes'], labo: ['sciences.matiere', 'sciences.densite', 'sciences.melanges'], verbes: ['francais.present', 'francais.imparfait', 'francais.recit', 'francais.passecompose'] }[id] || []).map(lis).filter(e => e.m !== null); if (!l.length) return 1.4;
+  const l = ({ tir: ['maths.fractions', 'maths.decimaux'], pont: ['maths.calcul'], pirate: ['francais.homophones', 'francais.accords', 'francais.passecompose'], frise: ['histoire.origines', 'histoire.neolithique', 'histoire.ecriture'], rangs: ['geo.monde', 'geo.contraintes'], redac: ['anglais.spelling', 'anglais.tenses', 'anglais.sentences'], labo: ['sciences.matiere', 'sciences.densite', 'sciences.melanges'], verbes: ['francais.present', 'francais.imparfait', 'francais.recit', 'francais.passecompose'] }[id] || []).map(lis).filter(e => e.m !== null); if (!l.length) return 1.4;
   const m = l.reduce((a, e) => a + e.m, 0) / l.length; return Math.min(l.some(e => e.est) ? 2 : 3, m < 35 ? 1 : m < 65 ? 2 : 3);
 }
 function releve() {
@@ -218,7 +218,7 @@ function plan(k) { // matière de la mission k de l'expédition ; aucune répét
   }
   return e.plan[k];
 }
-const JEU_DE = { maths: ['tir', 'pont'], francais: ['verbes', 'pirate'], histoire: ['frise'], geo: ['rangs'], sciences: ['labo'] };
+const JEU_DE = { maths: ['tir', 'pont'], francais: ['verbes', 'pirate'], histoire: ['frise'], geo: ['rangs'], sciences: ['labo'], anglais: ['redac'] };
 const courante = () => plan(AR.exp().m);
 function ouvertes(mat) { // notions à travailler, dans l'ordre : l'objectif de mi-année d'abord
   const V = vise(mat), reste = MAT(mat).skills.map(s => mat + '.' + s.id).filter(c => !V.includes(c)), t = jour(), L = [...V, ...reste].filter(c => !acquis(c)), dispo = L.filter(c => lis(c).pause !== t);
@@ -410,13 +410,13 @@ actions.garder = c => {
   st.quest.push({ j: jour(), s: c, t, q: z.dataset.q }); garde();
   dit('<b>Ta question est gardée</b> dans l’espace parent. Pour une réponse plus rapide, copie-la et envoie-la à ton parent par message.', btn('Copier ma question', `copq:${st.quest.length - 1}`));
 };
-const copie = async (t, b) => { const o = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copié'; } catch (e) { b.textContent = 'Copie impossible ici'; } setTimeout(() => { if (b.isConnected) b.textContent = o; }, 2500); };
+const copie = async (t, b) => { let ok = false; const o = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copié'; ok = true; } catch (e) { b.textContent = 'Copie impossible ici'; } setTimeout(() => { if (b.isConnected) b.textContent = o; }, 2500); return ok; };
 actions.copq = (i, b) => copie(message(st.quest[i]), b);
 
 /* ---------- Espace parent ---------- */
 function courbe() {
   const H = st.histo.slice(-60); if (H.length < 2) return '<p>La courbe de progression apparaîtra à partir du deuxième jour.</p>';
-  const W = 640, x = i => 40 + i / (H.length - 1) * (W - 150), y = v => 170 - v * 1.5, col = ['#c3203a', '#0f7a5a', '#2274e5', '#8a5a00'];
+  const W = 640, x = i => 40 + i / (H.length - 1) * (W - 150), y = v => 170 - v * 1.5, col = ['#c3203a', '#0f7a5a', '#2274e5', '#8a5a00', '#7a3fc0', '#1b1433'];
   return visu(`<svg viewBox="0 0 ${W} 200" role="img" aria-label="Évolution du niveau">${[0, 50, 100].map(v => `<path d="M40 ${y(v)}H${W - 110}" stroke="#cbbfe6"/><text x="4" y="${y(v) + 5}">${v}</text>`).join('')}${P().matieres.map((m, k) => { const p = H.map((h, i) => [i, h[m.id]]).filter(a => a[1] != null); if (!p.length) return ''; const f = p[p.length - 1]; return `<polyline points="${p.map(a => x(a[0]) + ',' + y(a[1])).join(' ')}" fill="none" stroke="${col[k]}" stroke-width="4"/><text x="${x(f[0]) + 8}" y="${y(f[1]) + 5 + k * 18}" style="fill:${col[k]}">${m.nom} ${f[1]}</text>`; }).join('')}<text x="40" y="196">${dateFr(H[0].j)}</text></svg>`);
 }
 const encode = () => { const c = { ...st, sess: null }; return 'ALT1.' + btoa(unescape(encodeURIComponent(JSON.stringify(c)))); };
@@ -426,7 +426,7 @@ function bilan() {
 }
 actions.parent = () => {
   JX.stop(); AR.stop(); if (sess?.mode === 'test') st.testEn = sess; sess = null; const T = toutes(), h = T.reduce((a, s) => a + lis(s.cle).h, 0), n = T.reduce((a, s) => a + lis(s.cle).n, 0);
-  montre(`<div class="page"><section class="carte"><h1>Espace parent</h1><div class="chiffres">${P().matieres.map(m => { const i = indice(m.id); return `<div>${m.nom}<br><strong>${i === null ? '–' : i}</strong>${i === null ? '' : ' / 100'}<br>${palier(i)}</div>`; }).join('')}</div>
+  montre(`<div class="page"><section class="carte"><h1>Espace parent</h1><div class="envoi">${btn('Envoyer à mon parent', 'partage', 'gros')}<p>Ouvre le partage de l’appareil, avec le bilan et la sauvegarde. Rien ne part tout seul : vous choisissez à qui l’envoyer.</p></div><div class="chiffres">${P().matieres.map(m => { const i = indice(m.id); return `<div>${m.nom}<br><strong>${i === null ? '–' : i}</strong>${i === null ? '' : ' / 100'}<br>${palier(i)}</div>`; }).join('')}</div>
   <p class="note" style="margin-top:12px">Indice indicatif, calculé sur les notions de 6e. Ce n’est pas une évaluation officielle. Une notion ne dépasse 80 que si elle est réussie à nouveau au moins 3 jours plus tard.</p>${courbe()}
   <p>${Math.round(st.temps / 60)} min d’exercice sur ${pl(st.jours.length, 'jour')}. ${pl(n, 'réponse')} en entraînement. ${h ? `<b>${pl(h, 'réponse')} au hasard</b>, non ${h > 1 ? 'comptées' : 'comptée'} dans le niveau (fausse et plus rapide que le temps de lecture).` : 'Aucune réponse au hasard repérée.'}</p><p>${pl(st.parties || 0, 'partie sérieuse', 'parties sérieuses')} de mini-jeux. Les notions marquées « estimation » viennent du test seul : elles se corrigent pendant le jeu.</p>${memoire ? '' : '<p><b>Attention :</b> cet appareil bloque la mémoire du navigateur. La progression sera perdue à la fermeture. Copiez la sauvegarde ci-dessous.</p>'}
   <div class="rang">${btn('Retour au jeu', 'retour', 'gros')}${btn('Copier le bilan', 'copb', 'doux')}</div></section>
@@ -439,13 +439,16 @@ actions.parent = () => {
   dit('Ici, c’est pour les grands. Mais tu peux regarder, il n’y a pas de secret.');
 };
 actions.retour = accueil;
+/* Partage : le menu de l'appareil ; s'il manque ou s'il est bloqué, on copie. Aucun envoi automatique. */
+const envoi = () => { const q = st.quest.filter(k => !k.rep); return `${bilan()}${q.length ? `\n\nQuestions en attente :\n${q.map(k => `- ${k.t} (${SK[k.s]?.titre || 'question'})`).join('\n')}` : ''}\n\nSauvegarde, à coller dans l’espace parent pour retrouver la progression :\n${encode()}`; };
+actions.partage = async (_, b) => { const text = envoi(); if (navigator.share) try { return await navigator.share({ title: 'Bilan Altitude', text }); } catch (e) { if (e?.name === 'AbortError') return; } const ok = await copie(text, b); dit(ok ? 'Le partage n’est pas disponible ici. Le message est copié : colle-le dans un e-mail ou un message.' : 'Cet appareil bloque le partage et la copie. Fais une capture d’écran de cette page pour ton parent.', '', 'malin'); };
 actions.copb = (_, b) => copie(bilan(), b);
 actions.cops = (_, b) => copie(encode(), b);
 actions.rep = (i, b) => { const r = $('#rp' + i).value.trim(); st.quest[i].rep = r; st.quest[i].vu = false; garde(); b.textContent = r ? 'Enregistrée' : 'Réponse vide'; };
 actions.supq = i => { st.quest.splice(+i, 1); garde(); actions.parent(); };
 let sur = '';
 actions.charge = (_, b) => {
-  const v = $('#code').value.trim(), m = $('#mes'); let n = null;
+  const brut = $('#code').value.trim(), v = (brut.match(/ALT1\.[A-Za-z0-9+/=]+/) || [brut])[0], m = $('#mes'); let n = null;
   if (v === 'EFFACER') n = VIDE();
   else try { const o = JSON.parse(decodeURIComponent(escape(atob(v.replace(/^ALT1\./, ''))))); if (o.v === 1 && o.sk && typeof o.sk === 'object' && Array.isArray(o.rev) && Array.isArray(o.quest)) n = { ...VIDE(), ...o, sess: null }; } catch (e) { /* code illisible */ }
   if (!n) { m.textContent = 'Ce code n’est pas lisible.'; return; }
