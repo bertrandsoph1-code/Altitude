@@ -1,0 +1,60 @@
+'use strict';
+/* Boîte mystère : ce qu'elle peut contenir. Anecdotes vérifiées [matière, titre, texte] ; autocollants [nom, dessin], base en y = 0, à poser dans la maison. Ajouter à la fin, sans changer l'ordre. */
+const ANECDOTES = [
+  ['Sciences', 'Trois cœurs', 'La pieuvre a trois cœurs, et son sang est bleu. Il contient du cuivre, alors que le nôtre contient du fer.'],
+  ['Maths', 'Né en 1557', 'Le signe = a été inventé en 1557 par le Gallois Robert Recorde. Il a choisi deux traits parallèles car, pour lui, rien n’est plus égal.'],
+  ['Histoire', 'Une découverte d’adolescents', 'La grotte de Lascaux a été découverte en 1940 par quatre adolescents. Ses peintures ont environ 20 000 ans.'],
+  ['Français', 'Toutes les voyelles', 'Le mot « oiseau » contient les voyelles a, e, i, o et u, et une seule consonne.'],
+  ['Géographie', 'Un désert de glace', 'Le plus grand désert du monde n’est pas le Sahara. C’est l’Antarctique : il y tombe très peu de neige.'],
+  ['Maths', 'Plier jusqu’à la Lune', 'Si tu pouvais plier une feuille de papier 42 fois, elle serait assez épaisse pour dépasser la Lune. À chaque pli, l’épaisseur double.'],
+  ['Sciences', 'Plus long qu’une année', 'Sur Vénus, un tour de la planète sur elle-même dure plus longtemps qu’un tour autour du Soleil.'],
+  ['Anglais', 'All 26 letters', '“The quick brown fox jumps over the lazy dog” contains all the letters of the alphabet. It is called a pangram.'],
+  ['Histoire', 'L’homme des glaces', 'En 1991, des randonneurs ont trouvé dans les Alpes un homme mort il y a environ 5 300 ans. On l’appelle Ötzi. Il avait une soixantaine de tatouages.'],
+  ['Français', 'Un roman sans e', 'En 1969, Georges Perec a publié « La Disparition », un roman de 300 pages sans une seule fois la lettre e.'],
+  ['Maths', 'L’ombre et la Terre', 'Il y a plus de 2 200 ans, Ératosthène a calculé le tour de la Terre avec l’ombre d’un bâton et un angle.'],
+  ['Géographie', 'Douze heures à la fois', 'Avec ses territoires d’outre-mer, la France est le pays qui a le plus de fuseaux horaires : douze.'],
+  ['Sciences', 'Plus chaud que le Soleil', 'Un éclair chauffe l’air jusqu’à environ 30 000 °C. C’est bien plus chaud que la surface du Soleil.'],
+  ['Maths', 'Un miroir de chiffres', '111 111 111 × 111 111 111 = 12 345 678 987 654 321. Lis-le dans les deux sens.'],
+  ['Histoire', 'Écrire pour compter', 'En Mésopotamie, les premières tablettes ne racontaient pas d’histoires. Elles servaient à compter des grains et des bêtes.'],
+  ['Français', 'Deux avocats', 'Le fruit et le métier n’ont pas la même origine. L’avocat du tribunal vient du latin. Le fruit vient du nahuatl, la langue des Aztèques.'],
+  ['Sciences', 'Dinosaures au jardin', 'Les oiseaux descendent de petits dinosaures. Le moineau est donc un lointain cousin du tyrannosaure.'],
+  ['Anglais', 'A hidden sentence', '“Goodbye” comes from “God be with ye”. People said it faster and faster, for centuries.'],
+  ['Géographie', 'Une ville, deux continents', 'Istanbul est à la fois en Europe et en Asie. Un détroit, le Bosphore, sépare les deux parties.'],
+  ['Maths', 'Des abeilles géomètres', 'Pour couvrir une surface avec des cases égales, l’hexagone demande le moins de cire. Un mathématicien l’a démontré en 1999.'],
+  ['Histoire', 'Une couronne de feuilles', 'À Olympie, le vainqueur recevait une simple couronne d’olivier. Sa cité, elle, pouvait lui offrir de grands honneurs.'],
+  ['Sciences', 'Huit minutes de retard', 'La lumière du Soleil met un peu plus de 8 minutes pour arriver. Tu vois donc le Soleil comme il était il y a 8 minutes.'],
+  ['Français', 'Un vrai faux nom', 'Molière s’appelait Jean-Baptiste Poquelin. Molière est son nom de scène.'],
+  ['Géographie', 'Le géant bleu', 'L’océan Pacifique est plus grand que toutes les terres du monde réunies.'],
+  ['Anglais', 'Cow or beef?', 'After 1066, rulers of England spoke French. That is why the animal is a “cow”, but on a plate it is “beef”, from « bœuf ».'],
+  ['Sciences', 'Pourquoi le glaçon flotte', 'En gelant, l’eau prend plus de place. La glace est donc moins dense que l’eau, et elle flotte.'],
+  ['Histoire', 'Un fil très long', 'La soie vient du cocon d’une chenille. Un seul cocon donne un fil de plusieurs centaines de mètres.'],
+  ['Maths', 'Additionner en un éclair', '1 + 2 + 3… jusqu’à 100 : fais des paires, 1 + 100, 2 + 99… Il y a 50 paires de 101, donc 5 050.'],
+  ['Français', 'Amour change de genre', 'Amour, délice et orgue sont masculins au singulier. Au pluriel, ils deviennent souvent féminins : de belles amours.'],
+  ['Sciences', 'La banane est une baie', 'Pour les botanistes, la banane est une baie. La fraise, non : ses vrais fruits sont les petits grains sur sa peau.'],
+  ['Géographie', 'Plus bas que la mer', 'Les rives de la mer Morte sont à plus de 400 mètres sous le niveau des océans. C’est l’endroit le plus bas des terres émergées.'],
+  ['Anglais', 'Fifteen letters, no repeat', '“Uncopyrightable” has 15 letters, and every letter appears only once.'],
+  ['Français', 'Un mot venu du théâtre', 'Le mot « robot » vient d’une pièce tchèque de 1920. « Robota » veut dire corvée, travail forcé.'],
+  ['Histoire', 'Un stade de géants', 'Le Colisée de Rome pouvait accueillir environ 50 000 spectateurs, autant qu’un grand stade d’aujourd’hui.'],
+  ['Maths', 'Zéro, une grande idée', 'Vers 628, le mathématicien indien Brahmagupta a écrit des règles pour calculer avec zéro, comme avec un vrai nombre.']
+];
+const colle = (x, c) => `<g transform="translate(0 -60)"><circle r="58" fill="#fff"/><circle r="49" fill="${c}"/>${x}</g>`;
+const AUTOCOLLANTS = [
+  ['Fusée', colle('<path d="M0-40q22 24 14 54h-28q-8-30 14-54z" fill="#fff"/><circle cy="-10" r="7" fill="#35c3ee"/><path d="M-14 6l-12 18 14-4M14 6l12 18-14-4" fill="#e0233f"/><path d="M-7 16L0 38 7 16z" fill="#ffd21f"/>', '#33406b')],
+  ['Volcan', colle('<path d="M-38 32L-12-14h24l26 46z" fill="#8a5326"/><path d="M-12-14h24l-5 18-6-6-5 12-5-10z" fill="#f26a1b"/><path d="M-6-20q-10-16 4-22 14 6 8 22" fill="#ffd21f"/>', '#8fe3ff')],
+  ['Pieuvre', colle('<path d="M-24 6q0-40 24-40T24 6q12 18 4 26-8-2-10-14-2 18-8 18-6-2-6-16-4 18-8 16-8-2-6-18-4 12-10 14-10-8 14-26z" fill="#ff5d8f"/><circle cx="-9" cy="-8" r="5" fill="#fff"/><circle cx="9" cy="-8" r="5" fill="#fff"/>', '#1b7fb8')],
+  ['Cactus', colle('<path d="M-9 34v-62q9-12 18 0v62z" fill="#19c58a"/><path d="M-9 8h-16v-18M9 0h16v-18" fill="none" stroke="#19c58a" stroke-width="11"/><path d="M-20 34h40" fill="none"/>', '#ffcf6b')],
+  ['Planète', colle('<circle r="23" fill="#ff8a3c"/><path d="M-40 10Q0 30 40-12" fill="none" stroke="#ffd21f" stroke-width="8"/><circle cx="-8" cy="-9" r="5" fill="#c8541a" stroke="none"/>', '#120d24')],
+  ['Fossile', colle('<path d="M0 0q8-8 8 4T-8 10-12-12 16-16 20 16-16 26-30-8 4-36 34-6" fill="none" stroke="#8a5326" stroke-width="7"/>', '#f6dfb0')],
+  ['Éclair', colle('<path d="M8-40L-22 6H-2L-8 40 24-10H4z" fill="#ffd21f"/>', '#6a2fc0')],
+  ['Loupe', colle('<circle cx="-6" cy="-8" r="21" fill="#c9f3ff"/><path d="M10 10l22 22" stroke-width="11" fill="none"/>', '#19c58a')],
+  ['Pyramide', colle('<path d="M-38 28L0-32 38 28z" fill="#ffcf6b"/><path d="M0-32L38 28H10z" fill="#d89a2b"/>', '#35c3ee')],
+  ['Casque antique', colle('<path d="M-22 30V-4q0-28 22-28t22 28v34H6V2h-12v28z" fill="#e8a800"/><path d="M-4-32q-28-8-24 24M0-32q28-16 34 20" fill="none" stroke="#e0233f" stroke-width="9"/>', '#33406b')],
+  ['Boussole', colle('<circle r="30" fill="#fff"/><path d="M0-24L8 0 0 24-8 0z" fill="#e0233f"/><path d="M0 0l8 0-8 24-8-24z" fill="#33406b"/>', '#ff8a3c')],
+  ['Ampoule', colle('<path d="M-12 14q-16-12-12-28 6-20 24-20t24 20q4 16-12 28z" fill="#ffe98a"/><path d="M-11 16h22v8h-22zM-7 26H7v7H-7z" fill="#9fb0d6"/>', '#c2325a')],
+  ['Tortue', colle('<path d="M-28 14q0-34 28-34t28 34z" fill="#0b8f5a"/><path d="M28 10q14-10 16 2-2 8-16 6zM-22 14v12h12V14M10 14v12h12V14" fill="#8be0a4"/><path d="M-10-16l-6 30M10-16l6 30" fill="none"/>', '#8fe3ff')],
+  ['Livre magique', colle('<path d="M-34-16q18-8 34 2 16-10 34-2v38q-18-6-34 2-16-8-34-2z" fill="#fff"/><path d="M0-14v38" fill="none"/><path d="M0-42l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffd21f" stroke-width="3"/>', '#7b3fc4')],
+  ['Aimant', colle('<path d="M-28-24h18v26q0 10 10 10t10-10v-26h18v26q0 28-28 28T-28 2z" fill="#e0233f"/><path d="M-28-24h18v11h-18zM10-24h18v11H10z" fill="#fff"/>', '#ffd21f')],
+  ['Goutte d’eau', colle('<path d="M0-38q28 34 28 48a28 28 0 0 1-56 0q0-14 28-48z" fill="#35c3ee"/><path d="M-14 12q2 12 12 14" fill="none" stroke="#fff" stroke-width="6"/>', '#fff3b8')]
+];
+/* 5 boîtes de suite contiennent toujours : 2 anecdotes, 2 autocollants et 1 accessoire de la boutique (ou des Crocs quand il n'en reste plus). Seul l'ordre est une surprise. */
+const REGLE_BOITE = { cycle: ['a', 'a', 's', 's', 'o'], crocs: 15, plein: 60, prixMax: 160 };

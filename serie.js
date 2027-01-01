@@ -18,7 +18,7 @@ function CALENDRIERS(A) {
     s.jv = [...s.jv || [], j]; const v = s.suite || { n: 0, best: 0, pris: [] }, L = v.der ? manques(v.der, j) : [];
     if (v.der && L.length) { if (protege(L)) s.jok = [...s.jok || [], ...L]; else { v.n = 0; v.pris = []; } }
     v.n++; v.der = j; v.best = Math.max(v.best || 0, v.n); s.suite = v; neuf = { crocs: A.crocs(CALENDRIER.jour), n: v.n };
-    if ((v.n in SERIE.coffres || v.n % 30 === 0) && !v.pris.includes(v.n)) { v.pris.push(v.n); s.coffre = [...s.coffre || [], v.n]; neuf.coffre = 1; }
+    if ((v.n in SERIE.coffres || v.n % 30 === 0) && !v.pris.includes(v.n)) { v.pris.push(v.n); s.coffre = [...s.coffre || [], v.n]; neuf.coffre = 1; } A.valide?.(neuf.coffre);
     if (semaine(j).filter(fait).length === CALENDRIER.semaine[0]) neuf.semaine = A.crocs(CALENDRIER.semaine[1]);
     const m = j.slice(0, 7), id = 'm' + (+m.slice(5) - 1); if (duMois(m) === CALENDRIER.mois) { if ((s.exclu || []).includes(id)) neuf.double = A.crocs(300); else { s.exclu = [...s.exclu || [], id]; neuf.mois = id; } }
     A.garde();
