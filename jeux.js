@@ -240,13 +240,16 @@ function JEUX(A) {
     if (J.tour >= 10 || !J.pioche.length) return termine();
     const loin = c => Math.min(...J.pose.map(q => Math.abs(rang(q) - rang(c)))), rang = c => (T ? FRISE : RANGS).slice().sort((a, b) => a[1] - b[1]).indexOf(c), L = J.pioche.slice().sort((a, b) => loin(b) - loin(a)), c = d() < 2 ? L[0] : d() > 3 ? L[L.length - 1] : L[Math.floor(A.alea() * L.length)];
     J.pioche = J.pioche.filter(x => x !== c); Object.assign(J, { c, fini: false, t0: Date.now(), bon: J.pose.filter(q => q[1] < c[1]).length });
+    const sait = T && (S().dates || {})[c[0]], date = T ? `<span class="date" id="date">${sait ? btn('Voir la date', 'date', 'doux') : `(${c[2]})`}</span>` : ''; J.dateVue = !sait;
     const mat = T ? 'histoire.' : 'geo.', trou = i => `<button class="trou2" data-a="glisse:${i}" aria-label="Placer ici">+</button>`;
-    ecran(`${tableau(10, 'Carte')}<p class="ordre">${T ? 'Où places-tu' : 'Combien d’habitants ? Place'} <b>${c[0]}</b></p><div class="frise2"><span class="bout">${T ? 'Le plus ancien' : 'Le moins peuplé'}</span>${trou(0)}${J.pose.map((q, i) => `<div class="cf"><b>${q[0]}</b><small>${q[2]}</small></div>${trou(i + 1)}`).join('')}<span class="bout">${T ? 'Le plus récent' : 'Le plus peuplé'}</span></div>${bas('')}`);
-    J.q = { s: mat + c[3], d: Math.min(3, Math.max(1, d())) };
+    ecran(`${tableau(10, 'Carte')}<p class="ordre">${T ? 'Où places-tu' : 'Combien d’habitants ? Place'} <b>${c[0]}</b> ${date}${T ? " ?" : ""}</p><div class="frise2"><span class="bout">${T ? 'Le plus ancien' : 'Le moins peuplé'}</span>${trou(0)}${J.pose.map((q, i) => `<div class="cf"><b>${q[0]}</b><small>${q[2]}</small></div>${trou(i + 1)}`).join('')}<span class="bout">${T ? 'Le plus récent' : 'Le plus peuplé'}</span></div>${bas('')}`);
+    J.q = { s: mat + c[3], d: Math.min(T && !sait ? 1 : 3, Math.max(1, d())) }; // date affichée : on compare des nombres, c'est plus facile
     dit(J.tour ? ['Pense à ce que tu sais déjà, puis compare.', 'Cherche d’abord ce qui est forcément avant, et forcément après.', 'Tu peux éliminer des places.'][J.tour % 3] : T ? 'Touche le + à l’endroit où l’événement s’est passé. Avant ou après les autres ?' : 'Touche le + au bon endroit. Un pays immense n’est pas toujours très peuplé !', btn('Un indice', `jindice:${J.q.s}`));
   }
+  actions.date = () => { if (!J || J.fini || !J.c || J.dateVue) return; J.dateVue = true; J.aide = true; $('#date').textContent = `(${J.c[2]})`; dit('Voilà la date. Essaie de la retenir pour la prochaine fois.', '', 'pensif'); };
   actions.glisse = i => {
     if (!J || J.fini || !J.c) return; J.fini = true; const juste = +i === J.bon, c = J.c, pause = bilan(J.q, juste, { alea: Date.now() - J.t0 < 2200, aide: J.aide }); J.aide = false; J.pose.splice(J.bon, 0, c); J.tour++;
+    if (J.id === 'frise') { const D = S().dates = S().dates || {}; if (juste) D[c[0]] = 1; else delete D[c[0]]; A.garde(); $('#date').textContent = `(${c[2]})`; } // bien placé une fois : la date sera cachée ; raté : elle revient
     if (juste) { J.moi++; gagneCrocs(3); } else J.lui++; (juste ? SON.bien : SON.mal)(); $('.score').outerHTML = tableau(10, 'Carte'); vue.querySelectorAll('.trou2').forEach((b, k) => { b.disabled = true; if (k === J.bon) b.outerHTML = `<div class="cf neuf ${juste ? 'oui' : 'non'}"><b>${c[0]}</b><small>${c[2]}</small></div>`; });
     verdict(`<b>${juste ? 'Bien placé !' : 'Pas tout à fait.'} ${c[0]} : ${c[2]}.</b> ${c[5]}`, juste); if (!pause) dit(juste ? 'Exactement.' : 'Regarde où la carte s’est rangée.', '', juste ? 'content' : 'pensif'); suite(tourFrise, pause);
   };
