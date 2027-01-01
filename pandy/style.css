@@ -305,6 +305,10 @@ main{padding-bottom:240px}
 .tresor.boite svg{height:130px}.surprise{display:grid;place-items:center;margin:8px auto;animation:frappe-insigne .7s cubic-bezier(.2,1.6,.4,1) both}.surprise>svg,.surprise>img{height:190px;width:auto}.surprise .croc{height:110px}.anecdote{border:4px solid var(--nuit);border-radius:10px;background:#fff3b8;padding:12px 16px;text-align:left;max-width:520px}.anecdote small{font-weight:600}.anecdote b{display:block;font:400 25px/1.1 Bangers,Lexend,sans-serif;letter-spacing:.03em}.anecdote p{margin:6px 0 0}.anecdotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 @media(max-height:850px) and (min-width:900px){.du-jour{min-height:46px}.du-jour>svg{width:40px;height:40px}}@media(max-width:620px){.du-jour{min-height:48px;padding:2px 10px 2px 6px;gap:6px}.du-jour>svg{width:36px;height:36px}.du-jour b{font-size:17px}.du-jour small{font-size:12px}}@media(prefers-reduced-motion:reduce){.du-jour svg,.surprise{animation:none!important}}
 
+/* Parties autonomes */
+#monde{height:calc(100dvh - 64px);margin-bottom:-240px;position:relative;z-index:6}#dv{padding:0 max(12px,2vw)}
+.tetiere>.doux{margin-left:auto}
+
 /* CM1 : le coffre */
 .coffre{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;max-width:640px;margin:auto}.coffre .porte{grid-column:1/-1;display:flex;justify-content:center}.coffre .porte svg{width:150px;height:auto}.coffre .porte.ouvert #roue{transform:rotate(135deg);transform-origin:110px 98px;transition:transform .7s}
 .cadrans{display:grid;gap:10px}.cadrans button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;padding:8px 14px;background:#fff;border:3px solid var(--nuit);border-radius:8px;font-weight:600;font-size:20px;color:var(--nuit);text-align:left}.cadrans b{min-width:76px;text-align:center;background:#e6e9f5;border-radius:6px;padding:6px 8px;font-size:22px}.cadrans .ici{outline:5px solid var(--soleil)}.cadrans .ici b{background:var(--soleil)}.cadrans .bon b{background:#19c58a}.cadrans .faux b{background:#ff9aa8}
