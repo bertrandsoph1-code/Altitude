@@ -25,6 +25,7 @@ function GRADE(A) {
   const col = () => { const s = S(); return s.col = s.col || { j: 0, t: 0, n: 0 }; };
   function reste() { const c = col(), b = DEBLOQUE.jours[Math.min(c.n, DEBLOQUE.jours.length - 1)], j = Math.max(0, b - ((S().jv || []).length - c.j)); return { b, j, notion: nTroph() <= c.t }; }
   const etape = (id, court) => { const k = suivant(); if (id !== k) return court ? `Après ${PERSOS[DEBLOQUE.ordre.slice(0, DEBLOQUE.ordre.indexOf(id)).filter(i => !aLui(i)).pop()][0]}` : 'Il arrivera après les autres, une semaine de travail à la fois.'; const r = reste(); return court ? r.j ? `Encore ${pl(r.j, 'jour')}` : 'Une notion à maîtriser' : `Il te faut encore ${[r.j ? pl(r.j, 'jour validé', 'jours validés') : '', r.notion ? 'une notion maîtrisée ou confirmée' : ''].filter(Boolean).join(' et ')}. Si tu manques un jour, tu ne perds rien.`; };
+  const attente = () => { const k = suivant(); return k ? `<p>Prochain personnage, <b>${PERSOS[k][0]}</b> : ${etape(k, 1).toLowerCase()}.</p>` : ''; };
   const silhouette = () => { const k = suivant(); if (!k) return ''; return `<button class="prochain" data-a="perso:persos" aria-label="Prochain personnage"><img src="${DOSSIER3D}3d/${k}${PERSOS[k][2] ? '-0' : ''}.webp" alt=""><span>${etape(k, 1)}</span></button>`; };
   function arrive() { const k = suivant(), r = k && reste(); if (!k || r.j || r.notion) return false; const s = S(), c = col(); c.j += r.b; c.t = nTroph(); c.n++; s.poss = [...s.poss || [], 'a:' + k]; A.garde();
     fenetre(`<p class="sur">Nouveau personnage</p><div class="eclat"><img src="${DOSSIER3D}3d/${k}${PERSOS[k][2] ? `-${s.ton || 0}` : ''}.webp" alt=""></div><h1>${PERSOS[k][0]}</h1><p>Tu l’as débloqué par ton travail. Il ne s’achète pas.</p>${suivant() ? `<p>Le prochain : <b>${PERSOS[suivant()][0]}</b>.</p>` : '<p><b>Tu les as tous !</b></p>'}<div class="rang">${btn(`Jouer avec ${PERSOS[k][0]}`, `prends:${k}`, 'doux')}</div>`, 'Continuer'); return true; }
@@ -57,5 +58,5 @@ function GRADE(A) {
     document.querySelectorAll('.choix button').forEach((z, j) => { z.disabled = true; z.classList.add(ordre[j] === b ? 'bon' : j === +k ? 'faux' : '_'); });
     document.querySelector('#retour').innerHTML = `<div class="retour ${ok ? 'oui' : ''}" role="status"><h3>${ok ? `Résolue ! <small>+${cr} Crocs</small>` : 'Pas cette fois'}</h3><div>${x}</div></div>`; document.querySelector('#bas').innerHTML = btn('Continuer', 'grades', 'gros'); ordre = []; if (ok) confettis(); dit(ok ? 'Là, tu m’impressionnes.' : 'Lis bien l’explication : cette énigme reviendra.', '', ok ? 'content' : 'pensif');
   };
-  return { etape, silhouette, camp, ligne, fete, etat, pret, total };
+  return { attente, etape, silhouette, camp, ligne, fete, etat, pret, total };
 }
