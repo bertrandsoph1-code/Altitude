@@ -92,6 +92,15 @@ const AIDE = {
       const g = q.sol.map(i => q.p[i]).sort((a, b) => b[1] - a[1])[0], r = q.L - g[1]; return `<b>On commence ensemble.</b> Prends la planche de <b>${g[0]}</b>, soit ${fr(g[1])} cm.${BANDES(q.L, [[g[0].replace(/<[^>]+>/g, ' ').trim().replace(/^(\d)\s+(\d)/, '$1/$2'), g[1]], ['?', r, true]])}<p>${fr(q.L)} − ${fr(g[1])} = ${fr(r)}. Il manque <b>${fr(r)} cm</b>, avec ${q.sol.length === 2 ? 'une planche' : `${q.sol.length - 1} planches`}.</p>`;
     }
   },
+  /* ---- Frise et population ---- */
+  frise: {
+    lecon: () => `<h2>Ranger dans le temps</h2><p>À gauche, le plus ancien. À droite, le plus récent. Au milieu, la naissance de Jésus-Christ sert de départ pour compter : avant elle, on écrit « av. J.-C. ».</p><svg class="aide" viewBox="0 0 600 150" role="img" aria-label="Frise : 3000 avant J.-C., 500 avant J.-C., le point de départ, puis 500 et 2000"><path d="M20 70H570" stroke="${ENCRE}" stroke-width="5"/><path d="M588 70l-20-11v22z" fill="${ENCRE}"/>${[[50, '3000', 'av. J.-C.'], [280, '500', 'av. J.-C.'], [330, '', ''], [380, '500', ''], [530, '2000', '']].map(([x, t, u]) => `<path d="M${x} ${t ? 58 : 34}V${t ? 82 : 92}" stroke="${t ? ENCRE : '#e0233f'}" stroke-width="5"/><text x="${x}" y="106" text-anchor="middle" font-size="20" font-weight="600" fill="${ENCRE}">${t}</text><text x="${x}" y="128" text-anchor="middle" font-size="16" fill="${ENCRE}">${u}</text>`).join('')}<text x="330" y="24" text-anchor="middle" font-size="17" font-weight="600" fill="#a3122c">Jésus-Christ</text></svg><ol><li><b>Avant J.-C., on compte à l’envers</b> : 3000 av. J.-C. est plus ancien que 500 av. J.-C.</li><li>Après, c’est l’ordre habituel : 500 vient avant 2000.</li><li>Lis les cartes déjà posées, puis touche le <b>+</b> entre les deux bonnes.</li></ol>`,
+    compare: (c, q) => c[1] > q[1] ? `plus récent que « ${q[0]} », donc à droite` : `plus ancien que « ${q[0]} », donc à gauche`
+  },
+  rangs: {
+    lecon: () => `<h2>Comparer des populations</h2><p>On range du moins peuplé au plus peuplé.</p><svg class="aide" viewBox="0 0 600 150" role="img" aria-label="1 milliard est égal à 1 000 millions"><rect x="20" y="20" width="56" height="34" fill="#e0233f" stroke="${ENCRE}" stroke-width="3"/><text x="90" y="44" font-size="20" font-weight="600" fill="${ENCRE}">100 millions</text><rect x="20" y="76" width="560" height="34" fill="#2a5bd7" stroke="${ENCRE}" stroke-width="3"/><text x="300" y="100" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">1 milliard = 1 000 millions</text></svg><ol><li><b>1 milliard, c’est 1 000 millions.</b></li><li>Un pays très grand peut être presque vide, s’il y fait très froid ou très sec.</li><li>Lis les cartes déjà posées, puis touche le <b>+</b> entre les deux bonnes.</li></ol>`,
+    compare: (c, q) => c[1] > q[1] ? `plus peuplé que « ${q[0]} », donc à droite` : `moins peuplé que « ${q[0]} », donc à gauche`
+  },
   /* ---- Message piraté ---- */
   pirate: {
     types: M => [...new Set(M.filter(w => w.faute).map(w => w.s.split('.')[1]))],

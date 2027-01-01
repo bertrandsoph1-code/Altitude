@@ -4,7 +4,9 @@
 const MINI = {
   tir: { nom: 'Tirs au but', mat: 'maths', verbe: 'Vise juste', txt: 'Place ton tir sur la ligne, puis arrête celui d’en face.' },
   pont: { nom: 'Le pont de glace', mat: 'maths', verbe: 'Construis', txt: 'Assemble les bonnes planches, puis traverse le ravin.' },
-  pirate: { nom: 'Message piraté', mat: 'francais', verbe: 'Traque', txt: 'Un pirate a glissé des erreurs dans les messages. Trouve-les.' }
+  pirate: { nom: 'Message piraté', mat: 'francais', verbe: 'Traque', txt: 'Un pirate a glissé des erreurs dans les messages. Trouve-les.' },
+  frise: { nom: 'La machine à remonter le temps', mat: 'histoire', verbe: 'Range', txt: 'Glisse chaque événement au bon endroit dans le temps.' },
+  rangs: { nom: 'Le grand classement', mat: 'geo', verbe: 'Classe', txt: 'Range les pays du moins peuplé au plus peuplé.' }
 };
 const RIVAUX = [['Zou', 'zou'], ['Bako', 'bako'], ['Maude', 'maude'], ['Sana', 'sana'], ['M. Bidault', 'bidault']];
 const ROUTE = [1, 2, 4, 7, 10, 14]; // parties sérieuses qui ouvrent les épisodes de l'histoire
@@ -65,7 +67,7 @@ function JEUX(A) {
   function commence(id) {
     const r = R(id); r.le = Date.now();
     J = { id, r, tour: 0, moi: 0, lui: 0, essais: 0, hasard: 0, suite: [], rates: {}, pts: 0, rival: RIVAUX[r.riv % RIVAUX.length], vus: [], cr: 0 };
-    S().sess = null; A.garde(); ({ tir: tourTir, pont: tourPont, pirate: tourPirate })[id]();
+    S().sess = null; A.garde(); ({ tir: tourTir, pont: tourPont, pirate: tourPirate, frise: tourFrise, rangs: tourFrise })[id]();
   }
   const d = () => Math.max(1, Math.min(4, Math.round(J.r.niv)));
   /* La difficulté bouge vite : deux réussites d'affilée font monter d'un cran, une erreur redescend d'un demi-cran. */
@@ -87,7 +89,7 @@ function JEUX(A) {
   actions.pret = () => { const f = J?.pret; if (f) { J.pret = null; f(); } };
   actions.explique = () => {
     if (!J) return; J.nbAide = (J.nbAide || 0) + 1; if (!J.fini) J.aide = true;
-    const k = J.nbAide, h = J.id === 'tir' ? AIDE.tir.autre(J.q, k) : J.id === 'pont' ? AIDE.pont.autre(J.q, k) : AIDE.pirate.autre(J.M, J.trouve, k);
+    const k = J.nbAide, h = J.id === 'tir' ? AIDE.tir.autre(J.q, k) : J.id === 'pont' ? AIDE.pont.autre(J.q, k) : AIDE[J.id].compare ? (k % 2 ? AIDE[J.id].lecon() : `<b>On élimine ensemble.</b><p>${J.c[0]} est ${AIDE[J.id].compare(J.c, J.pose.filter(q => q !== J.c)[Math.floor((J.pose.length - (J.fini ? 1 : 0)) / 2)])}.</p>`) : AIDE.pirate.autre(J.M, J.trouve, k);
     $('#verdict').innerHTML = `<div class="retour aideur">${h}</div>`; const b = $('[data-a=explique]'); if (b) b.textContent = 'Explique-moi encore'; dit(k > 2 ? 'Si ça coince encore, appelle ton parent : regardez le dessin ensemble.' : 'Lis ça tranquillement. Pas clair ? Redemande !', '', 'pensif'); $('#verdict').scrollIntoView({ block: 'nearest', behavior: calme ? 'auto' : 'smooth' });
   };
   const tableau = (total, unite) => `<div class="score"><span><b>Toi</b><i>${J.moi}</i></span><em>${unite} ${Math.min(J.tour + 1, total)} / ${total}</em><span><i>${J.lui}</i><b>${J.id === 'pirate' ? 'Le pirate' : J.rival[0]}</b></span></div>`;
@@ -230,35 +232,56 @@ function JEUX(A) {
     suite(tourPirate, pause);
   }
 
+  /* ===== 4. Frises : insérer une carte au bon endroit ===== */
+  function tourFrise() { expliqueAvant('regle', AIDE[J.id].lecon(), jouerFrise); }
+  function jouerFrise() {
+    J.nbAide = 0; J.aide = false;
+    const T = J.id === 'frise'; if (!J.pioche) { const h = hasard(A.graine()), n = d(), F = (T ? FRISE : RANGS).filter(c => c[4] <= n + 1), L = h.melange(F.length > 10 ? F : T ? FRISE : RANGS); J.pose = [L.pop()]; J.pioche = L; }
+    if (J.tour >= 10 || !J.pioche.length) return termine();
+    const loin = c => Math.min(...J.pose.map(q => Math.abs(rang(q) - rang(c)))), rang = c => (T ? FRISE : RANGS).slice().sort((a, b) => a[1] - b[1]).indexOf(c), L = J.pioche.slice().sort((a, b) => loin(b) - loin(a)), c = d() < 2 ? L[0] : d() > 3 ? L[L.length - 1] : L[Math.floor(A.alea() * L.length)];
+    J.pioche = J.pioche.filter(x => x !== c); Object.assign(J, { c, fini: false, t0: Date.now(), bon: J.pose.filter(q => q[1] < c[1]).length });
+    const mat = T ? 'histoire.' : 'geo.', trou = i => `<button class="trou2" data-a="glisse:${i}" aria-label="Placer ici">+</button>`;
+    ecran(`${tableau(10, 'Carte')}<p class="ordre">${T ? 'Où places-tu' : 'Combien d’habitants ? Place'} <b>${c[0]}</b></p><div class="frise2"><span class="bout">${T ? 'Le plus ancien' : 'Le moins peuplé'}</span>${trou(0)}${J.pose.map((q, i) => `<div class="cf"><b>${q[0]}</b><small>${q[2]}</small></div>${trou(i + 1)}`).join('')}<span class="bout">${T ? 'Le plus récent' : 'Le plus peuplé'}</span></div>${bas('')}`);
+    J.q = { s: mat + c[3], d: Math.min(3, Math.max(1, d())) };
+    dit(J.tour ? ['Pense à ce que tu sais déjà, puis compare.', 'Cherche d’abord ce qui est forcément avant, et forcément après.', 'Tu peux éliminer des places.'][J.tour % 3] : T ? 'Touche le + à l’endroit où l’événement s’est passé. Avant ou après les autres ?' : 'Touche le + au bon endroit. Un pays immense n’est pas toujours très peuplé !', btn('Un indice', `jindice:${J.q.s}`));
+  }
+  actions.glisse = i => {
+    if (!J || J.fini || !J.c) return; J.fini = true; const juste = +i === J.bon, c = J.c, pause = bilan(J.q, juste, { alea: Date.now() - J.t0 < 2200, aide: J.aide }); J.aide = false; J.pose.splice(J.bon, 0, c); J.tour++;
+    if (juste) { J.moi++; gagneCrocs(3); } else J.lui++; (juste ? SON.bien : SON.mal)(); $('.score').outerHTML = tableau(10, 'Carte'); vue.querySelectorAll('.trou2').forEach((b, k) => { b.disabled = true; if (k === J.bon) b.outerHTML = `<div class="cf neuf ${juste ? 'oui' : 'non'}"><b>${c[0]}</b><small>${c[2]}</small></div>`; });
+    verdict(`<b>${juste ? 'Bien placé !' : 'Pas tout à fait.'} ${c[0]} : ${c[2]}.</b> ${c[5]}`, juste); if (!pause) dit(juste ? 'Exactement.' : 'Regarde où la carte s’est rangée.', '', juste ? 'content' : 'pensif'); suite(tourFrise, pause);
+  };
+
   /* ===== Fin de partie : toujours une vraie fin, et une surprise si la partie est sérieuse ===== */
   function termine() {
-    const { id, r, moi, lui } = J, serieux = J.essais - J.hasard >= J.essais * .6, gagne = moi > lui, rec = moi > r.rec, st = S(); let surprise = '', s2 = '';
+    const { id, moi, lui } = J, r = J.r || R(id), serieux = J.essais >= 5 && J.essais - J.hasard >= J.essais * .6, gagne = moi > lui, rec = moi > r.rec, st = S(); let surprise = '', s2 = '';
     if (serieux) {
       gagneCrocs(gagne ? 20 : 10);
       r.nb++; st.parties = (st.parties || 0) + 1; r.rec = Math.max(r.rec, moi); const e = ROUTE.indexOf(st.parties);
       if (e >= 0 && !st.lu?.[e]) { surprise = btn('Ouvrir le nouvel épisode', `episode:${e}`, 'gros'); s2 = '<p><b>Un nouvel épisode de l’histoire est ouvert.</b></p>'; }
       else if ((st.dossier || 0) < DOSSIER.length) { st.dossier = (st.dossier || 0) + 1; surprise = btn('Voir la page trouvée', `page:${st.dossier - 1}`, 'gros'); s2 = '<p><b>Léo a trouvé une page du dossier secret.</b></p>'; }
-      if (gagne && id !== 'pirate') r.riv++;
+      if (gagne && id !== 'pirate' && !J.extra) r.riv++;
     }
-    const pire = Object.entries(J.rates).sort((a, b) => b[1] - a[1])[0], nb = A.badges(), suivant = RIVAUX[r.riv % RIVAUX.length][0]; A.releve(); const cr = J.cr; J = null; A.garde(); SON.fin();
-    const R1 = id === 'tir' ? 'buts' : id === 'pont' ? 'ponts du premier coup' : 'messages sauvés';
+    const pire = Object.entries(J.rates).sort((a, b) => b[1] - a[1])[0], nb = A.badges(), suivant = RIVAUX[r.riv % RIVAUX.length][0]; const mat = J.mat || MINI[id].mat, extra = J.extra || ''; if (serieux && gagne && A.difficile(mat)) { gagneCrocs(10); s2 += '<p><b>Bonus matière difficile : +10 Crocs.</b></p>'; } A.mission(mat, serieux, id); A.releve(); const cr = J.cr; J = null; A.garde(); SON.fin();
+    const R1 = id === 'parc' ? 'bonnes réponses' : id === 'frise' || id === 'rangs' ? 'cartes bien placées' : id === 'tir' ? 'buts' : id === 'pont' ? 'ponts du premier coup' : 'messages sauvés';
     montre(`<div class="page"><section class="carte fin"><h1>${gagne ? 'Victoire !' : moi === lui ? 'Match nul' : 'Battu de peu'}</h1><p class="final">${moi} <small>à</small> ${lui}</p>
-    ${serieux ? `<p>${rec && moi ? `<b>Nouveau record : ${moi} ${R1}.</b> ` : r.rec ? `Ton record : ${r.rec} ${R1}. ` : ''}</p><p class="gain">${CROC}+${cr} Crocs</p><p>${gagne && id !== 'pirate' ? ` Prochain adversaire : <b>${suivant}</b>.` : ''}</p>${s2}` : '<p>Trop de coups au hasard : cette partie ne compte pas et n’ouvre pas de surprise. La prochaine, tu la joues pour de vrai ?</p>'}
-    ${nb.length ? `<p><b>Nouveau badge :</b> ${nb.join(', ')}</p>` : ''}${pire && pire[1] > 1 ? `<p>Le piège de cette partie : <b>${A.titre(pire[0])}</b>. ${btn('Voir l’astuce', `skill:${pire[0]}`, 'lien')}</p>` : ''}
-    <div class="rang">${surprise}${btn('Dépenser mes Crocs', 'perso:tenues', 'doux')}${btn('Rejouer', `jeu:${id}`, surprise ? 'doux' : 'gros')}${btn('Changer de mission', 'accueil', 'doux')}</div></section></div>`);
-    dit(gagne ? 'Quelle partie ! Tu peux t’arrêter là, ou remettre ton titre en jeu.' : 'Bien tenté. Tu peux t’arrêter là, ou demander la revanche.', '', gagne ? 'content' : 'malin');
+    ${serieux ? `<p>${rec && moi ? `<b>Nouveau record : ${moi} ${R1}.</b> ` : r.rec ? `Ton record : ${r.rec} ${R1}. ` : ''}</p><p class="gain">${CROC}+${cr} Crocs</p><p>${gagne && id !== 'pirate' && !extra ? ` Prochain adversaire : <b>${suivant}</b>.` : ''}</p>${s2}` : '<p>Trop de coups au hasard : cette partie ne compte pas et n’ouvre pas de surprise. La prochaine, tu la joues pour de vrai ?</p>'}
+    ${extra}${nb.length ? `<p><b>Nouveau badge :</b> ${nb.join(', ')}</p>` : ''}${pire && pire[1] > 1 ? `<p>Le piège de cette partie : <b>${A.titre(pire[0])}</b>. ${btn('Voir l’astuce', `skill:${pire[0]}`, 'lien')}</p>` : ''}
+    <div class="rang">${surprise}${btn('Dépenser mes Crocs', 'perso:tenues', 'doux')}${btn('Mission suivante', 'accueil', surprise ? 'doux' : 'gros')}</div></section>${A.jauge()}</div>`);
+    dit(gagne ? 'Quelle partie ! Tu peux t’arrêter là, ou continuer l’expédition.' : 'Bien tenté. Tu peux t’arrêter là, ou continuer l’expédition.', '', gagne ? 'content' : 'malin');
   }
   actions.page = n => { const [t, dec, q, x] = DOSSIER[+n]; if (+n >= (S().dossier || 0)) return A.accueil(); montre(`<div class="page"><section class="carte"><h1>Page ${+n + 1} : ${t}</h1><div class="bd" style="grid-template-columns:minmax(0,560px)">${caseBD([dec, [q], [['', x]]])}</div><div class="rang">${btn('Retour', 'accueil', 'gros')}</div></section></div>`); dit('Garde ça pour toi. Enfin, pour nous.', '', 'surpris'); };
-  actions.jeu = id => MINI[id] && commence(id);
+  actions.jeu = id => MINI[id] && A.permis(id) ? commence(id) : A.accueil();
 
   const ART = {
     tir: () => `<path d="M0 0H300V150H0z" fill="#17204d"/><path d="M0 92H300V150H0z" fill="#0b8f5a"/><path d="M50 104V26H250V104" fill="#ffffff18" stroke="#fff" stroke-width="7"/>${tete(RIVAUX[R('tir').riv % RIVAUX.length][1], 116, 34, 74)}<path d="M222 58l-60 76" stroke="#ffd21f" stroke-width="5" stroke-dasharray="8 7"/><circle cx="222" cy="54" r="15" fill="#fff" stroke="${ENCRE}" stroke-width="4"/><path d="M222 47l7 5-3 8h-8l-3-8z" fill="${ENCRE}"/>`,
     pont: () => `<path d="M0 0H300V150H0z" fill="#c2325a"/><path d="M0 110L70 40 130 96 210 20 300 100V150H0z" fill="#7a3a78"/><path d="M210 20l24 24-20 2-16 10z" fill="#fff"/><path d="M0 92H84L76 150H0zM226 92H300V150H234z" fill="#8fd3ee" stroke="${ENCRE}" stroke-width="5"/><path d="M84 92h56v13H84zM140 92h44v13h-44z" fill="#c98a4b" stroke="${ENCRE}" stroke-width="4"/>${tete('moi', 120, 14, 60)}`,
     pirate: () => `<path d="M0 0H300V150H0z" fill="#076563"/><path d="M0 0H300V150H0z" fill="url(#trame)"/><path d="M96 22h180v100H96z" fill="#120d24" stroke="#19c58a" stroke-width="5"/><path d="M114 48h60M188 48h66M114 72h40M214 72h40M114 96h90" stroke="#19c58a" stroke-width="8"/><path d="M166 72h34" stroke="#ff4d67" stroke-width="12"/><circle cx="183" cy="72" r="25" fill="none" stroke="#ffd21f" stroke-width="6"/><path d="M200 91l18 22" stroke="#ffd21f" stroke-width="9"/>${tete('sana', 52, 46, 104)}`
   };
-  return { stop: () => { J = null; }, get partie() { return J; },
-    cartes() {
-      const L = Object.keys(MINI), prop = L.slice().sort((a, b) => R(a).le - R(b).le)[0];
-      return `<div class="missions">${L.map(id => { const m = MINI[id], r = R(id); return `<button data-a="jeu:${id}"><svg viewBox="0 0 300 150" aria-hidden="true">${TRAME}${ART[id]()}</svg>${id === prop ? '<em>Léo propose</em>' : ''}<b>${m.nom}</b><span>${m.txt}</span><small>${id === 'pirate' ? 'Contre le pirate' : `Contre ${RIVAUX[r.riv % RIVAUX.length][0]}`}${r.rec ? `, record ${r.rec}` : ''}</small></button>`; }).join('')}</div>`;
+  ART.frise = () => `<path d="M0 0H300V150H0z" fill="#076563"/><path d="M0 0H300V150H0z" fill="url(#trame)"/><path d="M14 112H286" stroke="#fff" stroke-width="7"/><path d="M50 100v24M120 100v24M190 100v24M256 100v24" stroke="#fff" stroke-width="5"/><path d="M30 90l20-44 20 44z" fill="#ffd21f" stroke="${ENCRE}" stroke-width="5"/><path d="M98 90V56h44v34M94 56l26-18 26 18z" fill="#fff" stroke="${ENCRE}" stroke-width="5"/><path d="M110 62v28M120 62v28M130 62v28" stroke="${ENCRE}" stroke-width="4"/>${tete('moi', 190, 14, 62)}<circle cx="256" cy="66" r="24" fill="#8d9bc4" stroke="${ENCRE}" stroke-width="5"/><path d="M256 52v14l10 8" stroke="${ENCRE}" stroke-width="5" fill="none"/>`;
+  ART.rangs = () => `<path d="M0 0H300V150H0z" fill="#26306a"/><circle cx="92" cy="76" r="56" fill="#5cc8ee" stroke="${ENCRE}" stroke-width="5"/><path d="M58 44q20-16 36-8l6 18-20 14-6 22-16-12zM98 78q22-12 36 2 2 22-20 36-14-10-16-38zM108 36l24 10 6 16-18-4z" fill="#19c58a" stroke="${ENCRE}" stroke-width="4"/><path d="M176 128V96h30v32zM212 128V70h30v58zM248 128V34h30v94z" fill="#ffd21f" stroke="${ENCRE}" stroke-width="5"/>`;
+  ART.parc = () => `<path d="M0 0H300V150H0z" fill="#f26a1b"/><path d="M0 150L90 60 130 92 214 14 300 120V150z" fill="#33406b" stroke="${ENCRE}" stroke-width="5"/><path d="M214 14l34 42-20 2-14 12-26-12z" fill="#fff"/><path d="M214 14V-10l26 10-26 10" fill="#e0233f" stroke="${ENCRE}" stroke-width="4"/><path d="M40 128L96 92 140 104 196 54" stroke="#ffd21f" stroke-width="6" stroke-dasharray="12 8" fill="none"/>${tete('moi', 132, 26, 62)}`;
+  return { stop: () => { J = null; }, commence, finir: o => { J = { rates: {}, cr: 0, pts: 0, ...o }; termine(); }, rival: () => RIVAUX[(S().parties || 0) % RIVAUX.length], tete: (q, x, y, w) => tete(q, x, y, w), get partie() { return J; },
+    cartes(L) { // L = [[action, art, titre, texte, note]] : deux missions de la même matière
+      return `<div class="missions deux">${L.map(([a, art, t, x, n]) => `<button data-a="${a}"><svg viewBox="0 0 300 150" aria-hidden="true">${TRAME}${ART[art]()}</svg><b>${t}</b><span>${x}</span><small>${n}</small></button>`).join('')}</div>`;
     } };
 }
