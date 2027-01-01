@@ -1,24 +1,8 @@
 'use strict';
-/* Défi du jour et quête papier.
-   st.dj = { j : jour, c : notion du jour, ok : réussi, dem : notion de demain, vus : dernières notions } ; st.qp = { fait : { quête: 1 }, l : lundi de la dernière validation, dispo : effets à choisir } ; effets gagnés dans st.poss (e:id), effet porté : st.effet. */
+/* Quête papier (le défi du jour est remplacé par le monstre du jour, monstre.js).
+   st.qp = { fait : { quête: 1 }, l : lundi de la dernière validation, dispo : effets à choisir } ; effets gagnés dans st.poss (e:id), effet porté : st.effet. */
 function QUOTIDIEN(A) {
-  const S = () => A.st(), R = REGLE_DEFI, { $, btn, montre, dit, actions } = A;
-  /* La notion choisie : d'abord une notion déjà vue et encore fragile, puis le prochain objectif, dans une matière différente de la veille. */
-  function choisis(exclus) {
-    const V = exclus.slice(-6), hier = V[V.length - 1]?.split('.')[0], T = A.toutes().map(s => s.cle), L = A.objectifs(), note = c => A.lis(c).m ?? 0;
-    const fragiles = T.filter(c => A.lis(c).n > 0 && !A.acquis(c)).sort((a, b) => note(a) - note(b)), neuves = L.filter(c => !A.acquis(c)), vieux = T.filter(c => A.acquis(c)), P = [...fragiles, ...neuves, ...vieux, ...T];
-    return P.find(c => !V.includes(c) && c.split('.')[0] !== hier) || P.find(c => c !== V[V.length - 1]) || T[0];
-  }
-  function duJour() { const s = S(), j = A.jour(), d = s.dj; if (d?.j === j && A.existe(d.c)) return d; const vus = (d?.vus || []).slice(-8), c = d?.dem && A.existe(d.dem) ? d.dem : choisis(vus); s.dj = { j, c, vus: [...vus, c] }; A.garde(); return s.dj; }
-  function demain() { const d = duJour(); if (!d.dem) { d.dem = choisis(d.vus); A.garde(); } return d.dem; }
-  const nomMat = c => A.matiere(c);
-  const camp = () => { const d = duJour(); return d.ok ? `<p class="defi-fait">Défi du jour réussi. Demain : <b>${A.titre(demain())}</b></p>` : `<button class="defi-jour" data-a="defi"><b>Défi du jour</b><span>${A.titre(d.c)}</span><em>${CROC}+${R.crocs}</em></button>`; };
-  actions.defi = () => { const d = duJour(); if (d.ok) return A.accueil(); A.fond(''); montre(`<div class="page"><section class="carte"><p class="sur">Défi du jour, ${nomMat(d.c)}</p><h1>${A.titre(d.c)}</h1><p>${R.total} questions sur une seule notion. Il faut <b>${R.reussi} bonnes réponses</b> pour gagner <b>${R.crocs} Crocs</b>.</p><p>Le temps passé ici compte dans ta journée. Si tu rates, tu peux recommencer aujourd’hui.</p><blockquote>${A.indice(d.c)}</blockquote><div class="rang">${btn('C’est parti', 'defigo', 'gros')}${btn('Explique-moi', `lecon:${d.c}:0`, 'doux')}${btn('Plus tard', 'accueil', 'lien')}</div></section></div>`); dit('Une notion par jour, c’est peu. Au bout d’un mois, ça change tout.', '', 'malin'); };
-  actions.defigo = () => { const d = duJour(); if (d.ok) return A.accueil(); A.lance({ mode: 'jour', s: d.c, total: R.total }); };
-  function fin(bon) { // rend [titre, texte, crocs]
-    const d = duJour(), ok = bon >= R.reussi && !d.ok; if (ok) d.ok = 1; const cr = ok ? A.crocs(R.crocs) : 0; A.garde();
-    return ok ? ['Défi du jour réussi !', `<p>Demain, un autre défi t’attend : <b>${A.titre(demain())}</b>, en ${nomMat(demain()).toLowerCase()}.</p>${A.attente()}`, cr] : ['Presque !', `<p>Il fallait ${R.reussi} bonnes réponses. Regarde l’explication, puis retente : le défi reste ouvert jusqu’à ce soir.</p>`, 0];
-  }
+  const S = () => A.st(), { $, btn, montre, dit, actions } = A;
   /* ---------- Quête papier ---------- */
   const qp = () => S().qp || { fait: {}, dispo: 0 }, num = () => { const f = qp().fait || {}, i = QUETES.findIndex((_, k) => !f[k]); return i; }, faite = () => qp().l === A.lundi();
   const mienne = e => (S().poss || []).includes('e:' + e), ditEtat = () => qp().dispo ? `<b>Quête validée !</b> Choisis ton effet : touche-le, puis garde-le.` : num() < 0 ? 'Tu as fait toutes les quêtes. Chapeau.' : faite() ? 'Quête de la semaine validée. La prochaine arrive lundi.' : 'Ces effets ne s’achètent pas. On en gagne un avec la quête papier de la semaine, si tu en as envie.';
@@ -27,5 +11,5 @@ function QUOTIDIEN(A) {
   const parent = () => { const i = num(); if (i < 0) return ''; const [m, t, c, E, V, aide] = QUETES[i]; return `<section class="carte"><h2>Quête papier de la semaine (facultative)</h2>${faite() ? '<p>Validée cette semaine. La prochaine sera proposée lundi.</p>' : `<p><b>${m} : ${t}.</b> ${c}</p><p>Ne pas la faire ne bloque rien. Si elle est faite, regardez ces trois points. L’effort compte plus que la perfection : vous pouvez demander une correction avant de valider.</p><div class="verifs">${V.map((v, k) => `<label><input type="checkbox" class="qv" id="qv${k}"> ${v}</label>`).join('')}</div><p class="note">${aide}</p>${S().pin ? '<p><label>Code parent <input id="qpin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label></p>' : ''}<div class="rang">${btn('Valider la quête', 'quetevalide', 'doux')}<span id="qmes" role="status"></span></div>`}</section>`; };
   actions.quetevalide = () => { const i = num(), m = $('#qmes'), s = S(); if (i < 0 || faite() || !m) return; if ([...document.querySelectorAll('.qv')].some(x => !x.checked)) { m.textContent = 'Cochez les trois points pour valider.'; return; } if (s.pin && $('#qpin').value !== s.pin) { m.textContent = 'Ce n’est pas le bon code.'; return; } s.qp = { ...qp(), fait: { ...qp().fait, [i]: 1 }, l: A.lundi(), dispo: (qp().dispo || 0) + 1 }; A.garde(); m.textContent = 'Validée. Un effet l’attend dans « Mon perso ».'; $('[data-a=quetevalide]').disabled = true; };
   const choix = id => { const s = S(); if (!qp().dispo || mienne(id)) return false; s.qp = { ...qp(), dispo: qp().dispo - 1 }; s.poss = [...s.poss || [], 'e:' + id]; s.effet = id; A.garde(); return true; };
-  return { camp, duJour, demain, fin, boutique, parent, choix, dispo: () => qp().dispo || 0, mienne };
+  return { boutique, parent, choix, dispo: () => qp().dispo || 0, mienne };
 }

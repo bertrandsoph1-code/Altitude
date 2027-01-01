@@ -16,5 +16,3 @@ const QUETES = [
   ['Français', 'La suite de l’histoire', 'Prends la dernière page que tu as lue dans un livre ou une BD. Écris la suite en 6 lignes, avec deux répliques.', ['Garde les mêmes personnages.', 'Va à la ligne à chaque fois que quelqu’un parle.', 'Relis-toi à voix haute.'], ['La suite est logique et garde les mêmes personnages.', 'Il y a au moins deux répliques, avec des tirets ou des guillemets.', 'Il a relu et corrigé au moins une chose.'], 'Proposez d’autres verbes que « dire » : répondre, crier, murmurer.']
 ];
 const EFFETS = { etoiles: 'Pluie d’étoiles', eclairs: 'Éclairs', flammes: 'Flammes froides', bulles: 'Bulles', feuilles: 'Feuilles d’automne', flocons: 'Flocons', notes: 'Notes de musique', confettis: 'Confettis', planetes: 'Planètes', pixels: 'Pixels', lucioles: 'Lucioles', arcenciel: 'Arc-en-ciel' };
-/* Défi du jour : 4 questions sur une seule notion, récompense connue d'avance. Le temps passé compte dans la journée. */
-const REGLE_DEFI = { total: 4, reussi: 3, crocs: 30 };

@@ -40,7 +40,7 @@ const palier = i => i === null ? 'à évaluer' : i < 35 ? 'bases de CE2 à conso
 const altitude = () => { const v = P().matieres.map(m => indice(m.id) || 0); st.alt = Math.max(st.alt || 0, Math.round(v.reduce((a, b) => a + b, 0) / v.length * 48)); return st.alt; }; // 4 800 m au sommet ; l'altitude atteinte ne redescend jamais
 function regle(c) { const e = etat(c); if (e.m >= ACQUIS && !e.ok && !e.pret) e.pret = dans(CONFIRME); if (e.m < ACQUIS && !e.ok) e.pret = null; }
 const calme = c => !!SK[c]?.calme; // notion lue tranquillement : ni duel, ni boss, ni révision surprise
-const vu = c => { if (calme(c)) return; const W = semaine(); W.vus = W.vus || []; if (!W.vus.includes(c)) W.vus.push(c); }; // notions travaillées dans la semaine, pour le boss
+const vu = c => { if (calme(c)) return; MO.note(c); const W = semaine(); W.vus = W.vus || []; if (!W.vus.includes(c)) W.vus.push(c); }; // notions travaillées dans la semaine, pour le boss
 function monte(c, d, juste, aide) { // rend le gain de maîtrise
   const e = etat(c), a = e.m ?? 15, haut = [0, 45, 78, SK[c].q[4] ? 92 : 100, 100][d], bas = [0, 0, 20, 40, 75][d];
   e.m = juste ? (a < haut ? a + (haut - a) * (aide ? .1 : .22) : a) : (a > bas ? a - (a - bas) * .15 : a);
@@ -87,7 +87,7 @@ const $ = s => document.querySelector(s), vue = $('#vue');
 const actions = {}; // data-a="nom:argument"
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [n, ...r] = b.dataset.a.split(':'); actions[n]?.(r.join(':'), b); });
 function montre(html, haut = true) { window.PERSO3D?.arrete(); vue.innerHTML = typo(html); if (haut) { scrollTo(0, 0); vue.focus({ preventScroll: true }); } entete(); }
-let JX = null, BQ = null, AR = null, SE = null, DF = null, GR = null, QT = null;
+let JX = null, BQ = null, AR = null, SE = null, DF = null, GR = null, QT = null, MO = null, BM = null;
 const HP = o => `<svg viewBox="0 0 36 30" aria-hidden="true"><path d="M3 10h7l9-8v26l-9-8H3z" fill="#fff"/><path d="${o ? 'M24 9q5 6 0 12M29 5q9 10 0 20' : 'M24 10l9 10M33 10l-9 10'}" fill="none" stroke="${o ? '#ffd21f' : '#ff8a98'}" stroke-width="3.5" stroke-linecap="round"/></svg>`;
 const occupe = () => !!(sess || JX?.partie || AR?.partie);
 function entete() {
@@ -121,7 +121,8 @@ function guide() {
   const D = document.createElement('dialog'); D.id = 'guide'; D.innerHTML = typo(`<div class="tete"><svg viewBox="0 0 200 204" aria-hidden="true">${LEO_DESSIN('content')}</svg><h1>Comment on joue ?</h1></div><ol>
   ${c(fond('#33406b') + `<rect x="22" y="14" width="156" height="30" rx="5" fill="#ffd21f" ${e}/>${tx(100, 36, 'Matière du jour', 17)}<rect x="22" y="56" width="72" height="42" rx="5" fill="#fff" ${e}/><rect x="106" y="56" width="72" height="42" rx="5" fill="#fff" ${e}/>${tx(58, 85, '1')}${tx(142, 85, '2')}`, 'Touche « Jouer »', 'Le jeu choisit la matière. Toi, tu choisis une mission parmi les deux.')}
   ${min ? c(fond('#5a2a6b') + `${[...Array(Math.min(n, 6)).keys()].map(i => `<circle cx="${20 + i * 20}" cy="55" r="9" fill="#19c58a" ${e}/>`).join('')}<path d="M${24 + Math.min(n, 6) * 20} 55h14m-8-9l10 9-10 9" fill="none" stroke="#fff" stroke-width="5"/><rect x="156" y="26" width="36" height="58" rx="5" fill="#ffd21f" ${e}/><rect x="162" y="34" width="24" height="20" fill="#17204d"/><circle cx="174" cy="68" r="5" fill="#e0233f"/>`, 'Ouvre l’arcade', `${n} missions et ${AR.effort()} minutes de vrai travail : tu gagnes ${min} minutes d’arcade. Joue-les quand tu veux avec le bouton « Arcade ». Ta réserve va jusqu’à ${AR.reserve()} minutes.`) : ''}
-  ${c(fond('#17204d') + `${[0, 1, 2, 3, 4].map(i => `<circle cx="${26 + i * 37}" cy="40" r="14" fill="${i < 3 ? '#19c58a' : '#fff'}" ${e}/>`).join('')}<svg x="70" y="56" width="60" height="52" viewBox="0 0 120 110">${COFFRE(0)}</svg>`, 'Reviens chaque jour', `${SE.but() / 60} minutes de vrai travail valident ta journée. 3 jours d’affilée ouvrent un premier coffre. Un jour raté ? Un joker te protège, 2 fois par mois.`)}
+  ${c(fond('#17204d') + `${[0, 1, 2, 3, 4].map(i => `<circle cx="${26 + i * 37}" cy="40" r="14" fill="${i < 3 ? '#19c58a' : '#fff'}" ${e}/>`).join('')}<svg x="70" y="56" width="60" height="52" viewBox="0 0 120 110">${COFFRE(0)}</svg>`, 'Reviens chaque jour', `${SE.but() / 60} minutes de vrai travail valident ta journée et ouvrent ta boîte mystère. 3 jours d’affilée ouvrent un premier coffre. Un jour raté ? Un joker te protège, 2 fois par mois.`)}
+  ${c(fond('#4a1747') + `<svg x="54" y="12" width="92" height="90" viewBox="0 0 200 190">${MONSTRE_DESSIN(2).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`, 'Bats le monstre du jour', `Il pose ${REGLE_MONSTRE.total} questions sur ton travail du jour. Une seule erreur et il gagne : lis bien ! Victoire : ${REGLE_MONSTRE.crocs} Crocs.`)}
   ${c(fond('#0b8f5a') + `<rect x="18" y="32" width="164" height="46" rx="8" fill="#fff" ${e}/>${tx(100, 62, 'Explique-moi', 20)}`, 'Bloqué ? Demande !', 'Le bouton « Explique-moi » montre comment faire. Appuie encore pour une autre explication. Dans les questions, touche « Explique autrement ».')}
   ${c(fond('#c2325a') + `<svg x="18" y="18" width="70" height="74" viewBox="${CROC.match(/viewBox="([^"]+)"/)[1]}">${CROC.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg><path d="M104 88V54l34-28 34 28v34z" fill="#ffd21f" ${e}/><path d="M128 88V64h20v24" fill="#8a5a00" ${e}/>`, 'Gagne des Crocs', 'Réussis tes missions pour gagner des Crocs. Ils servent à habiller ton perso et à décorer ta maison. Répondre au hasard ne rapporte rien.')}
   ${c(fond('#2a5bd7') + `<path d="M0 110L70 30l34 40 30-26 66 66z" fill="#33406b" ${e}/><path d="M70 30l16 19-10 4-8-6-12 6z" fill="#fff"/><path d="M30 84l26-14 24 10 30-16" fill="none" stroke="#ffd21f" stroke-width="5" stroke-dasharray="8 7"/>`, 'Entraîne-toi librement', '« La montagne » contient toutes les notions. Tu choisis ce que tu veux, mais cela ne rapporte pas de Crocs.')}
@@ -138,7 +139,7 @@ function accueil() {
   montre(`<div class="camp"><div class="decor"></div>
   <button class="semaine" data-a="calendrier" aria-label="Calendrier, série de ${pl(n, 'jour')}"><span class="serie">${FLAMME(n > 0)}<b>${n}</b><small>${n > 1 ? 'jours<br>d’affilée' : 'jour<br>d’affilée'}</small></span><span class="jours">${SE.semaine().map((d, i) => `<i class="${SE.fait(d) ? 'ok' : SE.protege(d) ? 'jok' : ''} ${d === j ? 'auj' : ''}">${SE.fait(d) ? COCHE : 'LMMJVSD'[i]}</i>`).join('')}</span><span class="dujour">${SE.fait(j) ? 'Journée validée' : `${Math.floor(SE.sec() / 60)} / ${SE.but() / 60} min`}<span class="jauge"><i style="width:${Math.min(100, SE.sec() / SE.but() * 100)}%"></i></span></span></button>
   ${GR.camp()}
-  <div class="affiche"><p>${m < AR.nb() ? `Mission ${m + 1} sur ${AR.nb()}` : 'Mission bonus'}</p><h1>${MAT(mat).nom}</h1><button class="gros jouer" data-a="jouer">Jouer</button><div class="extras">${QT.camp()}${cof ? `<button class="coffre-pret" data-a="coffre">${COFFRE(0)}<b>Un coffre t’attend !</b></button>` : ''}${DF.appel()}</div></div>
+  <div class="affiche"><p>${m < AR.nb() ? `Mission ${m + 1} sur ${AR.nb()}` : 'Mission bonus'}</p><h1>${MAT(mat).nom}</h1><button class="gros jouer" data-a="jouer">Jouer</button><div class="extras">${MO.camp()}${cof ? `<button class="coffre-pret" data-a="coffre">${COFFRE(0)}<b>Un coffre t’attend !</b></button>` : BM.camp()}${DF.appel()}</div></div>
   <div class="scene-bas"><div id="leo"></div>${GR.silhouette()}<button class="moi" data-a="perso:tenues" aria-label="Mon perso">${BQ.svg()}</button></div>
   <nav class="quai">${tuile('histoire', '<path d="M8 12q12-6 22 2 10-8 22-2v36q-12-5-22 2-10-7-22-2z" fill="#fff"/><path d="M30 14v36"/>', 'Histoire', neufs ? pl(neufs, 'nouvel épisode', 'nouveaux épisodes') : 'À suivre', neufs ? 'neuf' : '')}
   ${tuile('perso:maison', '<path d="M12 52V28h36v24z" fill="#a86a32"/><path d="M4 30L30 8l26 22z" fill="#e0233f"/><path d="M25 52V38h10v14z" fill="#ffd21f"/>', 'Ma maison', `${st.crocs} Crocs`)}
@@ -149,7 +150,7 @@ function accueil() {
   decor(); BQ.veille();
   if (!st.guide) guide();
   const rep = st.quest.find(k => k.rep && !k.vu), f = SE.fete();
-  if (f) { confettis(); dit(`<b>Journée validée : +${f.crocs} Crocs.</b>${f.semaine ? ` 5 jours cette semaine : +${f.semaine} Crocs !` : ''}${f.mois ? ` 20 jours ce mois-ci : « ${EXCLUS[f.mois][0]} » est à toi !` : ''}${f.double ? ` 20 jours ce mois-ci : +${f.double} Crocs !` : ''} ${f.coffre ? `${f.n} jours d’affilée : ton coffre est là.` : `Série : ${pl(f.n, 'jour')}. Coffre à ${SE.prochain(f.n)} jours.`}`, f.coffre ? btn('Ouvrir le coffre', 'coffre') : '', 'content'); }
+  if (f) { confettis(); dit(`<b>Journée validée : +${f.crocs} Crocs.</b>${f.semaine ? ` 5 jours cette semaine : +${f.semaine} Crocs !` : ''}${f.mois ? ` 20 jours ce mois-ci : « ${EXCLUS[f.mois][0]} » est à toi !` : ''}${f.double ? ` 20 jours ce mois-ci : +${f.double} Crocs !` : ''} ${f.coffre ? `${f.n} jours d’affilée : ton coffre est là.` : `Série : ${pl(f.n, 'jour')}. Coffre à ${SE.prochain(f.n)} jours.`}`, f.coffre ? btn('Ouvrir le coffre', 'coffre') : BM.pret() ? btn('Ouvrir ma boîte mystère', 'boite') : '', 'content'); }
   else if (QT.dispo()) dit('<b>Ta quête papier est validée !</b><p>Tu peux choisir un effet animé pour ton perso.</p>', btn('Choisir mon effet', 'perso:effets'), 'content');
   else if (rep) dit(`<b>Un parent a répondu à ta question !</b><p>${esc(rep.t)}</p><p>${esc(rep.rep)}</p>`, btn('Compris', `vu:${st.quest.indexOf(rep)}`));
   else if (cadeau) { dit(`<b>Tes étapes déjà faites te rapportent ${cadeau} Crocs !</b><p>J’ai tout changé : plus besoin de finir le test. Joue, et équipe ton perso.</p>`, btn('Voir mon perso', 'perso:tenues'), 'content'); cadeau = 0; }
@@ -182,7 +183,7 @@ actions.montagne = () => {
 };
 actions.progres = () => {
   fond(''); const S = semaine(), q = (n, max, txt) => `<div class="${n >= max ? '' : 'non'}"><b>${Math.min(n, max)} / ${max}</b>${txt}</div>`;
-  montre(`${tetiere('Mes trophées')}<div class="page large">${DF.salle()}<section class="carte"><h2>Quêtes de la semaine</h2><div class="badges">${q(S.corr, 5, 'erreurs comprises, puis réussies')}${q(S.lec, 2, 'leçons suivies en entier')}${q(S.rev, 2, 'révisions ou confirmations')}</div></section>
+  montre(`${tetiere('Mes trophées')}<div class="page large">${DF.salle()}<section class="carte"><h2>Ma collection</h2><p>Les anecdotes et les autocollants de tes boîtes mystère.</p>${btn('Voir ma collection', 'collection', 'doux')}</section><section class="carte"><h2>Quêtes de la semaine</h2><div class="badges">${q(S.corr, 5, 'erreurs comprises, puis réussies')}${q(S.lec, 2, 'leçons suivies en entier')}${q(S.rev, 2, 'révisions ou confirmations')}</div></section>
   <section class="carte"><h2>Badges</h2><div class="badges">${BADGES.map(([id, n, d]) => `<div class="${st.badges[id] ? '' : 'non'}"><b>${n}</b>${d}</div>`).join('')}</div></section></div>`);
   dit(st.record ? `Ton record : ${pl(st.record, 'bonne réponse', 'bonnes réponses')} de suite sans indice.` : 'Tout se gagne en apprenant, jamais en achetant.');
 };
@@ -229,7 +230,7 @@ actions.accueil = accueil;
 actions.logo = () => {
   const ecrit = [...document.querySelectorAll('#vue textarea:not([readonly]),#pic textarea')].some(t => t.value.trim() && t.value !== t.defaultValue), A = !!AR.partie;
   if (!occupe() && !ecrit) { accueil(); return scrollTo(0, 0); } $('#sortie')?.remove();
-  const D = document.createElement('dialog'); D.id = 'sortie'; D.innerHTML = `<h1>Retour à l’accueil ?</h1><p>${A ? 'La partie est en pause. Si tu pars, elle s’arrête, mais ton temps d’arcade restant est gardé.' : ecrit && !occupe() ? 'Ton texte n’est pas encore enregistré. Si tu pars, il sera perdu.' : 'Ce que tu as déjà réussi et tes Crocs sont gardés, mais cette activité s’arrête ici.'}</p><div class="rang"><button class="gros" data-a="reste">${ecrit && !occupe() ? 'Je reste ici' : 'Je continue'}</button><button class="doux" data-a="sors">Retour à l’accueil</button></div>`;
+  const D = document.createElement('dialog'); D.id = 'sortie'; D.innerHTML = `<h1>Retour à l’accueil ?</h1><p>${A ? 'La partie est en pause. Si tu pars, elle s’arrête, mais ton temps d’arcade restant est gardé.' : ecrit && !occupe() ? 'Ton texte n’est pas encore enregistré. Si tu pars, il sera perdu.' : sess?.mode === 'monstre' && !MO.fini(sess) ? 'Si tu pars maintenant, le monstre gagne ce combat.' : 'Ce que tu as déjà réussi et tes Crocs sont gardés, mais cette activité s’arrête ici.'}</p><div class="rang"><button class="gros" data-a="reste">${ecrit && !occupe() ? 'Je reste ici' : 'Je continue'}</button><button class="doux" data-a="sors">Retour à l’accueil</button></div>`;
   document.body.append(D); D.addEventListener('close', () => D.remove()); D.showModal();
 };
 actions.reste = () => $('#sortie')?.close();
@@ -358,8 +359,10 @@ function suivante() {
   const S = sess; let r;
   if (S.mode === 'parc') return suiteParc();
   if (S.mode === 'boss' && DF.fini(S)) return finBoss();
+  if (S.mode === 'monstre' && MO.fini(S)) { AR.travail(true); releve(); st.sess = null; sess = null; badges(); return MO.fin(S); }
   if (S.mode === 'test') { if (S.k >= S.file.length) return finTest(); r = tire(S.file[S.k], S.d, S.deja); }
   else if (S.mode === 'rev') { if (S.i >= S.total) return fin(); const o = S.file[S.i]; r = { ...tire(o.s, o.d, [o.s + o.d + o.t]), due: o }; }
+  else if (S.mode === 'monstre') { const c = S.pool[S.k++ % S.pool.length]; r = tire(c, MO.niveau(S, niveauDe(c)), S.deja); S.aide = false; }
   else if (S.mode === 'boss') { const o = S.retour.length && S.retour[0].a <= S.i ? S.retour.shift() : null, c = o ? o.s : S.pool[S.k++ % S.pool.length]; r = tire(c, o ? o.d : Math.min(3, niveauDe(c)), S.deja, S.hasards.slice(-4).some(Boolean)); }
   else {
     const reprise = S.retour.length && (S.i >= S.total || S.retour[0].a <= S.i) ? S.retour.shift() : null;
@@ -380,7 +383,7 @@ function question() {
   else if (q.type === 'ordre') corps = `<div class="puces pose" id="pose" aria-label="Ta réponse"></div><div class="puces" id="stock">${q.choix.map((c, i) => `<button data-a="poser:${i}" data-i="${i}">${c}</button>`).join('')}</div>`;
   else if (q.type === 'num') corps = `<div class="champ"><input id="rep" inputmode="none" autocomplete="off" aria-label="Ta réponse" maxlength="16"></div><div class="pave">${[1, 2, 3, 4, 5, 6, 7, 8, 9, ',', 0, '⌫'].map(k => `<button data-a="touche:${k}" ${k === '⌫' ? 'aria-label="Effacer"' : ''}>${k}</button>`).join('')}</div>`;
   else corps = (q.banque ? `<p>Choisis la bonne forme, puis écris-la : <b>${q.banque.join(' · ')}</b></p>` : '') + `<div class="champ">${q.avant ? `<span>${q.avant}</span>` : ''}<input id="rep" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Ta réponse" maxlength="40"></div>`;
-  montre(`<div class="page">${S.mode === 'parc' ? course(S) : S.mode === 'boss' ? DF.arene(S) : `<div class="jauge"><i style="width:${av * 100}%"></i></div>`}<section class="carte">${S.mode === 'parc' || S.mode === 'boss' ? `<p class="notion">${MAT(q.s.split('.')[0]).nom}, ${SK[q.s].titre}</p>` : ''}<div class="enonce">${q.q}</div>${visu(q.vis)}${corps}<div id="retour"></div><div class="rang" id="bas">${btn('Valider', 'valider', 'gros')}${btn(S.mode === 'test' ? 'Je ne sais pas encore' : 'Je ne sais pas', 'sais', 'doux')}${btn('Arrêter', 'arreter', 'lien')}</div></section></div>`);
+  montre(`<div class="page">${S.mode === 'parc' ? course(S) : S.mode === 'boss' ? DF.arene(S) : S.mode === 'monstre' ? MO.arene(S) : `<div class="jauge"><i style="width:${av * 100}%"></i></div>`}<section class="carte">${S.mode === 'parc' || S.mode === 'boss' || S.mode === 'monstre' ? `<p class="notion">${MAT(q.s.split('.')[0]).nom}, ${SK[q.s].titre}</p>` : ''}<div class="enonce">${q.q}</div>${visu(q.vis)}${corps}<div id="retour"></div><div class="rang" id="bas">${btn('Valider', 'valider', 'gros')}${btn(S.mode === 'test' ? 'Je ne sais pas encore' : 'Je ne sais pas', 'sais', 'doux')}${btn('Arrêter', 'arreter', 'lien')}</div></section></div>`);
   valider(false); debutQ = Date.now();
   const inp = $('#rep'); if (inp) { inp.addEventListener('input', () => valider(inp.value.trim() !== '')); inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); if (verrou) $('#bas .gros')?.click(); else if (inp.value.trim()) actions.valider(); } }); if (q.type === 'num' || matchMedia('(hover:hover)').matches) inp.focus({ preventScroll: true }); }
   if (S.mode === 'test') dit(['Fais de ton mieux. Ici, je t’encourage, mais je ne souffle pas !', 'Une question difficile ? C’est normal, elles montent petit à petit.', 'Ne devine pas : « Je ne sais pas encore » est une bonne réponse.'][S.i % 3]);
@@ -426,7 +429,7 @@ function corrige(juste, avoue) {
     const o = q.due || q, k = st.rev.find(r => r.s === o.s && r.d === o.d && r.t === o.t); if (k) { k.b = 0; k.due = dans(1); } else if (!calme(o.s)) st.rev.push({ s: o.s, d: o.d, t: o.t, g: o.g, b: 0, due: dans(1) });
   }
   if (q.reprise) S.i--; // une reprise ne compte pas comme une question de plus
-  points(p); p = juste ? crocs((S.mode === 'parc' ? 3 : S.mode === 'pratique' ? 0 : 2) + (q.reprise || q.due ? 5 : 0)) : 0; S.pts += p; releve(); S.cour = null; st.sess = null; garde();
+  points(p); p = juste ? crocs((S.mode === 'parc' ? 3 : S.mode === 'pratique' || S.mode === 'monstre' ? 0 : 2) + (q.reprise || q.due ? 5 : 0)) : 0; S.pts += p; releve(); S.cour = null; st.sess = null; garde();
   vue.querySelectorAll('.choix button,.puces button,.pave button,#rep').forEach(b => b.disabled = true);
   if (q.type === 'qcm') vue.querySelectorAll('.choix button').forEach((b, i) => b.classList.add(q.choix[i] === q.rep ? 'bon' : i === q.val ? 'faux' : '_'));
   if (q.type === 'mot') vue.querySelectorAll('.puces button').forEach((b, i) => b.classList.add(i === q.i ? 'bon' : i === q.val ? 'faux' : '_'));
@@ -440,11 +443,12 @@ function corrige(juste, avoue) {
     S.hasards.push(true); st.muet = false; dit(`<b>On va un peu vite, non ?</b> Ces réponses ne comptent pas. Regarde plutôt :<p><b>${tt}.</b> ${x}</p>${visu(v)}`, '', 'calme');
   } else if (juste) { $('#bas .gros').focus({ preventScroll: true }); dit(q.reprise || q.due ? 'Tu t’étais trompé, et maintenant tu sais. C’est exactement comme ça qu’on monte !' : S.aide ? 'Bien joué, avec un petit coup de patte.' : 'Solide. On continue.', '', 'content'); }
   else { const b = $('#bas .gros'); b.disabled = true; setTimeout(() => { b.disabled = false; }, 2500); dit(avoue ? 'Merci d’être honnête. Lis l’explication : je te reposerai une question du même genre.' : 'Lis bien l’explication. Tu auras une nouvelle chance avec une autre question.', btn('Explique autrement', `autre:${q.s}`) + btn('Demander à un parent', `demande:${q.s}`), 'pensif'); }
+  if (S.mode === 'monstre') { if (!juste) S.faute = q.s; dit(MO.frappe(S, juste, q), juste ? '' : btn('Explique autrement', `autre:${q.s}`) + btn('Demander à un parent', `demande:${q.s}`), juste ? 'content' : 'pensif'); }
   if (S.mode === 'boss') { const m = DF.frappe(S, juste, juste && t < tempsMin(q) * .6); if (!pause) dit(m + (juste ? '' : '<p>Lis bien l’explication, puis reprends.</p>'), juste ? '' : btn('Explique autrement', `autre:${q.s}`) + btn('Demander à un parent', `demande:${q.s}`), juste ? 'content' : 'pensif'); }
   $('#retour').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 actions.suite = () => sess ? suivante() : accueil();
-actions.arreter = () => { if (sess?.mode === 'test') st.testEn = { ...sess }; accueil(); };
+actions.arreter = () => { if (sess?.mode === 'monstre' && !MO.fini(sess)) return actions.logo(); if (sess?.mode === 'test') st.testEn = { ...sess }; accueil(); };
 
 /* ---------- Fin d'un test ---------- */
 function noteTest(juste, alea) {
@@ -474,13 +478,12 @@ function fin() {
     if (ok) { e.ok = true; e.m = Math.max(e.m, 90); points(50); S.pts += crocs(40); titre = 'Notion confirmée !'; txt = '<p>Tu savais encore le faire plusieurs jours après. C’est ça, vraiment apprendre.</p>'; }
     else { e.m = Math.min(e.m, 69); e.pret = null; titre = 'Presque'; txt = '<p>Il en fallait 4 sur 5. Relis la leçon et entraîne-toi : tu pourras réessayer dans quelques jours.</p>'; }
   } else if (S.mode === 'rev') { W.rev++; titre = 'Révision terminée'; }
-  else if (S.mode === 'jour') { const [a, b, c] = QT.fin(S.bon); titre = a; txt = b; S.pts += c; if (c) confettis(); }
   else { if (W.lecEnCours === s) { W.lec++; delete W.lecEnCours; } const e = lis(s); if (e.pret && !e.ok) txt = `<p>Cette notion est bien partie. Reviens à partir du <b>${dateFr(e.pret)}</b> pour la confirmer.</p>`; }
   AR.travail(S.bon >= S.i / 2);
   const b = badges(); releve(); st.sess = null; sess = null; garde();
   montre(`<div class="page"><section class="carte"><h1>${titre}</h1><p><b>${pl(S.bon, 'bonne réponse', 'bonnes réponses')}</b>, ${fr(S.pts)} Crocs gagnés.</p>${txt}${DF.annonce()}${s && calme(s) ? '' : GR.ligne()}${b.length ? `<p><b>Nouveau badge :</b> ${b.join(', ')}</p>` : ''}
   ${s && SK[s].pied ? `<p><b>${SK[s].pied}</b></p>` : ''}${s ? `<details><summary style="cursor:pointer;min-height:44px;font-weight:600">Pour aller plus loin (facultatif)</summary><p>${PLUS[s][1]}</p></details>` : ''}
-  <div class="rang">${btn('Retour', 'accueil', 'gros')}${s && S.mode === 'pratique' ? btn('Encore une série', `pratique:${s}`, 'doux') : ''}${S.mode === 'jour' && !QT.duJour().ok ? btn('Retenter le défi', 'defigo', 'doux') + btn('Explique-moi', `lecon:${s}:0`, 'doux') : ''}</div></section></div>`);
+  <div class="rang">${btn('Retour', 'accueil', 'gros')}${s && S.mode === 'pratique' ? btn('Encore une série', `pratique:${s}`, 'doux') : ''}</div></section></div>`);
   vue.querySelector('details')?.addEventListener('toggle', () => { st.plus[s] = 1; badges(); garde(); }, { once: true });
   dit(s ? 'Tu veux une histoire en plus sur cette notion ? Ouvre « Pour aller plus loin ».' : 'Revoir ses erreurs, c’est le meilleur entraînement.');
 }
@@ -551,14 +554,16 @@ actions.charge = (_, b) => {
 };
 
 /* ---------- Démarrage : on reprend la question en cours, si elle existe ---------- */
-SE = CALENDRIERS({ st: () => st, garde, crocs, jour, parDefaut: RYTHME.jour });
+SE = CALENDRIERS({ valide: c => BM.valide(c), st: () => st, garde, crocs, jour, parDefaut: RYTHME.jour });
 QT = QUOTIDIEN({ $, btn, montre, dit, actions, st: () => st, garde, jour, lundi, crocs, fond, lis, acquis, toutes: () => toutes().filter(s => !s.calme), objectifs: () => P().matieres.flatMap(m => vise(m.id)), existe: c => !!SK[c] && !calme(c), titre: c => SK[c].titre, indice: c => SK[c].indice, matiere: c => MAT(c.split('.')[0]).nom, lance: s => lance(s), accueil: () => accueil(), attente: () => GR.attente() });
 GR = GRADE({ avatar: () => BQ.svg(), COCHE, btn, pl, montre, dit, actions, st: () => st, garde, toutes: () => toutes().filter(s => !s.calme), lis, acquis, crocs, fond, accueil: () => accueil(), jour, melange: l => hasard(graine()).melange(l) });
 DF = DEFIS({ grade: () => GR.ligne(), $, vue, btn, pl, montre, dit, actions, st: () => st, garde, lundi, toutes: () => toutes().filter(s => !s.calme), lis, acquis, crocs, fond, lance: s => lance(s), ouvertes, accueil: () => accueil(), titre: c => SK[c].titre, existe: c => !!SK[c] && !calme(c), matieres: () => P().matieres, vues: () => semaine().vus || [], melange: l => hasard(graine()).melange(l), avatar: () => BQ.svg(), saison1: () => ouverts() >= HISTOIRE.length });
+MO = MONSTRE({ $, btn, pl, montre, dit, actions, st: () => st, garde, jour, crocs, fond, lance: s => lance(s), existe: c => !!SK[c] && !calme(c), titre: c => SK[c].titre, matiere: c => MAT(c.split('.')[0]).nom, melange: l => hasard(graine()).melange(l), avatar: () => BQ.svg(), annonce: () => DF.annonce() + GR.ligne() });
+BM = BOITE({ btn, pl, montre, dit, actions, st: () => st, garde, jour, crocs, fond, tetiere, fait: () => SE.fait(jour()), minutes: () => Math.max(1, Math.ceil((SE.but() - SE.sec()) / 60)), objet: id => DESSIN(id), melange: l => hasard(graine()).melange(l) });
 JX = JEUX({ trophees: () => DF.annonce() + GR.ligne(), entete, $, vue, btn, montre, dit, actions, pl, st: () => st, garde, depart, graine, note: noteJeu, permis, difficile, alea: Math.random, badges, releve, crocs, mission: (...a) => AR.mission(...a), jauge: () => AR.jauge(), accueil: () => accueil(), indice: c => SK[c].indice, titre: c => SK[c].titre, moi: () => BQ.moi(), visage: () => BQ.visage() });
 BQ = BOUTIQUE({ quete: () => QT, etape: (...a) => GR.etape(...a), cle: CLE, $, vue, btn, montre, dit, actions, st: () => st, garde, occupe, calme: () => { JX.stop(); AR.stop(); }, accueil: () => accueil() });
 AR = ARCADE({ compte: s => SE.ajoute(s), $, vue, btn, montre, dit, actions, pl, st: () => st, garde, occupe, accueil: () => accueil(), matieres: () => P().matieres, travaille: () => !AR?.partie && (occupe() || !!$('[data-a^="lecon"],[data-a^="finlecon"]')) });
 window.__jeu = { joue: id => JX.commence(id), get arcade() { return AR.partie; }, get partie() { return JX.partie; }, get st() { return st; }, get q() { return Q0; }, get sess() { return sess; } };
 if (st.sess?.mode === 'test') { st.testEn = st.sess.cour ? st.sess : null; st.sess = null; accueil(); } // le test n'est plus un passage obligé : on le garde de côté
-else if (st.sess?.cour && SK[st.sess.cour.s] && (st.sess.mode !== 'parc' || st.sess.rival) && (st.sess.mode !== 'boss' || DF.ouvert())) { sess = st.sess; try { question(); } catch (e) { accueil(); } } else accueil();
+else if (st.sess?.cour && SK[st.sess.cour.s] && (st.sess.mode !== 'parc' || st.sess.rival) && st.sess.mode !== 'jour' && (st.sess.mode !== 'boss' || DF.ouvert()) && (st.sess.mode !== 'monstre' || st.mj?.j === jour())) { sess = st.sess; try { question(); } catch (e) { accueil(); } } else accueil();
 }
