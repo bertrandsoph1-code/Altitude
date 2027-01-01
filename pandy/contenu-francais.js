@@ -254,3 +254,48 @@ const FRANCAIS = [
     Q('<q>Grand-père dit toujours que l’ascenseur est trop lent. Il monte pourtant les trois étages en soufflant comme un bœuf.</q> Que peut-on penser ?', 'Les escaliers le fatiguent, mais il ne veut pas l’avouer.', ['L’ascenseur est en panne.', 'Il habite au premier étage.', 'Il élève des bœufs.'], '« En soufflant comme un bœuf » montre qu’il est fatigué. C’est une comparaison.')
   ] } }
 ];
+
+/* ---------- AJOUTS v4 ---------- */
+Object.assign(V, {
+  'nettoyer': { pr: 'nettoie nettoies nettoie nettoyons nettoyez nettoient', im: 'nettoy', fu: 'nettoier', ps: 'nettoyai nettoyas nettoya nettoyâmes nettoyâtes nettoyèrent', pp: 'nettoyé', ip: 'nettoie nettoyons nettoyez' },
+  'employer': { pr: 'emploie emploies emploie employons employez emploient', im: 'employ', fu: 'emploier', ps: 'employai employas employa employâmes employâtes employèrent', pp: 'employé', ip: 'emploie employons employez' },
+  'essuyer': { pr: 'essuie essuies essuie essuyons essuyez essuient', im: 'essuy', fu: 'essuier', ps: 'essuyai essuyas essuya essuyâmes essuyâtes essuyèrent', pp: 'essuyé', ip: 'essuie essuyons essuyez' },
+  'appeler': { pr: 'appelle appelles appelle appelons appelez appellent', im: 'appel', fu: 'appeller', ps: 'appelai appelas appela appelâmes appelâtes appelèrent', pp: 'appelé', ip: 'appelle appelons appelez' },
+  'jeter': { pr: 'jette jettes jette jetons jetez jettent', im: 'jet', fu: 'jetter', ps: 'jetai jetas jeta jetâmes jetâtes jetèrent', pp: 'jeté', ip: 'jette jetons jetez' },
+  'acheter': { pr: 'achète achètes achète achetons achetez achètent', im: 'achet', fu: 'achèter', ps: 'achetai achetas acheta achetâmes achetâtes achetèrent', pp: 'acheté', ip: 'achète achetons achetez' },
+  'peler': { pr: 'pèle pèles pèle pelons pelez pèlent', im: 'pel', fu: 'pèler', ps: 'pelai pelas pela pelâmes pelâtes pelèrent', pp: 'pelé', ip: 'pèle pelons pelez' }
+});
+FRANCAIS.push({ id: 'verbesy', titre: 'Verbes en yer, eler, eter', indice: 'Écoute la fin : entends-tu « ons » ou « ez » ? Si oui, garde le verbe comme à l’infinitif. Sinon, il change.',
+  lecon: [
+    ['Le y devient i', 'Nettoyer, employer, essuyer : quand la fin ne s’entend pas (e, es, ent), le <b>y</b> devient <b>i</b>. Je netto<b>i</b>e, mais nous netto<b>y</b>ons.', D.tableau([['je', 'nettoie', 'nous', 'nettoyons'], ['tu', 'nettoies', 'vous', 'nettoyez'], ['il', 'nettoie', 'ils', 'nettoient']])],
+    ['Appeler et jeter doublent', 'J’appe<b>ll</b>e, tu je<b>tt</b>es, mais nous appe<b>l</b>ons, vous je<b>t</b>ez. La consonne double devant une fin qu’on n’entend pas.', D.tableau([['j’', 'appelle', 'nous', 'appelons'], ['tu', 'appelles', 'vous', 'appelez'], ['il', 'appelle', 'ils', 'appellent']])],
+    ['Acheter et peler prennent un accent', 'J’ach<b>è</b>te, il p<b>è</b>le, mais nous achetons, vous pelez. L’accent grave fait le même travail que la consonne double.', D.tableau([['j’', 'achète', 'nous', 'achetons'], ['tu', 'achètes', 'vous', 'achetez'], ['il', 'achète', 'ils', 'achètent']])],
+    ['Et payer ?', 'Pour les verbes en <b>ayer</b>, les deux sont justes : il pa<b>i</b>e ou il pa<b>y</b>e.', '']
+  ],
+  autre: ['Pense à une botte', 'Dans le tableau, entoure je, tu, il et ils : cela dessine une <b>botte</b>. Dans la botte, le verbe change. Dehors, avec nous et vous, il reste comme à l’infinitif.', D.tableau([['je', '<b>jette</b>', 'nous', 'jetons'], ['tu', '<b>jettes</b>', 'vous', 'jetez'], ['il', '<b>jette</b>', 'ils', '<b>jettent</b>']])],
+  q: { 1: [
+    Q('Complète : « Elle … la table. »', 'essuie', ['essuye', 'essuient', 'essuies'], 'Devant le e qu’on n’entend pas, le y devient i.'),
+    Q('Complète : « Nous … nos amis. »', 'appelons', ['appellons', 'appelon', 'appelont'], 'Avec nous, on entend la fin : un seul l.')
+  ], 2: [
+    h => qConj(h, ['nettoyer', 'employer', 'essuyer'], 'pr', undefined, 'La fin s’entend avec nous et vous : on garde y. Sinon : i.'),
+    h => qConj(h, ['appeler', 'jeter'], 'pr', undefined, 'La consonne double, sauf avec nous et vous.'),
+    h => qConj(h, ['acheter', 'peler'], 'pr', undefined, 'Un accent grave, sauf avec nous et vous.')
+  ], 3: [
+    h => qConj(h, ['nettoyer', 'appeler', 'jeter', 'acheter', 'essuyer', 'peler'], 'pr', undefined, 'Pense à la botte : je, tu, il et ils changent.'),
+    Q('Quelle phrase est bien écrite ?', 'Ils jettent le papier et nous nettoyons.', ['Ils jetent le papier et nous nettoyons.', 'Ils jettent le papier et nous nettoions.', 'Ils jètent le papier et nous nettoyons.'], 'Ils jettent : deux t. Nous nettoyons : y.'),
+    M('Touche le verbe <b>mal écrit</b>.', 'Vous jettez les épluchures pendant qu’il pèle une pomme.', 1, 'Avec vous, un seul t : vous jetez.')
+  ], 4: [
+    h => qConj(h, ['nettoyer', 'appeler', 'jeter', 'acheter'], 'fu', undefined, 'Défi : au futur, le changement est partout, même avec nous et vous.')
+  ] } });
+AJOUTE(FRANCAIS, 'accords', 2,
+  Q('Dans « un vieux pont de pierre », quel est le <b>nom noyau</b> ?', 'pont', ['pierre', 'vieux', 'un'], 'C’est lui qui commande : on parle d’un pont. « De pierre » le complète.'),
+  Q('Dans « une longue route déserte », quelle est la fonction de « déserte » ?', 'épithète du nom « route »', ['sujet du verbe', 'complément d’objet', 'nom noyau'], 'L’adjectif placé à côté du nom, dans le groupe nominal, est épithète.'));
+AJOUTE(FRANCAIS, 'accords', 3,
+  Q('Dans quelle phrase l’adjectif est-il <b>épithète</b> ?', 'Le petit renard dort.', ['Le renard est petit.', 'Ce renard semble petit.', 'Il devient petit.'], 'Épithète : collé au nom. Après être, sembler ou devenir, il est attribut du sujet.'),
+  M('Touche le <b>nom noyau</b> du sujet.', 'Les grandes fenêtres de la maison brillent.', 2, 'Ce sont les fenêtres qui brillent. « De la maison » complète ce nom.'));
+AJOUTE(FRANCAIS, 'complements', 2,
+  Q('Remplace le groupe en gras : « Je parle <b>à mes cousins</b>. »', 'Je leur parle.', ['Je les parle.', 'Je lui parle.', 'Je leurs parle.'], 'Parler à plusieurs personnes : leur, sans s devant un verbe.'),
+  Q('« Le gardien ouvre la grille. » Remplace « la grille » par un pronom.', 'Le gardien l’ouvre.', ['Le gardien lui ouvre.', 'Le gardien les ouvre.', 'Le gardien leur ouvre.'], 'Il ouvre quoi ? La grille. « La » devient « l’ » devant une voyelle.'));
+AJOUTE(FRANCAIS, 'complements', 3,
+  Q('« Marie a trouvé un chaton. Elle <b>lui</b> donne du lait. » Qui est « lui » ?', 'le chaton', ['Marie', 'le lait', 'le voisin'], 'Elle donne du lait à qui ? Au chaton.'),
+  Q('« Ces histoires, Papi <b>nous</b> <b>les</b> raconte souvent. » Que remplace « les » ?', 'ces histoires', ['Papi', 'nous', 'souvent'], 'Il raconte quoi ? Ces histoires. « Les » est COD, « nous » est COI.'));

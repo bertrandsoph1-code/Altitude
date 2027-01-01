@@ -219,3 +219,10 @@ const RANGS = [
   ['La Station spatiale internationale', 28000, 'environ 28\u202f000 km/h', 'deplacer', 2, 'Elle fait le tour de la Terre en une heure et demie environ.'],
   ['Un message dans un câble sous-marin', 7e8, 'environ 200\u202f000 km par seconde', 'internet', 1, 'La lumière traverse l’océan dans le câble en une fraction de seconde.']
 ];
+
+/* ---------- AJOUTS v4. Chiffres : UIT, Facts and Figures 2026 (76 % dans le monde, 42 % en Afrique). ---------- */
+AJOUTE(GEO_CM1, 'internet', 2,
+  h => qcm(h, 'Voici combien d’habitants sur 100 utilisaient Internet en 2026. Que peut-on dire ?', 'L’Afrique est moins connectée que le reste du monde.', ['Tout le monde est connecté.', 'L’Afrique est la région la plus connectée.', 'Personne n’utilise Internet en Asie.'], 'On compare les nombres : 42 est plus petit que 76.', { vis: D.tableau([['région', 'sur 100 habitants'], ['Afrique', '42'], ['Asie et Pacifique', '80'], ['monde entier', '76']]) }),
+  Q('À quoi servent les antennes 4G et 5G ?', 'à relier les téléphones au réseau sans fil', ['à produire de l’électricité', 'à prévoir la pluie', 'à guider les bateaux sous la mer'], 'Le téléphone parle à l’antenne par ondes, puis l’antenne est reliée au réseau.'));
+AJOUTE(GEO_CM1, 'internet', 3,
+  Q('Pourquoi un opérateur installe-t-il d’abord beaucoup d’antennes dans une grande ville ?', 'Beaucoup d’habitants s’en servent au même endroit.', ['Les antennes ne marchent pas à la campagne.', 'Il n’y a pas de câbles en ville.', 'C’est plus joli.'], 'À la campagne et en montagne, il faut couvrir de grands espaces pour peu d’habitants : la couverture y est plus inégale.'));

@@ -114,3 +114,65 @@ const SCIENCES_CM1 = [
     Q('Deux programmes amènent le robot au même endroit. Le premier a 9 ordres, le second 3. Que peut-on dire ?', 'Les deux marchent, le second est plus court.', ['Le premier est faux.', 'Le second est faux.', 'Le robot va à deux endroits.'], 'Il existe souvent plusieurs solutions. « Répéter » raccourcit un programme.')
   ] } }
 ];
+
+/* ---------- AJOUTS v4. Programme : annexe 2 du BO n° 24 du 11/06/2026, CM1. ---------- */
+const THERMO = v => svg(150, 230, `<rect x="52" y="10" width="26" height="180" rx="13" class="vide"/><circle cx="65" cy="200" r="22" fill="#e0233f"/><rect x="59" y="${180 - v * 4}" width="12" height="${v * 4 + 12}" fill="#e0233f"/>` + [...Array(41).keys()].map(i => `<path d="M78 ${180 - i * 4}h${i % 10 ? i % 5 ? 7 : 12 : 18}" class="fin" stroke-width="${i % 5 ? 1 : 2}"/>${i % 10 ? '' : T(116, 186 - i * 4, i)}`).join(''), 'un thermomètre gradué en degrés');
+const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi'];
+SCIENCES_CM1.push(
+{ id: 'meteo', titre: 'Mesurer la météo', indice: 'Température : thermomètre. Pluie : pluviomètre. Vent : anémomètre. Regarde l’unité.',
+  lecon: [
+    ['Trois instruments', 'Le <b>thermomètre</b> mesure la température, en degrés Celsius. Le <b>pluviomètre</b> mesure la pluie tombée, en millimètres. L’<b>anémomètre</b> mesure la vitesse du vent, en kilomètres par heure.', D.tableau([['thermomètre', 'température', '°C'], ['pluviomètre', 'pluie', 'mm'], ['anémomètre', 'vent', 'km/h']])],
+    ['Lire un thermomètre', 'Repère les grands nombres : 10, 20, 30. Puis compte les petits traits. Ici : 20, puis 3 petits traits, donc <b>23 °C</b>.', THERMO(23)],
+    ['Mesurer pour comparer', 'On mesure toujours <b>au même endroit et à la même heure</b>, à l’ombre pour la température. Sinon, on ne peut pas comparer deux jours.', ''],
+    ['Le temps change', 'La température change dans la journée, d’un jour à l’autre et d’une <b>saison</b> à l’autre. On le voit bien sur une courbe.', COURBE([['janv.', 6], ['avril', 13], ['juil.', 23], ['oct.', 15]], 'température moyenne dans une ville, selon la saison')]
+  ],
+  autre: ['Fabrique ta station', 'Un pot droit gradué dehors : voilà un pluviomètre. Chaque jour, à la même heure, note la hauteur d’eau et vide-le. Au bout d’une semaine, tu as un vrai relevé de scientifique.', ''],
+  q: { 1: [
+    h => { const [a, r] = h.parmi([['la température', 'le thermomètre'], ['la pluie tombée', 'le pluviomètre'], ['la vitesse du vent', 'l’anémomètre']]); return qcm(h, `Quel instrument mesure <b>${a}</b> ?`, r, ['le thermomètre', 'le pluviomètre', 'l’anémomètre', 'la balance'].filter(x => x !== r), `${r[0].toUpperCase() + r.slice(1)} mesure ${a}.`); },
+    Q('Dans quelle unité mesure-t-on la température ?', 'en degrés Celsius', ['en millimètres', 'en kilogrammes', 'en kilomètres par heure'], 'On écrit °C.')
+  ], 2: [
+    h => { const v = h.n(3, 38); return num('Quelle température indique ce thermomètre, en degrés ?', v, `Chaque petit trait vaut 1 degré. Le rouge monte jusqu’à ${v} degrés.`, { vis: THERMO(v) }); },
+    h => { const t = h.melange([11, 14, 17, 21]), p = h.melange([0, 3, 8, 15]), k = h.n(0, 1), i = (k ? t : p).indexOf(k ? 21 : 15); return qcm(h, k ? 'Quel jour a-t-il fait le plus <b>chaud</b> ?' : 'Quel jour a-t-il <b>plu</b> le plus ?', JOURS[i], JOURS.filter((x, j) => j !== i), k ? `On cherche la plus grande température : 21 °C, ${JOURS[i]}.` : `On cherche la plus grande hauteur de pluie : 15 mm, ${JOURS[i]}.`, { vis: D.tableau([['', ...JOURS], ['température', ...t.map(x => x + ' °C')], ['pluie', ...p.map(x => x + ' mm')]]) }); },
+    Q('Pourquoi relever la température chaque jour à la même heure ?', 'pour pouvoir comparer les jours entre eux', ['pour que le thermomètre se repose', 'pour qu’il fasse plus chaud', 'parce que le vent l’oblige'], 'Il fait souvent plus frais le matin que l’après-midi. On change une seule chose : le jour.')
+  ], 3: [
+    h => { const m = h.n(4, 12), a = m + h.n(6, 14); return num(`Le matin, il fait ${m} °C. L’après-midi, il fait ${a} °C. De combien de degrés la température a-t-elle <b>augmenté</b> ?`, a - m, `${a} − ${m} = ${a - m} degrés.`); },
+    h => { const p = JOURS.map(() => h.n(1, 12)), s = p.reduce((a, b) => a + b, 0); return num('Combien de millimètres de pluie sont tombés <b>en tout</b> ?', s, `${p.join(' + ')} = ${s} mm.`, { vis: D.tableau([['jour', ...JOURS], ['pluie', ...p.map(x => x + ' mm')]]) }); },
+    Q('Lina pose son thermomètre en plein soleil, contre un mur. Quel est le problème ?', 'Il indique plus que la température de l’air.', ['Il mesure la pluie.', 'Il ne peut plus jamais servir.', 'Il indique la vitesse du vent.'], 'Le soleil et le mur chauffent l’instrument. On le place à l’ombre, à l’air libre.'),
+    Q('Une girouette et un anémomètre : quelle différence ?', 'La girouette donne la direction du vent, l’anémomètre sa vitesse.', ['Aucune, c’est le même objet.', 'La girouette mesure la pluie.', 'L’anémomètre donne l’heure.'], 'D’où vient le vent, et à quelle vitesse : deux mesures différentes.')
+  ] } },
+{ id: 'ecosysteme', titre: 'Les écosystèmes', indice: 'Cherche qui vit là, dans quel milieu, et qui a besoin de qui.',
+  lecon: [
+    ['Un lieu et ses habitants', 'Un <b>écosystème</b>, c’est un milieu (l’eau, le sol, la lumière, la température) avec tous les êtres vivants qui y habitent et les liens entre eux. Une mare ou une forêt sont des écosystèmes.', ''],
+    ['Manger ou s’entraider', '<b>Prédation</b> : le renard mange le lapin. <b>Coopération</b> : l’abeille se nourrit du nectar et transporte le pollen de la fleur, les deux y gagnent.', D.tableau([['prédation', 'un seul y gagne'], ['coopération', 'les deux y gagnent']])],
+    ['De quoi vit une plante ?', 'Une plante verte a besoin d’<b>eau</b>, de <b>lumière</b>, d’<b>air</b> et de <b>sels minéraux</b>. Pour le prouver, on compare deux plantes identiques en changeant <b>une seule chose</b>.', ''],
+    ['Un équilibre fragile', 'Si on pêche trop de poissons, ils n’ont plus le temps de se reproduire : c’est la <b>surpêche</b>. Une <b>espèce invasive</b>, arrivée d’ailleurs, peut aussi prendre la place des autres.', '']
+  ],
+  autre: ['Pense à une toile d’araignée', 'Chaque être vivant est relié à plusieurs autres. Si tu coupes un fil, toute la toile bouge. C’est pour cela qu’on parle de <b>réseau</b> alimentaire, et pas seulement de chaîne.', D.phrase([['algues', '→', 2], ['têtards', '→', 1], ['libellules', '→', 4], ['grenouilles', 'fin', 3]])],
+  q: { 1: [
+    Q('Qu’est-ce qu’un écosystème ?', 'un milieu et les êtres vivants qui y habitent', ['un seul animal', 'une machine', 'une planète sans vie'], 'Une mare, avec son eau, ses plantes et ses animaux, en est un.'),
+    Q('Le héron mange la grenouille. Qui est le <b>prédateur</b> ?', 'le héron', ['la grenouille', 'l’herbe', 'les deux'], 'Le prédateur chasse, la proie est mangée.')
+  ], 2: [
+    h => { const [q, r, e] = h.parmi([['L’abeille boit le nectar d’une fleur et transporte son pollen.', 'de la coopération', 'Les deux y gagnent.'], ['Le poisson-clown protège l’anémone, et l’anémone le protège.', 'de la coopération', 'Les deux y gagnent.'], ['La chouette attrape une souris.', 'de la prédation', 'La chouette mange la souris.'], ['L’araignée mange une mouche prise dans sa toile.', 'de la prédation', 'L’araignée mange la mouche.']]); return qcm(h, `${q} C’est :`, r, ['de la coopération', 'de la prédation', 'de la pollution'].filter(x => x !== r), e); },
+    Q('Deux plantes identiques reçoivent la même eau. L’une est à la lumière, l’autre dans un placard. Que teste-t-on ?', 'le besoin de lumière', ['le besoin d’eau', 'le besoin d’engrais', 'la taille du pot'], 'Une seule chose change : la lumière.'),
+    Q('Herbe, sauterelle, lézard, buse : pourquoi la flèche va-t-elle de l’herbe vers la sauterelle ?', 'Elle veut dire « est mangée par ».', ['Elle montre qui court le plus vite.', 'Elle montre qui est le plus grand.', 'Elle montre le nord.'], 'La flèche suit la nourriture : de celui qui est mangé vers celui qui mange.'),
+    Q('Que se passe-t-il si on pêche les poissons plus vite qu’ils ne se reproduisent ?', 'Il y en a de moins en moins.', ['Il y en a de plus en plus.', 'Ils deviennent géants.', 'Rien ne change.'], 'C’est la surpêche. On peut limiter les prises et protéger des zones.')
+  ], 3: [
+    Q('On veut prouver qu’une plante a besoin d’<b>eau</b>. Quelle expérience est la bonne ?', 'deux plantes pareilles, même lumière : une arrosée, l’autre non', ['une seule plante bien arrosée', 'une plante arrosée à la lumière, une autre sèche dans le noir', 'deux plantes différentes, toutes les deux arrosées'], 'On ne change qu’une seule chose, et on garde une plante pour comparer.'),
+    Q('Le frelon asiatique, arrivé en France par accident, attaque les abeilles. Comment appelle-t-on une telle espèce ?', 'une espèce invasive', ['une espèce disparue', 'une espèce domestique', 'une espèce végétale'], 'Elle vient d’ailleurs, se multiplie vite et abîme l’équilibre du milieu.'),
+    Q('Dans une mare, presque toutes les grenouilles disparaissent. Que peut-on prévoir pour les insectes qu’elles mangeaient ?', 'Ils risquent de devenir plus nombreux.', ['Ils disparaissent aussitôt.', 'Ils se mettent à manger les hérons.', 'Ils deviennent des grenouilles.'], 'Moins de prédateurs, donc plus d’insectes survivent. Dans la nature, d’autres animaux peuvent aussi les manger : on prévoit, puis on observe.')
+  ] } }
+);
+AJOUTE(SCIENCES_CM1, 'melanges', 3,
+  Q('On ajoute du sel dans un verre d’eau. Au bout d’un moment, il reste au fond même si on remue. Pourquoi ?', 'L’eau est saturée : elle ne peut plus en dissoudre.', ['Le sel est devenu du sable.', 'L’eau a disparu.', 'On n’a pas mis assez de sel.'], 'Une quantité d’eau ne peut dissoudre qu’une certaine quantité de sel.'),
+  Q('Trois groupes font la même expérience et trouvent presque le même résultat. Que peut-on dire ?', 'Le résultat est plus sûr.', ['Ils ont copié, c’est obligatoire.', 'L’expérience est ratée.', 'Il ne faut jamais recommencer.'], 'Recommencer et retrouver la même chose : c’est ainsi que les scientifiques vérifient.'));
+AJOUTE(SCIENCES_CM1, 'ombres', 2,
+  h => { const [o, r, e] = h.parmi([['Une vitre propre', 'transparente', 'On voit nettement à travers.'], ['Une feuille de papier calque', 'translucide', 'La lumière passe, mais on voit flou.'], ['Une porte en bois', 'opaque', 'La lumière ne passe pas.'], ['Une plaque de métal', 'opaque', 'La lumière ne passe pas.']]); return qcm(h, `${o}, c’est une matière :`, r, ['transparente', 'translucide', 'opaque'].filter(x => x !== r), e); });
+AJOUTE(SCIENCES_CM1, 'ombres', 3,
+  Q('Pour un théâtre d’ombres, il faut des personnages bien noirs et un écran qui laisse passer la lumière. Que choisis-tu ?', 'des personnages opaques, un écran translucide', ['des personnages transparents, un écran opaque', 'des personnages translucides, un écran opaque', 'tout en verre'], 'L’opaque arrête la lumière et fait l’ombre. Le translucide laisse voir l’ombre de l’autre côté.'));
+AJOUTE(SCIENCES_CM1, 'vivant', 2,
+  h => { const L = [['la mésange', 'Plumes : oui. C’est un oiseau.', 'un oiseau'], ['la fourmi', 'Plumes : non. Pattes : 6. C’est un insecte.', 'un insecte'], ['l’araignée', 'Plumes : non. Pattes : 8. C’est un arachnide.', 'un arachnide']], [n, e, r] = h.parmi(L); return qcm(h, `Suis la clé de détermination. Dans quel groupe ranges-tu <b>${n}</b> ?`, r, L.map(x => x[2]).filter(x => x !== r), e, { vis: D.tableau([['1. A-t-il des plumes ?', 'oui : un oiseau', 'non : question 2'], ['2. Combien de pattes ?', '6 : un insecte', '8 : un arachnide']]) }); });
+AJOUTE(SCIENCES_CM1, 'vivant', 3,
+  Q('Un labrador et un caniche peuvent avoir des petits, qui pourront eux aussi en avoir. Que peut-on dire ?', 'Ils sont de la même espèce.', ['Ce sont deux espèces différentes.', 'Ce sont deux frères.', 'L’un des deux est un loup.'], 'Même s’ils ne se ressemblent pas, ils appartiennent à la même espèce : le chien.'),
+  Q('Chez beaucoup de poissons, la femelle pond dans l’eau, puis le mâle féconde les œufs. Où a lieu cette fécondation ?', 'dans l’eau, hors du corps de la femelle', ['dans le ventre de la femelle', 'dans un nid, sur un arbre', 'dans le ventre du mâle'], 'On dit qu’elle est externe. Chez la poule ou la vache, elle a lieu dans le corps de la femelle : elle est interne.'));
+AJOUTE(SCIENCES_CM1, 'cerveau', 3,
+  Q('Deux traits ont la même longueur, mais l’un te paraît plus long. Tu les mesures : ils sont égaux. Que s’est-il passé ?', 'Ton cerveau a interprété l’image : c’est une illusion.', ['Ta règle est fausse.', 'Le trait a grandi.', 'Tes yeux sont fermés.'], 'L’œil reçoit l’image, mais c’est le cerveau qui la comprend. Il peut se tromper : mesurer permet de vérifier.'));
