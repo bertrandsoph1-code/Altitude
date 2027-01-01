@@ -325,7 +325,7 @@ function JEUX(A) {
     if (gagne && serieux) confettis();
     montre(`<div class="page"><section class="carte fin"><h1>${gagne ? 'Victoire !' : moi === lui ? 'Match nul' : 'Battu de peu'}</h1><p class="final">${moi} <small>à</small> ${lui}</p>
     ${serieux ? `<p>${rec && moi ? `<b>Nouveau record : ${moi} ${R1}.</b> ` : r.rec ? `Ton record : ${r.rec} ${R1}. ` : ''}</p><p class="gain">${CROC}+${cr} Crocs</p><p>${gagne && id !== 'pirate' && id !== 'redac' && !extra ? ` Prochain adversaire : <b>${suivant}</b>.` : ''}</p>${s2}` : '<p>Trop de coups au hasard : cette partie ne compte pas et n’ouvre pas de surprise. La prochaine, tu la joues pour de vrai ?</p>'}
-    ${extra}${nb.length ? `<p><b>Nouveau badge :</b> ${nb.join(', ')}</p>` : ''}${pire && pire[1] > 1 ? `<p>Le piège de cette partie : <b>${A.titre(pire[0])}</b>. ${btn('Voir l’astuce', `skill:${pire[0]}`, 'lien')}</p>` : ''}
+    ${extra}${A.trophees()}${nb.length ? `<p><b>Nouveau badge :</b> ${nb.join(', ')}</p>` : ''}${pire && pire[1] > 1 ? `<p>Le piège de cette partie : <b>${A.titre(pire[0])}</b>. ${btn('Voir l’astuce', `skill:${pire[0]}`, 'lien')}</p>` : ''}
     <div class="rang">${surprise}${btn('Dépenser mes Crocs', 'perso:tenues', 'doux')}${btn('Mission suivante', 'jouer', surprise ? 'doux' : 'gros')}${btn('Camp', 'accueil', 'lien')}</div></section>${A.jauge()}</div>`);
     dit(gagne ? 'Quelle partie ! Tu peux t’arrêter là, ou continuer l’expédition.' : 'Bien tenté. Tu peux t’arrêter là, ou continuer l’expédition.', '', gagne ? 'content' : 'malin');
   }
