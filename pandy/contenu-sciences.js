@@ -15,7 +15,8 @@ const SCIENCES_CM1 = [
     Q('Quel mélange est <b>hétérogène</b> ?', 'de l’eau et de l’huile', ['de l’eau et du sel dissous', 'de l’eau et du sirop', 'de l’eau et du sucre dissous'], 'On voit deux couches : elles ne se mélangent pas.'),
     Q('Comment séparer du gravier et du sable sec ?', 'avec un tamis', ['avec un aimant', 'en ajoutant du sucre', 'en les chauffant'], 'Le sable passe par les trous, le gravier reste.'),
     h => { const a = h.n(2, 9) * 100, b = h.n(2, 9) * 5; return num(`On dissout <b>${b} g</b> de sucre dans <b>${a} g</b> d’eau. Combien pèse le mélange, en grammes ?`, a + b, `Le sucre est toujours là : ${a} + ${b} = ${a + b} g.`); },
-    Q('On laisse reposer de l’eau boueuse. La terre tombe au fond. Comment s’appelle cette méthode ?', 'la décantation', ['la filtration', 'le tamisage', 'la dissolution'], 'Décanter, c’est attendre que les morceaux plus lourds se déposent.')
+    Q('On laisse reposer de l’eau boueuse. La terre tombe au fond. Comment s’appelle cette méthode ?', 'la décantation', ['la filtration', 'le tamisage', 'la dissolution'], 'Décanter, c’est attendre que les morceaux plus lourds se déposent.'),
+    Q('On ajoute du sel dans un verre d’eau, encore et encore. À la fin, le sel reste au fond. Que dit-on de l’eau ?', 'Elle est saturée.', ['Elle est filtrée.', 'Elle est décantée.', 'Elle est pure.'], 'L’eau ne peut plus dissoudre de sel : elle est saturée.')
   ], 3: [
     Q('On filtre de l’eau <b>salée</b>. Que trouve-t-on sous le filtre ?', 'de l’eau salée', ['de l’eau pure', 'du sel sec', 'rien du tout'], 'Le sel dissous passe à travers le filtre avec l’eau.'),
     Q('Dans un seau : gravier, sable et eau. Dans quel ordre séparer ?', 'tamiser le gravier, puis filtrer le sable', ['filtrer, puis ajouter du sel', 'attendre, puis tout mélanger', 'faire geler, puis tamiser l’eau'], 'D’abord les gros morceaux, ensuite les petits.')

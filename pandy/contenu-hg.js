@@ -39,7 +39,9 @@ const HISTOIRE_CM1 = [
   ], 3: [
     Q('Pourquoi les châteaux de pierre ont-ils des tours et des murs épais ?', 'pour se défendre et montrer la puissance du seigneur', ['pour garder la chaleur', 'pour ressembler aux églises', 'parce que le bois n’existait plus'], 'Le château protège et impressionne.'),
     Q('Une église a des murs épais, des arcs ronds et elle est sombre. Pourquoi est-elle sombre ?', 'Ses fenêtres sont petites : c’est l’art roman.', ['Elle n’est pas finie.', 'C’est l’art gothique.', 'On n’aimait pas la lumière.'], 'Les murs portent le toit : de grandes ouvertures les auraient fragilisés.'),
-    Q('À quoi sert une foire au 13e siècle ?', 'à vendre et acheter des produits venus de loin', ['à faire des manèges', 'à choisir le seigneur', 'à rendre la justice'], 'Des marchands de toute l’Europe s’y retrouvaient.')
+    Q('À quoi sert une foire au 13e siècle ?', 'à vendre et acheter des produits venus de loin', ['à faire des manèges', 'à choisir le seigneur', 'à rendre la justice'], 'Des marchands de toute l’Europe s’y retrouvaient.'),
+    Q('Pourquoi beaucoup de villes du Moyen Âge sont-elles entourées de remparts ?', 'pour se protéger', ['pour arrêter le vent', 'pour faire de l’ombre', 'pour garder les animaux sauvages'], 'Ces murs protègent les habitants. On entre et on sort par des portes gardées.'),
+    Q('Qui vit surtout dans la ville du Moyen Âge, plutôt qu’à la campagne ?', 'les artisans et les marchands', ['les laboureurs', 'les bergers', 'les bûcherons'], 'En ville, on fabrique et on vend. À la campagne, on cultive et on élève des animaux.')
   ] } },
 
 { id: 'rois', titre: 'François Ier, Henri IV, Louis XIV', indice: 'Trois rois, trois idées : les artistes, la paix, le pouvoir absolu.',

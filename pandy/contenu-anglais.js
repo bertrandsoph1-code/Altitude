@@ -192,6 +192,104 @@ const ANGLAIS_CM1 = [
   ], 4: [
     Q(`La réponse est ${EN('Twice a week.')} Quelle était la question ?`, 'How often do you play tennis?', ['How long is the match?', 'How many players are there?', 'Who plays tennis?'], 'Twice a week : deux fois par semaine. C’est une fréquence.'),
     Q('Quelle question est juste ?', 'Who made this cake?', ['Who did made this cake?', 'Who this cake made?', 'Who does made this cake?'], 'Ici, who est le sujet : pas besoin de did. C’est l’exception !')
+  ] } },
+{ id: 'mainidea', titre: 'L’idée principale d’un texte', indice: 'De quoi parlent toutes les phrases ? C’est l’idée principale. Une phrase qui donne un seul petit fait est un détail.',
+  lecon: [
+    ['Main idea', 'L’<b>idée principale</b> (' + EN('main idea') + ') dit de quoi parle tout le texte. Les <b>détails</b> (' + EN('details') + ') la prouvent.', D.tableau([['main idea', 'Bees help plants.'], ['detail', 'They carry pollen.'], ['detail', 'They visit many flowers.']])],
+    ['Le test du parapluie', 'L’idée principale est un parapluie : tous les détails doivent tenir dessous. Si une phrase ne couvre qu’un détail, le parapluie est trop petit.', ''],
+    ['Theme : la leçon de l’histoire', 'Dans une histoire, le <b>thème</b> (' + EN('theme') + ') est ce que l’histoire nous apprend : ' + EN('Never give up') + ', n’abandonne jamais. Ce n’est pas le résumé.', ''],
+    ['Remettre dans l’ordre', EN('First') + ', ' + EN('then') + ', ' + EN('after that') + ', ' + EN('finally') + ' : d’abord, puis, ensuite, enfin. Ces mots rangent l’histoire.', '']
+  ],
+  autre: ['Choisis un titre', 'Imagine que tu donnes un titre au texte. « The blue hat » convient-il si le chapeau n’apparaît qu’une fois ? Non. Un bon titre va avec toutes les phrases : c’est l’idée principale.', ''],
+  q: { 1: [
+    Q(EXTRAIT('Cats sleep a lot. They sleep in the morning. They sleep in the afternoon. They even sleep on the computer.') + 'What is the main idea?', 'Cats sleep a lot.', ['Cats like computers.', 'It is the afternoon.', 'Cats are hungry.'], 'Toutes les phrases parlent du sommeil des chats.'),
+    Q(EXTRAIT('Our garden is full of colour. The roses are red. The tulips are yellow. The gate is green.') + 'Which sentence is the main idea?', 'Our garden is full of colour.', ['The roses are red.', 'The tulips are yellow.', 'The gate is green.'], 'Les trois autres phrases sont des détails : chacune donne une couleur.'),
+    h => ordre(h, 'Remets l’histoire dans l’ordre.', [['First, Tom wakes up.', 1], ['Then he has breakfast.', 2], ['Finally, he goes to school.', 3]], 'First : d’abord. Then : puis. Finally : enfin.')
+  ], 2: [
+    Q(EXTRAIT('Camels can live in very dry places. They can go many days without water. Their long eyelashes keep the sand out. Their wide feet do not sink.') + 'What is the main idea?', 'Camels are made for the desert.', ['Camels have long eyelashes.', 'Sand is dangerous.', 'Camels drink every day.'], 'Les cils et les pieds sont des détails. Ils prouvent tous que le chameau est fait pour le désert.'),
+    Q(EXTRAIT('Recycling helps the planet. Old paper becomes new paper. Glass can be used again and again.') + 'Which sentence is a detail?', 'Glass can be used again and again.', ['Recycling helps the planet.', 'The text is about recycling.', 'The planet needs help.'], 'Cette phrase donne un exemple précis : c’est un détail.'),
+    Q(EXTRAIT('Mia falls off her bike ten times. Her knees hurt, but she tries again. The next day, she rides all the way to the park.') + 'What is the theme of the story?', 'Keep trying.', ['Bikes are expensive.', 'Parks are fun.', 'Always tell the truth.'], 'Mia essaie encore et encore, et elle réussit. L’histoire nous apprend à persévérer.'),
+    h => ordre(h, 'Remets l’histoire dans l’ordre.', [['First, we mix the flour and eggs.', 1], ['Next, we put the cake in the oven.', 2], ['After that, it cools down.', 3], ['Finally, we eat it!', 4]], 'First, next, after that, finally : ces mots donnent l’ordre.')
+  ], 3: [
+    Q(EXTRAIT('Penguins cannot fly. However, they are amazing swimmers. Their wings work like paddles. Some can stay under water for many minutes.') + 'What is the best title?', 'Birds that swim', ['How to fly', 'Long minutes', 'Paddles for sale'], 'Le premier fait ne sert qu’à annoncer la suite : However, they are amazing swimmers.'),
+    Q(EXTRAIT('A lion laughs at a tiny mouse. The next week, the lion is trapped in a net. The mouse cuts the net with its teeth.') + 'What is the theme?', 'Small friends can be a big help.', ['Lions are strong.', 'Nets are useful.', 'Mice like to laugh.'], 'La petite souris sauve le lion. Le thème est la leçon, pas un fait du texte.'),
+    Q(EXTRAIT('The Nile is very long. It gave water to the Egyptian farmers. Boats carried stone on it. Every year, its floods left rich soil.') + 'Which sentence does NOT support the idea “The Nile helped the Egyptians”?', 'The Nile is very long.', ['It gave water to the farmers.', 'Boats carried stone on it.', 'Its floods left rich soil.'], 'La longueur est un fait, mais elle ne dit pas en quoi le fleuve aidait les habitants.')
+  ], 4: [
+    Q(EXTRAIT('Leo had the best boots in the team. He never came to practice. On Sunday, he sat on the bench and watched Sara score with her old shoes.') + 'What is the theme?', 'Hard work matters more than equipment.', ['Old shoes are comfortable.', 'Sundays are for football.', 'Boots should be clean.'], 'Leo a le matériel, Sara a le travail. C’est elle qui marque.'),
+    Q(EXTRAIT('Many people think sharks love to hunt humans. In fact, attacks are very rare. Most sharks eat fish. Humans are far more dangerous to sharks.') + 'What is the writer’s main idea?', 'Sharks are less dangerous than people think.', ['Sharks eat fish.', 'People should never swim.', 'Sharks are not real.'], '« In fact » annonce l’idée que l’auteur veut défendre.')
+  ] } },
+{ id: 'sentences', titre: 'Construire de vraies phrases', indice: 'Une phrase complète dit qui (subject) et ce qu’il fait (predicate). Deux phrases ne se collent pas sans mot de liaison.',
+  lecon: [
+    ['Subject et predicate', 'Le <b>sujet</b> (' + EN('subject') + ') dit de qui on parle. Le <b>prédicat</b> (' + EN('predicate') + ') dit ce qu’il fait ou comment il est, avec le verbe.', D.tableau([['subject', 'predicate'], ['My little brother', 'eats an apple.'], ['The old bridge', 'is broken.']])],
+    ['Trop court, trop long', EN('The big dog') + ' : il manque le verbe, c’est un morceau (' + EN('fragment') + '). ' + EN('I was late I ran') + ' : deux phrases collées (' + EN('run-on') + ').', ''],
+    ['Réparer avec une virgule et un petit mot', EN('I was late, so I ran') + '. Une <b>virgule</b>, puis ' + EN('and, but, or, so') + ' : et, mais, ou, donc.', D.tableau([['and', 'et'], ['but', 'mais'], ['or', 'ou'], ['so', 'donc']])],
+    ['Seule ou pas ?', 'Une proposition <b>indépendante</b> tient debout toute seule : ' + EN('I stayed at home') + '. Une <b>dépendante</b> attend la suite : ' + EN('because it was raining') + '…', '']
+  ],
+  autre: ['Dis-le à un ami', 'Entre dans une pièce et dis seulement : « because I was tired ». Ton ami attend la suite ! La phrase n’est pas complète. Dis : « I went to bed because I was tired ». Là, il a tout compris.', ''],
+  q: { 1: [
+    Q('Which one is a complete sentence?', 'The bird sings.', ['The little bird.', 'In the tree.', 'Singing loudly.'], 'The bird : qui. Sings : ce qu’il fait. Les autres sont des morceaux.'),
+    h => { const [a, b] = h.parmi([['My sister', 'plays the drums.'], ['The red car', 'stops at the light.'], ['Two dogs', 'sleep under the table.'], ['Our teacher', 'tells funny stories.']]); return qcm(h, `What is the <b>subject</b>? ${EN(a + ' ' + b)}`, a, [b.replace('.', ''), b.split(' ')[0], b.replace('.', '').split(' ').slice(-1)[0]], `On parle de qui ? ${a}. Le reste est le prédicat.`); },
+    Q(`Complète : ${EN('I like apples, … I don’t like bananas.')}`, 'but', ['so', 'or', 'because'], 'But annonce un contraire : mais.')
+  ], 2: [
+    h => { const [a, b, x] = h.parmi([['The tall boy', 'opened the window', ['The tall', 'the window', 'boy']], ['My best friend', 'lives near the sea', ['My best', 'the sea', 'friend lives']], ['The hungry cat', 'jumped on the table', ['The hungry', 'the table', 'cat']]]); return qcm(h, `What is the <b>predicate</b>? ${EN(a + ' ' + b + '.')}`, b, [a, ...x.slice(0, 2)], `Le prédicat commence avec le verbe : ${b}.`); },
+    Q('Which one is a run-on sentence?', 'It was dark we went home.', ['It was dark, so we went home.', 'We went home.', 'It was dark and cold.'], 'Deux phrases complètes sont collées sans rien entre elles.'),
+    Q(`Complète : ${EN('It was raining, … we took our umbrellas.')}`, 'so', ['but', 'or', 'because'], 'So : donc. La pluie est la cause, le parapluie est le résultat.'),
+    Q('Where does the comma go?', 'I called him, but he didn’t answer.', ['I called, him but he didn’t answer.', 'I called him but, he didn’t answer.', 'I, called him but he didn’t answer.'], 'La virgule se place juste avant but, quand il relie deux phrases complètes.')
+  ], 3: [
+    Q('Which part can stand alone?', 'We stayed inside', ['because it was cold', 'when the bell rang', 'if you are ready'], 'Because, when, if : ces mots attendent une suite. We stayed inside est complet.'),
+    Q(`${EN('When the film ended, we clapped.')} Which part is the <b>dependent</b> clause?`, 'When the film ended', ['we clapped', 'the film', 'clapped'], 'When the film ended… et alors ? Elle ne tient pas seule.'),
+    Q('Fix the run-on: “Sara was hungry she made a sandwich.”', 'Sara was hungry, so she made a sandwich.', ['Sara was hungry, she made a sandwich.', 'Sara was hungry so, she made a sandwich.', 'Sara was hungry or she made a sandwich.'], 'Une virgule toute seule ne suffit pas : il faut la virgule et le petit mot.'),
+    Q('Which one is a fragment?', 'After the long journey home.', ['We were tired.', 'Everyone slept.', 'The train stopped.'], 'Après le long voyage… que s’est-il passé ? Il manque le sujet et le verbe.')
+  ], 4: [
+    Q('Which sentence is punctuated correctly?', 'If it snows, we will build a fort.', ['If it snows we, will build a fort.', 'If, it snows we will build a fort.', 'If it snows. We will build a fort.'], 'Quand la partie dépendante vient en premier, on met une virgule juste après elle.'),
+    Q(`${EN('You can have soup, or you can have salad.')} How many independent clauses are there?`, 'two', ['none', 'one', 'three'], 'You can have soup. You can have salad. Chacune tient debout seule.')
+  ] } },
+{ id: 'wordplay', titre: 'Homophones, racines et idiomes', indice: 'Lis toute la phrase : elle te dit quel mot choisir, et si l’expression est une image.',
+  lecon: [
+    ['Même son, sens différent', EN('see') + ' (voir) et ' + EN('sea') + ' (la mer) se prononcent pareil. Seule la phrase te dit lequel écrire.', D.tableau([['see', 'voir', 'sea', 'la mer'], ['right', 'juste, droite', 'write', 'écrire'], ['hear', 'entendre', 'here', 'ici']])],
+    ['Les racines', 'Beaucoup de mots cachent une racine : ' + EN('tele') + ' (loin), ' + EN('port') + ' (porter), ' + EN('graph') + ' (écrire), ' + EN('bi') + ' (deux). ' + EN('Transport') + ' : porter d’un lieu à un autre.', D.tableau([['tele', 'loin'], ['port', 'porter'], ['graph', 'écrire'], ['bi', 'deux']])],
+    ['Les idiomes', 'Un <b>idiome</b> est une image : ' + EN('a piece of cake') + ' ne parle pas de gâteau. Cela veut dire : très facile.', '']
+  ],
+  autre: ['Tu le fais déjà en français', 'Mer, mère et maire : même son, trois sens. « Donner sa langue au chat » : personne ne perd sa langue ! L’anglais joue exactement aux mêmes jeux.', ''],
+  q: { 1: [
+    h => { const [p, r, x, e] = h.parmi([['I can … the boat.', 'see', ['sea', 'she', 'so'], 'See : voir.'], ['We swim in the …', 'sea', ['see', 'say', 'she'], 'Sea : la mer.'], ['Come …!', 'here', ['hear', 'hair', 'her'], 'Here : ici.'], ['Please … your name.', 'write', ['right', 'white', 'rate'], 'Write : écrire.'], ['I can … music.', 'hear', ['here', 'hair', 'heart'], 'Hear : entendre. Il y a ear, l’oreille, dedans.']]); return qcm(h, `Complète : ${EN(p)}`, r, x, e); },
+    Q(`« This test is a piece of cake! » Que veut dire cette expression ?`, 'C’est très facile.', ['On mange un gâteau.', 'C’est très long.', 'C’est interdit.'], 'A piece of cake : facile comme bonjour.')
+  ], 2: [
+    h => { const [p, r, x, e] = h.parmi([['The wind … my hat away.', 'blew', ['blue', 'blow', 'below'], 'Blew : le passé de blow, souffler. Blue, c’est la couleur.'], ['I have … apples.', 'eight', ['ate', 'eat', 'height'], 'Eight : huit. Ate : le passé de eat.'], ['The … is shining.', 'sun', ['son', 'soon', 'sum'], 'Sun : le soleil. Son : le fils.'], ['I … the answer.', 'know', ['no', 'now', 'not'], 'Know : savoir. Le k ne s’entend pas.']]); return qcm(h, `Complète : ${EN(p)}`, r, x, e); },
+    Q(`« Bi » veut dire deux. Un ${EN('bicycle')} a donc…`, 'deux roues', ['trois roues', 'une roue', 'deux places'], 'Bi + cycle : deux cercles. Un tricycle en a trois.'),
+    Q(`« Tele » veut dire loin et « scope » vient de regarder. Un ${EN('telescope')} sert à…`, 'voir loin', ['parler de loin', 'écrire vite', 'peser lourd'], 'Regarder loin : les étoiles, par exemple.'),
+    Q(`« I’m feeling under the weather today. » Que veut dire la phrase ?`, 'Je ne me sens pas très bien.', ['Je suis sous la pluie.', 'J’aime la météo.', 'Je suis au rez-de-chaussée.'], 'C’est un idiome : under the weather veut dire un peu malade.')
+  ], 3: [
+    REPARE('We walked threw the forest.', 'threw', 'through', 'Through : à travers. Threw : le passé de throw, lancer.'),
+    REPARE('The night wore a shiny helmet.', 'night', 'knight', 'Knight : le chevalier. Night : la nuit. Le k ne s’entend pas.'),
+    Q(`« Port » veut dire porter. Que veut dire ${EN('portable')} en anglais ?`, 'facile à transporter', ['un port de mer', 'qui a une porte', 'très cher'], 'Port + able : qu’on peut porter.'),
+    Q(`« Break the ice » : quand utilise-t-on cet idiome ?`, 'quand on met les gens à l’aise', ['quand on casse un verre', 'quand il fait très froid', 'quand on est en colère'], 'On casse la glace entre des personnes qui ne se connaissent pas. Le français a la même image !')
+  ], 4: [
+    Q(`« Auto » veut dire soi-même et « graph » écrire. Un ${EN('autograph')}, c’est…`, 'une signature écrite par la personne elle-même', ['une voiture dessinée', 'une photo', 'une machine à écrire'], 'Auto + graph : écrit par soi-même.'),
+    Q(`« Don’t spill the beans! » Que demande-t-on ?`, 'de garder le secret', ['de ranger la cuisine', 'de manger ses haricots', 'de parler plus fort'], 'Spill the beans : renverser les haricots, donc révéler un secret.')
+  ] } },
+{ id: 'longvowels', titre: 'Les voyelles longues : rain, day, cake', indice: 'Dis le mot dans ta tête. Le son long « ay » s’écrit souvent ai au milieu, ay à la fin, ou a… e.',
+  lecon: [
+    ['Le a long, trois habits', 'Le même son s’écrit <b>ai</b> au milieu (' + EN('rain') + '), <b>ay</b> à la fin (' + EN('day') + ') ou <b>a… e</b> (' + EN('cake') + ').', D.tableau([['ai', 'rain, train'], ['ay', 'day, play'], ['a… e', 'cake, name']])],
+    ['Le e magique', 'Un e à la fin ne s’entend pas, mais il change la voyelle : ' + EN('hat') + ' devient ' + EN('hate') + ', ' + EN('kit') + ' devient ' + EN('kite') + '.', D.tableau([['hat', 'hate'], ['kit', 'kite'], ['tap', 'tape']])],
+    ['Le e long et le i long', 'E long : <b>ee</b> (' + EN('tree') + '), <b>ea</b> (' + EN('sea') + '). I long : <b>i… e</b> (' + EN('bike') + '), <b>igh</b> (' + EN('night') + '), <b>y</b> (' + EN('sky') + ').', '']
+  ],
+  autre: ['La voyelle dit son nom', 'Récite l’alphabet en anglais : A, E, I. Une voyelle longue dit exactement son nom. Dans ' + EN('cake') + ', tu entends A. Dans ' + EN('tree') + ', tu entends E. Dans ' + EN('bike') + ', tu entends I.', ''],
+  q: { 1: [
+    h => { const [r, x, f] = h.parmi([['rain', ['rayn', 'rane', 'ran'], 'la pluie'], ['day', ['dai', 'dae', 'da'], 'le jour'], ['cake', ['caik', 'cayk', 'cak'], 'le gâteau'], ['train', ['trayn', 'trane', 'tran'], 'le train'], ['play', ['plai', 'plae', 'pla'], 'jouer']]); return qcm(h, `Comment écrit-on « ${f} » en anglais ?`, r, x, `${r} : ai au milieu, ay à la fin, ou a… e.`); },
+    Q('Quel mot a un <b>a long</b>, comme dans day ?', 'name', ['cat', 'bag', 'hand'], 'Name : le e magique allonge le a.')
+  ], 2: [
+    h => { const [a, b, f] = h.parmi([['hat', 'hate', 'détester'], ['kit', 'kite', 'un cerf-volant'], ['tap', 'tape', 'du ruban adhésif'], ['plan', 'plane', 'un avion'], ['pin', 'pine', 'un pin']]); return txt(`Ajoute le e magique à ${EN(a)}. Tu obtiens un mot qui veut dire « ${f} ».`, b, `${a} devient ${b}. Le e ne s’entend pas, mais il allonge la voyelle.`); },
+    h => { const [r, x, f] = h.parmi([['tree', ['trea', 'trie', 'tre'], 'un arbre'], ['green', ['grean', 'grene', 'gren'], 'vert'], ['clean', ['cleen', 'clene', 'clen'], 'propre'], ['teacher', ['teecher', 'techer', 'tiecher'], 'le professeur']]); return qcm(h, `Comment écrit-on « ${f} » en anglais ?`, r, x, `${r} : le e long s’écrit ee ou ea. Il faut mémoriser chaque mot.`); },
+    Q('Quel mot a un <b>i long</b>, comme dans bike ?', 'night', ['sit', 'big', 'milk'], 'Night : igh se prononce comme le nom de la lettre I.'),
+    Q('Quel mot ne rime pas avec <b>rain</b> ?', 'ran', ['train', 'plane', 'Spain'], 'Ran a un a court. Plane rime avec rain, même s’il s’écrit autrement.')
+  ], 3: [
+    REPARE('We waited for the trane.', 'trane', 'train', 'Le a long au milieu du mot s’écrit souvent ai.'),
+    REPARE('The stars lite up the sky.', 'lite', 'light', 'Le i long s’écrit igh dans light, night et right.'),
+    Q('Quels mots ont le même son long ?', 'eight et late', ['said et rain', 'cat et cake', 'bread et read a book'], 'Eight se prononce comme ate : a long. Said est un piège, il rime avec bed.')
+  ], 4: [
+    Q('Quel mot est l’intrus, celui qui n’a <b>pas</b> de e long ?', 'bread', ['dream', 'sheep', 'these'], 'Bread rime avec bed. Ea n’est pas toujours long !'),
+    REPARE('My nayber has a grey horse.', 'nayber', 'neighbour', 'Le a long se cache parfois dans eigh : eight, neighbour. En américain : neighbor.')
   ] } }
 ];
 
