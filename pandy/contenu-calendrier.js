@@ -1,6 +1,6 @@
 'use strict';
-/* Réglages CM1 du calendrier. Jour validé : 8 min de vrai travail. Expédition : 2 missions, 3 min d'arcade, réserve 10 min. */
-const RYTHME = { n: 2, min: 3, max: 10, jour: 8 };
+/* Réglages CM1 du calendrier. Jour validé : 12 min de vrai travail (8 jusqu'à la v13). Expédition : 3 missions, 4 min d'arcade, réserve 10 min. */
+const RYTHME = { n: 3, min: 4, max: 10, jour: 12 };
 const CALENDRIER = { jour: 25, semaine: [5, 100], mois: 20 };
 const SERIE = { jokers: 2, coffres: { 3: 30, 7: 60, 14: 120, 30: 250 } };
 /* Échelle des classes : la classe est atteinte quand 7 notions visées sur 10 ont la maîtrise demandée. 'sup' = exercices de CM2 réussis dans ce nombre de notions. */
