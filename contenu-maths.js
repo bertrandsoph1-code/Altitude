@@ -65,7 +65,7 @@ const MATHS = [
   autre: ['Pense à un rectangle', '1,2 m sur 0,4 m, c’est 12 dm sur 4 dm : 48 petits carrés de 1 dm². Il en faut 100 pour faire 1 m², donc l’aire est 0,48 m².', D.rect(1.2, .4, 'm')],
   q: { 1: [
     h => { const x = h.n(101, 989) / 100, k = h.parmi([10, 100, 1000]); return num(`${fr(x)} × ${fr(k)} = ?`, x * k, `Chaque chiffre prend une valeur ${fr(k)} fois plus grande : ${fr(x)} × ${fr(k)} = ${fr(x * k)}.`); },
-    h => { const a = h.n(21, 98) / 10, b = h.n(111, 789) / 100; return num(`${fr(a)} + ${fr(b)} = ?`, a + b, `On aligne les virgules, avec ${fr(a)}0 sous ${fr(b)}. On ajoute centièmes, dixièmes, puis unités : ${fr(a + b)}.`); }
+    h => { const a = h.n(21, 98) / 10, b = h.n(111, 789) / 100; return num(`${fr(a)} + ${fr(b)} = ?`, a + b, `On aligne les virgules, avec ${a.toFixed(2).replace('.', ',')} sous ${b.toFixed(2).replace('.', ',')}. On ajoute centièmes, dixièmes, puis unités : ${fr(a + b)}.`); }
   ], 2: [
     h => { const x = h.n(12, 97) * h.parmi([1, 10]), k = h.parmi([.1, .01, .001]); return num(`${fr(x)} × ${fr(k)} = ?`, x * k, `Multiplier par ${fr(k)}, c’est diviser par ${fr(propre(1 / k))}. Le résultat est donc plus petit que ${x} : ${fr(x * k)}.`); },
     h => { const a = h.parmi([12, 13, 21, 15, 24, 31]), b = h.n(3, 8); return num(`${fr(a / 10)} × ${fr(b / 10)} = ?`, a * b / 100, `${a} × ${b} = ${a * b}, et des dixièmes fois des dixièmes donnent des centièmes : ${fr(a * b / 100)}.`); }
@@ -79,7 +79,7 @@ const MATHS = [
     ['Qui passe en premier ?', 'Dans 3 + 4 × 5, la <b>multiplication est prioritaire</b> : 4 × 5 = 20, puis 3 + 20 = 23. On ne calcule pas juste de gauche à droite.', D.modele([['3 + 4 × 5', [['3', 30, 1], ['5', 50], ['5', 50], ['5', 50], ['5', 50]]]])],
     ['Les parenthèses commandent', '(3 + 4) × 5 = 7 × 5 = 35. Les parenthèses changent tout : ici, on a 7 groupes de 5.', ''],
   ],
-  autre: ['Pense à des courses', 'Un stylo à 3 € et 4 cahiers à 5 €. Tu paies 3 + 4 × 5 = 23 €. Si tu faisais 7 × 5, tu paierais le stylo au prix d’un cahier, et trois cahiers de trop !', D.modele([['Total', [['stylo 3', 60, 1], ['5 €', 60], ['5 €', 60], ['5 €', 60], ['5 €', 60]]]])],
+  autre: ['Pense à des courses', 'Un stylo à 3 € et 4 cahiers à 5 €. Tu paies 3 + 4 × 5 = 23 €. Si tu faisais 7 × 5, tu paierais le stylo au prix d’un cahier, et deux cahiers de trop !', D.modele([['Total', [['stylo 3', 60, 1], ['5 €', 60], ['5 €', 60], ['5 €', 60], ['5 €', 60]]]])],
   q: { 1: [
     h => { const a = h.n(2, 9), b = h.n(2, 9), c = h.n(3, 9); return num(`(${a} + ${b}) × ${c} = ?`, (a + b) * c, `Parenthèses d’abord : ${a} + ${b} = ${a + b}. Puis ${a + b} × ${c} = ${(a + b) * c}.`); },
     h => { const c = h.n(2, 9), b = h.n(2, 9), a = h.n(b + c + 2, 40); return num(`${a} − (${b} + ${c}) = ?`, a - b - c, `Parenthèses d’abord : ${b} + ${c} = ${b + c}. Puis ${a} − ${b + c} = ${a - b - c}.`); }

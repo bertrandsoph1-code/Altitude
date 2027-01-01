@@ -214,7 +214,7 @@ const FRISE = [
 ];
 const RANGS = [
   ['Islande', .4, 'environ 0,4 million', 'contraintes', 1, 'Une île froide et volcanique.'], ['Mongolie', 3.6, 'environ 3,6 millions', 'contraintes', 1, 'Un pays immense et presque vide.'], ['Australie', 27, 'environ 27 millions', 'contraintes', 2, 'Un pays-continent dont le centre est désertique.'],
-  ['Canada', 40, 'environ 40 millions', 'contraintes', 2, 'Le deuxième plus grand pays, mais le nord est très froid.'], ['France', 67, 'environ 67 millions', 'monde', 1, 'Un peuplement moyen à l’échelle du monde.'], ['Égypte', 120, 'environ 120 millions', 'monde', 2, 'Presque tous vivent le long du Nil.'],
+  ['Canada', 40, 'environ 40 millions', 'contraintes', 2, 'Le deuxième plus grand pays, mais le nord est très froid.'], ['France', 69, 'environ 69 millions', 'monde', 1, 'Un peuplement moyen à l’échelle du monde.'], ['Égypte', 120, 'environ 120 millions', 'monde', 2, 'Presque tous vivent le long du Nil.'],
   ['Brésil', 214, 'environ 214 millions', 'monde', 2, 'Surtout près de la côte atlantique.'], ['États-Unis', 349, 'environ 349 millions', 'agricole', 1, 'Le troisième pays le plus peuplé du monde.'], ['Inde', 1477, 'environ 1,48 milliard', 'monde', 1, 'Le pays le plus peuplé du monde.'],
   ['Nauru, petite île du Pacifique', .012, 'environ 12\u202f000', 'contraintes', 3, 'L’un des plus petits pays du monde.'], ['Espagne', 48, 'environ 48 millions', 'metropoles', 3, 'Un pays d’Europe du Sud, moins dense que l’Italie.'], ['Nigeria', 242, 'environ 242 millions', 'metropoles', 2, 'Le pays le plus peuplé d’Afrique. Lagos est sa plus grande ville.'], ['Madagascar', 33, 'environ 33 millions', 'agricole', 3, 'Une grande île où beaucoup vivent de l’agriculture vivrière.']
 ];

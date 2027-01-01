@@ -70,7 +70,7 @@ function JEUX(A) {
   function commence(id) {
     const r = R(id); r.le = Date.now();
     J = { id, r, tour: 0, moi: 0, lui: 0, essais: 0, hasard: 0, suite: [], rates: {}, pts: 0, rival: RIVAUX[r.riv % RIVAUX.length], vus: [], cr: 0 };
-    S().sess = null; A.garde(); ({ tir: tourTir, pont: tourPont, pirate: tourPirate, frise: tourFrise, rangs: tourFrise, labo: tourLabo, verbes: tourVerbe, redac: tourPirate })[id]();
+    S().sess = null; A.garde(); fond(id); ({ tir: tourTir, pont: tourPont, pirate: tourPirate, frise: tourFrise, rangs: tourFrise, labo: tourLabo, verbes: tourVerbe, redac: tourPirate })[id]();
   }
   const d = () => Math.max(1, Math.min(4, Math.round(J.r.niv)));
   /* La difficulté bouge vite : deux réussites d'affilée font monter d'un cran, une erreur redescend d'un demi-cran. */
@@ -95,14 +95,14 @@ function JEUX(A) {
     const k = J.nbAide, h = J.id === 'tir' ? AIDE.tir.autre(J.q, k) : J.id === 'pont' ? AIDE.pont.autre(J.q, k) : AIDE[J.id].compare ? (k % 2 ? AIDE[J.id].lecon() : `<b>On élimine ensemble.</b><p>${J.c[0]} est ${AIDE[J.id].compare(J.c, J.pose.filter(q => q !== J.c)[Math.floor((J.pose.length - (J.fini ? 1 : 0)) / 2)])}.</p>`) : J.M ? AIDE[J.id].autre(J.M, J.trouve, k) : AIDE[J.id].autre(J.q, k);
     $('#verdict').innerHTML = `<div class="retour aideur">${h}</div>`; const b = $('[data-a=explique]'); if (b) b.textContent = 'Explique-moi encore'; dit(k > 2 ? 'Si ça coince encore, appelle ton parent : regardez le dessin ensemble.' : 'Lis ça tranquillement. Pas clair ? Redemande !', '', 'pensif'); $('#verdict').scrollIntoView({ block: 'nearest', behavior: calme ? 'auto' : 'smooth' });
   };
-  const tableau = (total, unite) => `<div class="score"><span><b>Toi</b><i>${J.moi}</i></span><em>${unite} ${Math.min(J.tour + 1, total)} / ${total}</em><span><i>${J.lui}</i><b>${J.id === 'pirate' ? 'Le pirate' : J.id === 'redac' ? 'Les coquilles' : J.rival[0]}</b></span></div>`;
+  const tableau = (total, unite) => `<div class="score"><span><svg class="tete" viewBox="30 14 140 116" aria-hidden="true">${A.moi()}</svg><b>Toi</b><i>${J.moi}</i></span><em>${unite} ${Math.min(J.tour + 1, total)} / ${total}</em><span><i>${J.lui}</i><b>${J.id === 'pirate' ? 'Le pirate' : J.id === 'redac' ? 'Les coquilles' : J.rival[0]}</b>${J.M ? '' : `<svg class="tete" viewBox="-52 -52 104 92" aria-hidden="true">${tete(J.rival[1], 0, -50, 96)}</svg>`}</span></div>`;
   const bas = (b, retour = '') => `<div id="verdict" role="status">${retour}</div><div class="rang" id="bas">${b}${btn('Explique-moi', 'explique', 'doux')}${btn('Quitter', 'quitte', 'lien')}</div>`;
   const ecran = h => montre(`<div class="jeu">${h}</div>`, J.tour === 0);
   function verdict(html, bien) { $('#verdict').innerHTML = `<div class="retour ${bien ? 'oui' : ''}">${html}</div>`; }
   function suite(f, pause) { $('#bas').innerHTML = btn('Continuer', 'jsuite', 'gros') + (J.M ? '' : btn('Explique-moi', 'explique', 'doux')) + btn('Quitter', 'quitte', 'lien'); J.apres = f; const b = $('#bas .gros'); if (pause) return souffle(b); b.disabled = true; attends(1500, () => { b.disabled = false; }); $('#bas').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   actions.jsuite = () => { const f = J?.apres; if (f) { J.apres = null; f(); } };
   actions.quitte = () => { J = null; A.accueil(); };
-  actions.son = (_, b) => { S().son = S().son === false; A.garde(); b.textContent = S().son === false ? 'Son coupé' : 'Son activé'; SON.pose(); };
+  actions.son = () => { S().son = S().son === false; A.garde(); A.entete(); SON.pose(); };
 
   /* ===== 1. Tirs au but : placer un nombre sur la ligne, c'est viser ===== */
   const X0 = 70, LG = 460, GY = 236;
@@ -322,10 +322,11 @@ function JEUX(A) {
     }
     const pire = Object.entries(J.rates).sort((a, b) => b[1] - a[1])[0], nb = A.badges(), suivant = RIVAUX[r.riv % RIVAUX.length][0]; const mat = J.mat || MINI[id].mat, extra = J.extra || ''; if (serieux && gagne && A.difficile(mat)) { gagneCrocs(10); s2 += '<p><b>Bonus matière difficile : +10 Crocs.</b></p>'; } A.mission(mat, serieux, id); A.releve(); const cr = J.cr; J = null; A.garde(); SON.fin();
     const R1 = id === 'parc' ? 'bonnes réponses' : id === 'frise' || id === 'rangs' ? 'cartes bien placées' : id === 'tir' ? 'buts' : id === 'pont' ? 'ponts du premier coup' : id === 'labo' ? 'expériences réussies' : id === 'verbes' ? 'verbes décodés' : id === 'redac' ? 'articles imprimés' : 'messages sauvés';
+    if (gagne && serieux) confettis();
     montre(`<div class="page"><section class="carte fin"><h1>${gagne ? 'Victoire !' : moi === lui ? 'Match nul' : 'Battu de peu'}</h1><p class="final">${moi} <small>à</small> ${lui}</p>
     ${serieux ? `<p>${rec && moi ? `<b>Nouveau record : ${moi} ${R1}.</b> ` : r.rec ? `Ton record : ${r.rec} ${R1}. ` : ''}</p><p class="gain">${CROC}+${cr} Crocs</p><p>${gagne && id !== 'pirate' && id !== 'redac' && !extra ? ` Prochain adversaire : <b>${suivant}</b>.` : ''}</p>${s2}` : '<p>Trop de coups au hasard : cette partie ne compte pas et n’ouvre pas de surprise. La prochaine, tu la joues pour de vrai ?</p>'}
     ${extra}${nb.length ? `<p><b>Nouveau badge :</b> ${nb.join(', ')}</p>` : ''}${pire && pire[1] > 1 ? `<p>Le piège de cette partie : <b>${A.titre(pire[0])}</b>. ${btn('Voir l’astuce', `skill:${pire[0]}`, 'lien')}</p>` : ''}
-    <div class="rang">${surprise}${btn('Dépenser mes Crocs', 'perso:tenues', 'doux')}${btn('Mission suivante', 'accueil', surprise ? 'doux' : 'gros')}</div></section>${A.jauge()}</div>`);
+    <div class="rang">${surprise}${btn('Dépenser mes Crocs', 'perso:tenues', 'doux')}${btn('Mission suivante', 'jouer', surprise ? 'doux' : 'gros')}${btn('Camp', 'accueil', 'lien')}</div></section>${A.jauge()}</div>`);
     dit(gagne ? 'Quelle partie ! Tu peux t’arrêter là, ou continuer l’expédition.' : 'Bien tenté. Tu peux t’arrêter là, ou continuer l’expédition.', '', gagne ? 'content' : 'malin');
   }
   actions.page = n => { const [t, dec, q, x] = DOSSIER[+n]; if (+n >= (S().dossier || 0)) return A.accueil(); montre(`<div class="page"><section class="carte"><h1>Page ${+n + 1} : ${t}</h1><div class="bd" style="grid-template-columns:minmax(0,560px)">${caseBD([dec, [q], [['', x]]])}</div><div class="rang">${btn('Retour', 'accueil', 'gros')}</div></section></div>`); dit('Garde ça pour toi. Enfin, pour nous.', '', 'surpris'); };

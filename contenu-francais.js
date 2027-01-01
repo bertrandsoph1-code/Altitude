@@ -126,7 +126,7 @@ const FRANCAIS = [
     ['Les rebelles', 'À savoir par cœur : vous <b>faites</b>, vous <b>dites</b>, vous <b>êtes</b>. Et aussi : je peu<b>x</b>, tu peu<b>x</b>, je veu<b>x</b>, tu veu<b>x</b>. Il pren<b>d</b>, sans t.', ''],
     ['Garder le son', 'Nous man<b>ge</b>ons, avec un e pour garder le son « j ». Nous lan<b>ç</b>ons, avec une cédille pour garder le son « s ».', '']
   ],
-  autre: ['L’astuce de « vendre »', 'Tu hésites entre « je chante » et « je chantes » ? Au 1er groupe, seul « tu » prend un s. Retiens : <b>« tu » aime le s</b> (ou le x).', ''],
+  autre: ['Le s de « tu »', 'Tu hésites entre « je chante » et « je chantes » ? Au 1er groupe, au singulier, seul « tu » prend un s. Retiens : <b>« tu » aime le s</b> (ou le x).', ''],
   q: { 1: [
     h => qConj(h, ['chanter', 'finir', 'être', 'avoir'], 'pr', undefined, 'Ces verbes servent de modèles.'),
     h => qConj(h, ['aller', 'faire', 'dire', 'venir'], 'pr', [0, 1, 2, 3, 5], 'Ce verbe irrégulier est à savoir par cœur.')
@@ -308,7 +308,7 @@ const FRANCAIS = [
   ], 2: [
     Q('Dans quelle phrase l’expression est-elle au sens <b>figuré</b> ?', 'Il a dévoré ce roman.', ['Le lion a dévoré sa proie.', 'Le chien a dévoré un os.', 'Il a mangé une pomme.'], 'On ne mange pas un roman : c’est une image.'),
     Q('Que veut dire « avoir le cœur sur la main » ?', 'être généreux', ['être malade', 'être amoureux', 'avoir peur'], 'C’est une expression figurée.'),
-    Q('Quel mot <b>n’est pas</b> de la même famille que « lait » ?', 'laitue', ['laitier', 'laiterie', 'allaiter'], 'Dans la langue d’aujourd’hui, la laitue est une salade, sans rapport de sens avec le lait. C’est un piège : son nom vient pourtant du même mot latin !'),
+    Q('Quel mot <b>n’est pas</b> de la même famille que « lait » ?', 'laiton', ['laitier', 'laiterie', 'allaiter'], 'Le laiton est un métal jaune, sans rapport avec le lait. C’est un piège : les deux mots commencent pareil, mais le sens n’a rien à voir.'),
     Q('Quel mot appartient au registre <b>soutenu</b> ?', 'une demeure', ['une maison', 'une baraque', 'un logement'], 'Courant : maison, logement. Familier : baraque. Soutenu : demeure.')
   ], 3: [
     Q('« Hydro » veut dire eau. Qu’est-ce qu’un hydravion ?', 'un avion qui se pose sur l’eau', ['un avion sans pilote', 'un avion très rapide', 'un avion qui transporte des lettres'], 'Hydr- (eau) + avion.'),
@@ -326,7 +326,7 @@ const FRANCAIS = [
   autre: ['Comme au cinéma', 'Si un personnage regarde sa montre toutes les dix secondes, personne n’a besoin de te dire qu’il s’impatiente. Lire, c’est pareil : regarde ce que les personnages font.', ''],
   q: { 1: [
     Q('<q>Nadia referma son parapluie et secoua ses bottes sur le paillasson.</q> Quel temps fait-il dehors ?', 'Il pleut.', ['Il fait chaud et sec.', 'Il y a du brouillard.', 'On ne peut pas le deviner.'], 'Indices : le parapluie et les bottes à secouer.'),
-    Q('<q>Le renard aperçut le lapin. Il s’aplatit dans l’herbe et n’osa plus respirer : il espérait que le chasseur ne le verrait pas.</q> De qui le chasseur est-il un danger, d’après le renard ?', 'du renard lui-même', ['du lapin', 'de l’herbe', 'de personne'], '« Il » espère que le chasseur ne « le » verra pas : il s’agit du renard.'),
+    Q('<q>Le renard aperçut le lapin. Il s’aplatit dans l’herbe et n’osa plus respirer : il espérait que le chasseur ne le verrait pas.</q> Pour qui le chasseur est-il un danger, d’après le renard ?', 'pour le renard lui-même', ['pour le lapin', 'pour l’herbe', 'pour personne'], '« Il » espère que le chasseur ne « le » verra pas : il s’agit du renard.'),
     Q('<q>Samir souffla ses onze bougies, puis regarda le gros paquet posé sur la table.</q> Que fête-t-on ?', 'son anniversaire', ['le Nouvel An', 'la fin de l’école', 'un mariage'], 'Indices : les bougies et le paquet.'),
     Q('<q>La salle se tut. Le rideau rouge se leva lentement.</q> Où se passe la scène ?', 'dans un théâtre', ['dans une gare', 'dans une cuisine', 'dans une forêt'], 'Indices : la salle et le rideau rouge.')
   ], 2: [

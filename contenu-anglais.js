@@ -43,7 +43,7 @@ const ANGLAIS_6E = [
     Q('Which word fits? <b>My coach gave me some good ___.</b>', 'advice', ['advise', 'advises', 'advices'], 'Advice is the noun, and it has no plural. To advise is the verb.'),
     W('Write the missing word: <b>We were all ready e_cept Tom.</b>', 'except', 'Except means “but not”. To accept means to say yes.'),
     Q('Which word is spelt correctly?', 'necessary', ['neccessary', 'necesary', 'neccesary'], 'One collar, two sleeves: one c, two s’s.'),
-    Q('Which word is spelt correctly?', 'definitely', ['definately', 'definitly', 'defiantly'], 'Look for “finite” inside: de-finite-ly. “Defiantly” is a real word, but it means “refusing to obey”.')
+    Q('Which word is spelt correctly?', 'definitely', ['definately', 'definitly', 'definitley'], 'Look for “finite” inside: de-finite-ly. Then add -ly, as in “finitely”.')
   ], 3: [
     Q('British English: which sentence is correct?', 'I practise the piano every day.', ['I practice the piano every day.', 'I have piano practise today.', 'I am practicing the piano.'], 'In British English, practise with an s is the verb. Practice with a c is the noun.'),
     Q('Which word fits? <b>The head teacher’s main ___ is “be kind”.</b>', 'principle', ['principal', 'princely', 'princess'], 'A principle is a rule or an idea. Principal means “most important”, or the head of a school.'),

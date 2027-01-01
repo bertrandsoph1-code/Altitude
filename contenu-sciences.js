@@ -23,7 +23,7 @@ const SCIENCES_6E = [
   ], 3: [
     Q('On chauffe de la glace et on note la température : −5 °C, −2 °C, 0 °C, 0 °C, 0 °C, 3 °C. Que se passe-t-il pendant que la température reste à 0 °C ?', 'La glace fond.', ['La glace gèle encore plus.', 'L’eau bout.', 'Le thermomètre est cassé.'], 'Pendant le changement d’état, la température de l’eau pure reste à 0 °C. C’est un palier.'),
     Q('Tu veux savoir si un matériau conduit le courant. Quelle expérience choisis-tu ?', 'Le placer dans un circuit avec une pile et une lampe.', ['Le mettre dans l’eau.', 'Le peser.', 'Le regarder à la loupe.'], 'Si la lampe brille, le courant passe. Une bonne expérience répond à une seule question.'),
-    Q('Pour comparer deux isolants, on met le même glaçon dans du coton et dans du papier aluminium. Que faut-il garder identique ?', 'la taille du glaçon et la température de la pièce', ['rien, seul le résultat compte', 'la couleur des deux emballages', 'le prix des matériaux'], 'On ne change qu’une seule chose à la fois, sinon on ne sait pas ce qui explique le résultat.'),
+    Q('Pour comparer deux matériaux, on met le même glaçon dans du coton et dans du papier aluminium. Que faut-il garder identique ?', 'la taille du glaçon et la température de la pièce', ['rien, seul le résultat compte', 'la couleur des deux emballages', 'le prix des matériaux'], 'On ne change qu’une seule chose à la fois, sinon on ne sait pas ce qui explique le résultat.'),
     Q('La lampe s’allume avec une clé, mais pas avec une gomme. Quelle conclusion est juste ?', 'La clé conduit le courant, pas la gomme.', ['Tous les objets durs conduisent le courant.', 'La gomme est trop légère.', 'La pile est vide.'], 'Une conclusion dit seulement ce que l’expérience a montré.')
   ] } },
 
@@ -148,10 +148,10 @@ const SCIENCES_6E = [
 { id: 'vivant', titre: 'Le vivant et ses familles', indice: 'Pour classer, regarde ce que l’animal possède (poils, plumes, os), pas où il vit ni ce qu’il mange.',
   lecon: [
     ['La cellule', 'Tous les êtres vivants sont faits de <b>cellules</b>. Certains n’en ont qu’une seule, comme une bactérie. Nous en avons des milliers de milliards. On les voit au <b>microscope</b>.', ''],
-    ['Classer par ce qu’on possède', 'Les scientifiques classent les animaux selon les caractères qu’ils ont en commun. La chauve-souris a des poils et allaite ses petits : c’est un <b>mammifère</b>, même si elle vole.', D.temps([['os', 'vertébrés'], ['os et poils', 'mammifères', 1]])],
+    ['Classer par ce qu’on possède', 'Les scientifiques classent les animaux selon les caractères qu’ils ont en commun. La chauve-souris a des poils et allaite ses petits : c’est un <b>mammifère</b>, même si elle vole.', D.temps([['squelette interne', 'vertébrés'], ['squelette et poils', 'mammifères', 1]])],
     ['Qui mange qui ?', 'Une <b>chaîne alimentaire</b> commence presque toujours par un végétal. Les végétaux verts fabriquent leur matière avec de la lumière, de l’eau, des sels minéraux et du dioxyde de carbone. In English : cell, mammal, food chain.', '']
   ],
-  autre: ['Pense à des boîtes', 'Imagine des boîtes qui s’emboîtent. Dans la grande boîte « vertébrés », il y a tous ceux qui ont des os à l’intérieur. Dedans, la boîte « mammifères » : ceux qui ont aussi des poils. Le chat est dans les deux.', ''],
+  autre: ['Pense à des boîtes', 'Imagine des boîtes qui s’emboîtent. Dans la grande boîte « vertébrés », il y a tous ceux qui ont un squelette interne avec une colonne vertébrale. Dedans, la boîte « mammifères » : ceux qui ont aussi des poils. Le chat est dans les deux.', ''],
   q: { 1: [
     Q('Quel animal est un mammifère ?', 'le dauphin', ['le requin', 'le manchot', 'le crocodile'], 'Le dauphin allaite ses petits et respire avec des poumons.'),
     Q('Quel animal est un insecte ?', 'l’abeille', ['l’araignée', 'l’escargot', 'le ver de terre'], 'Un insecte a 6 pattes. L’araignée en a 8.'),
@@ -250,7 +250,7 @@ ajoute(FRANCAIS, 'mots', 1, Q('Dans un conte, comment appelle-t-on le personnage
 ajoute(FRANCAIS, 'mots', 2, Q('Dans un conte, qui est l’adjuvant ?', 'le personnage ou l’objet qui aide le héros', ['l’ennemi du héros', 'le roi', 'celui qui raconte'], 'L’adjuvant aide. L’opposant gêne. Exemple : la fée aide Cendrillon.'),
   Q('« Un jour, un ogre enleva la princesse. » Quelle étape du récit est-ce ?', 'l’élément déclencheur', ['la situation initiale', 'la situation finale', 'la morale'], '« Un jour » : quelque chose vient casser le calme du début.'),
   Q('Que veut dire « merveilleux » quand on parle d’un conte ?', 'où la magie existe et semble normale', ['très bien écrit', 'qui fait peur', 'qui est arrivé pour de vrai'], 'Dans le monde merveilleux, personne ne s’étonne de voir parler un loup.'),
-  Q('Quel mot est un synonyme de « ruse » ?', 'une astuce pour tromper', ['une grande colère', 'une force énorme', 'une épée'], 'Le Petit Poucet gagne par la ruse : il trompe l’ogre.'));
+  Q('Que veut dire « ruse » ?', 'une astuce pour tromper', ['une grande colère', 'une force énorme', 'une épée'], 'Le Petit Poucet gagne par la ruse : il trompe l’ogre.'));
 ajoute(FRANCAIS, 'mots', 3, Q('Range les étapes du récit dans l’ordre.', 'situation initiale, élément déclencheur, péripéties, dénouement, situation finale', ['élément déclencheur, situation initiale, péripéties, situation finale, dénouement', 'péripéties, situation initiale, dénouement, élément déclencheur, situation finale', 'situation finale, péripéties, dénouement, élément déclencheur, situation initiale'], 'Le calme, un problème, des aventures, une solution, un nouveau calme.'),
   Q('« Le vieillard lui <b>confia</b> un anneau. » Que veut dire « confia » ici ?', 'lui donna en lui faisant confiance', ['lui vola', 'lui vendit très cher', 'lui cacha'], 'Dans « confier », on entend « confiance ».'));
 
