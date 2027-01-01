@@ -40,6 +40,9 @@ const indice = mat => { const l = MAT(mat).skills.map(s => mat + '.' + s.id); re
 const palier = i => i === null ? 'à évaluer' : i < 35 ? 'bases de CM à consolider' : i < 55 ? 'niveau 6e en construction' : i < 75 ? 'bon niveau de 6e' : 'niveau 6e solide';
 const altitude = () => { const v = P().matieres.map(m => indice(m.id) || 0); st.alt = Math.max(st.alt || 0, Math.round(v.reduce((a, b) => a + b, 0) / v.length * 48)); return st.alt; }; // 4 800 m au sommet ; l'altitude atteinte ne redescend jamais
 function regle(c) { const e = etat(c); if (e.m >= ACQUIS && !e.ok && !e.pret) e.pret = dans(CONFIRME); if (e.m < ACQUIS && !e.ok) e.pret = null; }
+function prouve(c) { // notion réussie plusieurs jours après : confirmée la première fois, puis revue de plus en plus tard ; rend vrai si elle était déjà confirmée
+  const e = etat(c), deja = !!e.ok, D = REGLE_GRADES.revoir; if (deja) e.rn = (e.rn || 0) + 1; e.ok = true; e.m = Math.max(e.m, 90); e.pret = null; e.rv = dans(D[Math.min(e.rn || 0, D.length - 1)]); return deja;
+}
 const calme = c => !!SK[c]?.calme; // notion lue tranquillement : ni duel, ni boss, ni révision surprise
 const vu = c => { if (calme(c)) return; MO.note(c); const W = semaine(); W.vus = W.vus || []; if (!W.vus.includes(c)) W.vus.push(c); }; // notions travaillées dans la semaine, pour le boss
 function monte(c, d, juste, aide) { // rend le gain de maîtrise
@@ -88,7 +91,7 @@ const $ = s => document.querySelector(s), vue = $('#vue');
 const actions = {}; // data-a="nom:argument"
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [n, ...r] = b.dataset.a.split(':'); actions[n]?.(r.join(':'), b); });
 function montre(html, haut = true) { MD?.ferme(); window.PERSO3D?.arrete(); vue.innerHTML = typo(html); if (haut) { scrollTo(0, 0); vue.focus({ preventScroll: true }); } entete(); }
-let JX = null, BQ = null, AR = null, SE = null, DF = null, GR = null, QT = null, MO = null, BM = null, MD = null;
+let JX = null, BQ = null, AR = null, SE = null, DF = null, GR = null, QT = null, ET = null, MO = null, BM = null, MD = null;
 const HP = o => `<svg viewBox="0 0 36 30" aria-hidden="true"><path d="M3 10h7l9-8v26l-9-8H3z" fill="#fff"/><path d="${o ? 'M24 9q5 6 0 12M29 5q9 10 0 20' : 'M24 10l9 10M33 10l-9 10'}" fill="none" stroke="${o ? '#ffd21f' : '#ff8a98'}" stroke-width="3.5" stroke-linecap="round"/></svg>`;
 const occupe = () => !!(sess || JX?.partie || AR?.partie);
 function entete() {
@@ -111,7 +114,7 @@ const DOUBLE = ['francais.lecture']; // deux bonnes réponses par niveau : la le
 const mission = (mat, k) => { const L = MAT(mat).skills.filter(s => !s.calme).map(s => s.id), o = [...DABORD[mat] || [], ...L.filter(x => !(DABORD[mat] || []).includes(x))].map(x => mat + '.' + x), b = i => Math.round(i * o.length / DUREE); return o.slice(b(k), b(k + 1)); };
 const testFait = mat => (st.test[mat] || []).length >= DUREE;
 const aRevoir = () => st.rev.filter(r => r.due <= jour() && SK[r.s]);
-const aConfirmer = mat => MAT(mat).skills.filter(s => !s.calme).map(s => mat + '.' + s.id).filter(c => { const e = lis(c); return e.pret && !e.ok && e.pret <= jour(); });
+const aConfirmer = mat => MAT(mat).skills.filter(s => !s.calme).map(s => mat + '.' + s.id).filter(c => { const e = lis(c); return e.ok ? e.rv && e.rv <= jour() : e.pret && e.pret <= jour(); }).sort((a, b) => !!lis(a).ok - !!lis(b).ok); // d'abord les notions à confirmer, puis celles à revoir longtemps après
 function prochaine(mat) {
   const l = MAT(mat).skills.filter(s => !s.calme).map(s => mat + '.' + s.id);
   return l.find(c => lis(c).m === null || lis(c).m < 35) || l.find(c => lis(c).m < ACQUIS) || l.find(c => !lis(c).pret && !lis(c).ok) || l.slice().sort((a, b) => valeur(a) - valeur(b))[0];
@@ -125,8 +128,8 @@ function guide() {
   ${c(fond('#17204d') + `${[0, 1, 2, 3, 4].map(i => `<circle cx="${26 + i * 37}" cy="40" r="14" fill="${i < 3 ? '#19c58a' : '#fff'}" ${e}/>`).join('')}<svg x="70" y="56" width="60" height="52" viewBox="0 0 120 110">${COFFRE(0)}</svg>`, 'Reviens chaque jour', `${SE.but() / 60} minutes de vrai travail valident ta journée et ouvrent ta boîte mystère. 3 jours d’affilée ouvrent un premier coffre. Un jour raté ? Un joker te protège, 2 fois par mois.`)}
   ${c(fond('#4a1747') + `<svg x="54" y="12" width="92" height="90" viewBox="0 0 200 190">${MONSTRE_DESSIN(2).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`, 'Bats le monstre du jour', `Il pose ${REGLE_MONSTRE.total} questions sur ton travail du jour. Une seule erreur et il gagne : lis bien ! Victoire : ${REGLE_MONSTRE.crocs} Crocs.`)}
   ${c(fond('#0b8f5a') + `<rect x="18" y="32" width="164" height="46" rx="8" fill="#fff" ${e}/>${tx(100, 62, 'Explique-moi', 20)}`, 'Bloqué ? Demande !', 'Le bouton « Explique-moi » montre comment faire. Appuie encore pour une autre explication. Dans les questions, touche « Explique autrement ».')}
-  ${c(fond('#c2325a') + `<svg x="18" y="18" width="70" height="74" viewBox="${CROC.match(/viewBox="([^"]+)"/)[1]}">${CROC.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg><path d="M104 88V54l34-28 34 28v34z" fill="#ffd21f" ${e}/><path d="M128 88V64h20v24" fill="#8a5a00" ${e}/>`, 'Gagne des Crocs', 'Réussis tes missions pour gagner des Crocs. Ils servent à habiller ton perso et à décorer ta maison. Répondre au hasard ne rapporte rien.')}
-  ${c(fond('#2a5bd7') + `<path d="M0 110L70 30l34 40 30-26 66 66z" fill="#33406b" ${e}/><path d="M70 30l16 19-10 4-8-6-12 6z" fill="#fff"/><path d="M30 84l26-14 24 10 30-16" fill="none" stroke="#ffd21f" stroke-width="5" stroke-dasharray="8 7"/>`, 'Entraîne-toi librement', '« La montagne » contient toutes les notions. Tu choisis ce que tu veux, mais cela ne rapporte pas de Crocs.')}
+  ${c(fond('#c2325a') + `<svg x="18" y="18" width="70" height="74" viewBox="${CROC.match(/viewBox="([^"]+)"/)[1]}">${CROC.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg><path d="M104 88V54l34-28 34 28v34z" fill="#ffd21f" ${e}/><path d="M128 88V64h20v24" fill="#8a5a00" ${e}/>`, 'Gagne des Crocs', 'Réussis tes missions et fais des exercices en plus. Les Crocs servent à habiller ton perso et à décorer ta maison. Répondre au hasard ne rapporte rien.')}
+  ${c(fond('#2a5bd7') + `<path d="M0 110L70 30l34 40 30-26 66 66z" fill="#33406b" ${e}/><path d="M70 30l16 19-10 4-8-6-12 6z" fill="#fff"/><path d="M30 84l26-14 24 10 30-16" fill="none" stroke="#ffd21f" stroke-width="5" stroke-dasharray="8 7"/>`, 'Entraîne-toi librement', '« La montagne » contient toutes les notions. Tu gagnes des Crocs en plus, et jusqu’à 3 fois plus sur les notions difficiles pour toi.')}
   </ol><p class="fin-guide">Pour revoir cette page, touche le bouton <b>?</b> en haut.</p><div class="rang"><button class="gros" data-a="guideok">C’est compris</button></div>`);
   document.body.append(D); D.addEventListener('close', () => { st.guide = 1; garde(); D.remove(); }); D.showModal(); D.scrollTop = 0;
 }
@@ -145,7 +148,7 @@ function accueil() {
   <nav class="quai">${tuile('devoirs', '<path d="M12 6h30l8 8v40H12z" fill="#fff"/><path d="M20 20h20M20 30h22M20 40h12"/><path d="M36 50l4-12 12-14 7 6-12 14z" fill="#ffd21f"/>', 'Mes devoirs', MD.faire() ? pl(MD.faire(), 'à faire', 'à faire') : 'Dictée, poésie', MD.faire() ? 'neuf' : '')}
   ${tuile('histoire', '<path d="M8 12q12-6 22 2 10-8 22-2v36q-12-5-22 2-10-7-22-2z" fill="#fff"/><path d="M30 14v36"/>', 'Histoire', neufs ? pl(neufs, 'nouvel épisode', 'nouveaux épisodes') : 'À suivre', neufs ? 'neuf' : '')}
   ${tuile('perso:maison', '<path d="M12 52V28h36v24z" fill="#a86a32"/><path d="M4 30L30 8l26 22z" fill="#e0233f"/><path d="M25 52V38h10v14z" fill="#ffd21f"/>', 'Ma maison', `${st.crocs} Crocs`)}
-  ${tuile('niveaux', '<path d="M8 52V38h12v14zM24 52V26h12v26zM40 52V12h12v40z" fill="#19c58a"/>', 'Mes niveaux', 'Par matière')}
+  ${tuile('niveaux', '<path d="M8 52V38h12v14zM24 52V26h12v26zM40 52V12h12v40z" fill="#19c58a"/>', 'Mes étoiles', `${pl(ET.total(), 'étoile')}`)}
   ${tuile('montagne', '<path d="M4 52L26 12l12 18 6-8 14 30z" fill="#5b6fb0"/><path d="M26 12l8 13-6-2-6 5-4-4z" fill="#fff"/>', 'La montagne', 'Entraînement')}
   ${AR.minutes() ? tuile('arcade', '<path d="M14 6h32l4 24-3 24H13l-3-24z" fill="#7b3fc4"/><path d="M19 14h22v16H19z" fill="#120d24"/><circle cx="38" cy="40" r="4" fill="#ffd21f"/><path d="M19 40h10M24 35v10"/>', 'Arcade', arc > 0 ? `${Math.max(1, Math.floor(arc / 60))} min à jouer` : `Encore ${AR.manque()[0] || 'un peu'}`, arc > 0 ? 'neuf' : 'ferme') : ''}</nav></div>`);
   decor(); BQ.veille();
@@ -158,7 +161,8 @@ function accueil() {
   else if (troph) dit(troph[0], troph[1], 'content');
   else if (st.neuf3d) { const r = st.neuf3d.n; delete st.neuf3d; garde(); dit(`<b>Ton perso passe en 3D !</b><p>${r ? `Certains articles n’existent plus : ${r} Crocs te sont rendus. ` : ''}Va le voir, tu peux le faire tourner.</p>`, btn('Voir mon perso', 'perso:tenues'), 'content'); }
   else if (conf.length) dit(`Tu savais « ${SK[conf[0]].titre} ». Et aujourd’hui ? 2 minutes, 40 Crocs.`, btn('Je le prouve', `conf:${conf[0]}`));
-  else if (rev.length) dit(`J’ai gardé ${pl(rev.length, 'erreur')} à corriger. C’est là qu’on gagne le plus de Crocs.`, btn('Je corrige', 'rev'));
+  else if (rev.length) dit(`J’ai gardé ${pl(rev.length, 'erreur')} à corriger. Les corriger rapporte aussi des Crocs.`, btn('Je corrige', 'rev'));
+  else if (SE.fait(j) && ET.plus()[0]) { const c = ET.plus()[0]; dit(`Journée validée. Envie de Crocs en plus ? <b>${SK[c].titre}</b> ${ET.pastille(c)}`, btn('J’y vais', ET.va(c)) + btn('Autre chose', 'niveaux')); }
   else dit(!st.parties ? 'Salut, moi c’est Léo ! Le jeu choisit la matière, toi la mission. On y va ?' : ['Touche « Jouer », je t’ouvre la route.', 'Une mission, et on voit après ?', 'La neige est bonne. En route !'][st.parties % 3]);
   if (HORS.etat === 'pret' && st.guide) pretUneFois(); HORS.accueil();
 }
@@ -209,21 +213,6 @@ actions.coffre = () => {
 };
 actions.pose = id => { if (EXCLUS[id] && (st.exclu || []).includes(id)) { st.maison = { ...st.maison, pose: { ...st.maison?.pose, [id]: EXCLUS[id][3].slice() } }; garde(); } actions.perso('maison'); };
 
-/* ---------- Niveau de chaque matière, sur l'échelle des classes ---------- */
-function classe(mat) { // { i, L } : i = -1 tant qu'il n'y a pas assez de réponses ; manque = notions à faire monter pour la classe suivante
-  const L = NIVEAUX[mat] || NIVEAUX.defaut, V = NIVEAU_BASE[mat]?.map(x => mat + '.' + x) || vise(mat), vus = V.filter(c => lis(c).m !== null && !lis(c).est), rep = MAT(mat).skills.reduce((a, s) => a + lis(mat + '.' + s.id).n, 0), base = L[0][1] === 0 ? 0 : -1;
-  if (rep < ASSEZ.reponses || vus.length < V.length * ASSEZ.part) return { i: -2, L, vus: vus.length, V, manque: V.filter(c => !vus.includes(c)) };
-  const sup = MAT(mat).skills.filter(s => lis(mat + '.' + s.id).sup).length, tient = ([, k, n]) => k === 'sup' ? sup >= n : V.filter(c => lis(c).m >= k).length >= V.length * .7; let i = base; while (L[i + 1] && tient(L[i + 1])) i++;
-  const s = L[i + 1], manque = !s ? [] : s[1] === 'sup' ? MAT(mat).skills.filter(x => x.q[4] && !lis(mat + '.' + x.id).sup).map(x => mat + '.' + x.id) : V.filter(c => !(lis(c).m >= s[1]));
-  return { i, L, V, manque, suiv: s?.[0], nom: i < 0 ? null : L[i][0] };
-}
-const echelle = c => `<div class="echelle">${c.L.map(([n], i) => `<i class="${i <= c.i ? 'ok' : ''} ${i === c.i ? 'ici' : ''}">${n}</i>`).join('')}</div>`;
-const fort = () => { const L = P().matieres.map(m => [m, classe(m.id)]).filter(x => x[1].i >= 0); return L.length < 2 ? null : L.sort((a, b) => (indice(b[0].id) || 0) - (indice(a[0].id) || 0))[0][0]; };
-actions.niveaux = () => {
-  JX.stop(); AR.stop(); sess = null; fond(''); const F = fort();
-  montre(`${tetiere('Mes niveaux', btn('Mes trophées', 'progres', 'doux'))}<div class="page large"><div class="niveaux">${P().matieres.map(m => { const c = classe(m.id); return `<section class="carte ${F === m ? 'fort' : ''}">${F === m ? '<em>Ton point fort</em>' : ''}<h2>${m.nom}</h2><p class="classe">${c.i === -2 ? 'À découvrir' : c.nom ? `Niveau ${c.nom}` : `En route vers la ${c.suiv}`}</p>${echelle(c)}<p>${c.i === -2 ? `Encore quelques missions et je te dis où tu en es. Notions explorées : ${c.vus} sur ${c.V.length}.` : c.suiv ? `Pour atteindre le niveau ${c.suiv}, fais monter : <b>${c.manque.slice(0, 2).map(x => SK[x].titre).join(', ')}</b>.` : 'Tu es en haut de l’échelle du jeu. Chapeau.'}</p></section>`; }).join('')}</div></div>`);
-  dit(F ? `Ton point fort, c’est : ${F.nom}. Et chaque matière peut monter.` : 'Joue dans chaque matière : ton niveau apparaîtra ici.', '', F ? 'content' : 'malin');
-};
 actions.vu = i => { st.quest[i].vu = true; garde(); accueil(); };
 actions.mat = m => { const y = scrollY; st.mat = m; garde(); actions.montagne(); scrollTo(0, y); };
 actions.accueil = accueil;
@@ -244,7 +233,7 @@ function carte(mat, pro) {
   const sx = W * .5, sy = 84, k = f => f * W;
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${TRAME}<path d="M0 0H${W}V${H}H0z" fill="#17204d"/><path d="M0 ${H * .2}Q${k(.5)} ${H * .1} ${W} ${H * .24}V${H}H0z" fill="#5a2a6b"/><path d="M0 ${H * .36}Q${k(.5)} ${H * .28} ${W} ${H * .4}V${H}H0z" fill="#c2325a"/><path d="M0 ${H * .52}Q${k(.5)} ${H * .46} ${W} ${H * .56}V${H}H0z" fill="#f26a1b"/><circle cx="${k(.86)}" cy="${H * .5}" r="${Math.min(70, W * .1)}" fill="#ffd21f"/><g fill="#fff">${[.06, .15, .27, .36, .66, .78, .9, .96].map((x, i) => `<circle cx="${k(x)}" cy="${16 + i * 37 % 90}" r="2"/>`).join('')}</g>
   <g transform="translate(0 ${H * .22}) scale(${W / 300} ${H * .78 / 200})">${MONT(28, 40, 110, '#7a3a78', '#5a2a6b')}${MONT(276, 60, 100, '#7a3a78', '#5a2a6b')}</g><g transform="translate(0 ${sy}) scale(${W / 300} ${(H - sy) / 200})">${MONT(150, 0, 210, '#33406b', '#253057', 1)}<path d="M0 200V180L40 172 84 184 140 174 196 186 250 174 300 182V200z" fill="#120d24"/></g>${COUPOLE(sx, sy + 8, W < 560 ? .8 : 1.15, toutes().filter(s => lis(s.cle).ok).length > 0 || ouverts() > 0)}<polyline points="${pos.map(p => p.join()).join(' ')}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="14 10"/></svg>` +
-    L.map((s, i) => { const c = mat + '.' + s.id, e = lis(c), ici = testFait(mat) && c === pro; return `<button class="noeud ${e.ok ? 'ok' : ici ? 'ici' : e.m !== null ? 'mi' : ''}" style="left:${pos[i][0]}px;top:${pos[i][1]}px" data-a="skill:${c}" aria-label="${s.titre}, ${e.ok ? 'confirmée' : e.m === null ? 'à découvrir' : 'maîtrise ' + Math.round(valeur(c)) + ' sur 100'}"><i>${e.m === null ? i + 1 : Math.round(valeur(c))}</i><span>${s.titre}</span></button>`; }).join('');
+    L.map((s, i) => { const c = mat + '.' + s.id, e = lis(c), ici = testFait(mat) && c === pro; return `<button class="noeud ${e.ok ? 'ok' : ici ? 'ici' : e.m !== null ? 'mi' : ''}" style="left:${pos[i][0]}px;top:${pos[i][1]}px" data-a="skill:${c}" aria-label="${s.titre}, ${e.ok ? 'confirmée' : e.m === null ? 'à découvrir' : ETOILES_NOMS[ET.nb(c)].toLowerCase()}"><i>${e.m === null ? i + 1 : s.calme ? '' : `${ET.nb(c)}★`}</i><span>${s.titre}</span></button>`; }).join('');
 }
 let larg = innerWidth; addEventListener('resize', () => { if (innerWidth !== larg) { larg = innerWidth; if ($('#carte')) carte(st.mat, prochaine(st.mat)); decor(); } });
 
@@ -263,7 +252,7 @@ actions.texte = (n, b) => { st.textes = { ...st.textes, [n]: $('#txte').value.tr
 /* ---------- Leçon ---------- */
 actions.skill = c => {
   const s = SK[c], e = lis(c);
-  montre(`<div class="page"><section class="carte"><h1>${s.titre}</h1>${s.calme ? `<p>${s.intro}</p>` : `${planche(BD[c])}<p>${PLUS[c][0]}</p>`}
+  montre(`<div class="page"><section class="carte"><h1>${s.titre}</h1>${s.calme ? '' : `<p class="etat-notion">${ET.dessin(ET.nb(c))}<b>${ETOILES_NOMS[ET.nb(c)]}</b>${ET.pastille(c)}</p><p>${ET.pas(c)}</p>`}${s.calme ? `<p>${s.intro}</p>` : `${planche(BD[c])}<p>${PLUS[c][0]}</p>`}
   <div class="rang">${btn('Lire la leçon', `lecon:${c}:0`, 'gros')}${e.lecon || e.m >= 35 ? btn('M’entraîner', `pratique:${c}`, 'doux') : ''}${s.calme && e.pret && !e.ok && e.pret <= jour() ? btn('Confirmer la notion', `conf:${c}`, 'doux') : ''}${btn('Retour à la montagne', 'montagne', 'lien')}</div></section></div>`);
   dit(s.calme ? 'Prends ton temps. Aucune question n’est bête.' : e.m === null ? 'Nouvelle notion ! Commence par la leçon, elle est courte.' : e.ok ? 'Notion confirmée. Tu peux toujours t’entraîner pour rester en forme.' : e.pret ? `Bien joué. Reviens à partir du ${dateFr(e.pret)} pour la confirmer.` : 'Zou s’est encore trompée. Tu vois où ?');
 };
@@ -325,8 +314,8 @@ function suiteParc() {
   const S = sess, r = finPh(S), e = etat(S.s);
   const phase = ph => { S.ph = ph; S.rep = []; }, notion = (c, ph) => { S.s = c; etat(c); phase(ph); }, prochain = () => { const n = ouvertes(S.mat).find(c => !S.faits.some(f => f[0] === c)); if (!n || S.i >= S.total - 2) return false; notion(n, 'sonde'); return true; };
   if (S.ph === 'verif' && r) { // notion réussie il y a au moins 3 jours : est-elle toujours là ?
-    if (r === 'ok') { e.ok = true; e.m = Math.max(e.m, 90); e.pret = null; S.pts += crocs(15); semaine().rev++; S.faits.push([S.s, 'confirme']); const c = S.verif.shift(); if (c) notion(c, 'verif'); else if (!S.faits.some(f => f[0] === S.but)) notion(S.but, 'sonde'); else if (!prochain()) return finParc(); return entre(SK[S.s].titre, 'Toujours solide, plusieurs jours après. Notion confirmée !'); }
-    e.m = Math.min(e.m, 60); e.pret = null; S.verif = []; phase('appui'); return carteParc(0);
+    if (r === 'ok') { const deja = prouve(S.s); S.pts += crocs(15); semaine().rev++; S.faits.push([S.s, 'confirme']); const c = S.verif.shift(); if (c) notion(c, 'verif'); else if (!S.faits.some(f => f[0] === S.but)) notion(S.but, 'sonde'); else if (!prochain()) return finParc(); return entre(SK[S.s].titre, deja ? 'Tu t’en souviens encore, longtemps après. Bravo !' : 'Toujours solide, plusieurs jours après. Notion confirmée !'); }
+    e.m = Math.min(e.m, 60); e.pret = null; if (e.ok) e.rv = dans(7); S.verif = []; phase('appui'); return carteParc(0);
   }
   if (r === 'ok' && S.ph === 'sonde') { delete e.est; e.m = Math.max(e.m ?? 0, 75); regle(S.s); S.faits.push([S.s, 'acquis']); if (!prochain()) return finParc(); return entre(`${SK[S.s].titre}`, 'Notion acquise : on passe à la suivante !'); }
   if (r === 'non' && S.ph === 'sonde') { phase('appui'); return carteParc(0); }
@@ -431,7 +420,7 @@ function corrige(juste, avoue) {
     const o = q.due || q, k = st.rev.find(r => r.s === o.s && r.d === o.d && r.t === o.t); if (k) { k.b = 0; k.due = dans(1); } else if (!calme(o.s)) st.rev.push({ s: o.s, d: o.d, t: o.t, g: o.g, b: 0, due: dans(1) });
   }
   if (q.reprise) S.i--; // une reprise ne compte pas comme une question de plus
-  points(p); p = juste ? crocs((S.mode === 'parc' ? 3 : S.mode === 'pratique' || S.mode === 'monstre' ? 0 : 2) + (q.reprise || q.due ? 5 : 0)) : 0; S.pts += p; releve(); S.cour = null; st.sess = null; garde();
+  points(p); if (!juste) S.ko = (S.ko || 0) + 1; p = juste ? crocs(S.mode === 'monstre' ? 0 : ET.paie(q.s, S.mode, (q.type === 'qcm' || q.type === 'mot') && t < tempsMin(q) * .6 || S.hasards.filter(Boolean).length > 1, S.ko || 0) + (q.due ? PAIE.correction : 0)) : 0; if (juste && S.mode !== 'boss') { const x = ET.releve(q.s); if (x) { S.releve = x; S.pts += x; } } S.pts += p; releve(); S.cour = null; st.sess = null; garde();
   vue.querySelectorAll('.choix button,.puces button,.pave button,#rep').forEach(b => b.disabled = true);
   if (q.type === 'qcm') vue.querySelectorAll('.choix button').forEach((b, i) => b.classList.add(q.choix[i] === q.rep ? 'bon' : i === q.val ? 'faux' : '_'));
   if (q.type === 'mot') vue.querySelectorAll('.puces button').forEach((b, i) => b.classList.add(i === q.i ? 'bon' : i === q.val ? 'faux' : '_'));
@@ -477,10 +466,11 @@ function fin() {
   const S = sess, s = S.s, W = semaine(); let titre = 'Étape terminée', txt = '';
   if (S.mode === 'conf') {
     const e = etat(s), ok = S.bon >= 4; W.rev++;
-    if (ok) { e.ok = true; e.m = Math.max(e.m, 90); points(50); S.pts += crocs(40); titre = 'Notion confirmée !'; txt = '<p>Tu savais encore le faire plusieurs jours après. C’est ça, vraiment apprendre.</p>'; }
-    else { e.m = Math.min(e.m, 69); e.pret = null; titre = 'Presque'; txt = '<p>Il en fallait 4 sur 5. Relis la leçon et entraîne-toi : tu pourras réessayer dans quelques jours.</p>'; }
+    if (ok) { prouve(s); points(50); S.pts += crocs(40); titre = 'Notion confirmée !'; txt = '<p>Tu savais encore le faire plusieurs jours après. C’est ça, vraiment apprendre.</p>'; }
+    else { e.m = Math.min(e.m, 69); e.pret = null; if (e.ok) e.rv = dans(7); titre = 'Presque'; txt = '<p>Il en fallait 4 sur 5. Relis la leçon et entraîne-toi : tu pourras réessayer dans quelques jours.</p>'; }
   } else if (S.mode === 'rev') { W.rev++; titre = 'Révision terminée'; }
   else { if (W.lecEnCours === s) { W.lec++; delete W.lecEnCours; } const e = lis(s); if (e.pret && !e.ok) txt = `<p>Cette notion est bien partie. Reviens à partir du <b>${dateFr(e.pret)}</b> pour la confirmer.</p>`; }
+  if (S.releve) txt += `<p class="gain">Défi relevé : ${CROC}+${S.releve} Crocs</p>`;
   AR.travail(S.bon >= S.i / 2);
   const b = badges(); releve(); st.sess = null; sess = null; garde();
   montre(`<div class="page"><section class="carte"><h1>${titre}</h1><p><b>${pl(S.bon, 'bonne réponse', 'bonnes réponses')}</b>, ${fr(S.pts)} Crocs gagnés.</p>${txt}${DF.annonce()}${s && calme(s) ? '' : GR.ligne()}${b.length ? `<p><b>Nouveau badge :</b> ${b.join(', ')}</p>` : ''}
@@ -513,7 +503,7 @@ function courbe() {
 }
 const encode = () => { const c = { ...st, sess: null }; return 'ALT1.' + btoa(unescape(encodeURIComponent(JSON.stringify(c)))); };
 function bilan() {
-  const l = P().matieres.map(m => { const i = indice(m.id), f = m.skills.filter(s => lis(m.id + '.' + s.id).m !== null && lis(m.id + '.' + s.id).m < 35).map(s => s.titre); const k = classe(m.id); return `${m.nom} : ${k.i === -2 ? 'à découvrir' : k.nom ? 'niveau ' + k.nom : 'en route vers la ' + k.suiv}${i === null ? '' : ` (${i}/100)`}${f.length ? `. À travailler : ${f.join(', ')}` : ''}`; });
+  const l = P().matieres.map(ET.bilan);
   return `Bilan Altitude du ${dateFr(jour())}\n${l.join('\n')}\nJours validés ce mois-ci : ${SE.duMois(jour().slice(0, 7))}. Série : ${pl(SE.suite(), 'jour')}\nTemps d’exercice : ${Math.round(st.temps / 60)} min sur ${pl(st.jours.length, 'jour')}\nTrophées (notions maîtrisées) : ${DF.nbTroph()} sur ${DF.maxTroph()}. Boss battus : ${DF.battus()}\nNotions confirmées : ${toutes().filter(s => lis(s.cle).ok).length} sur ${toutes().length}`;
 }
 const horsLigne = () => `<p class="hl ${HORS.etat}"><i></i>${{ pret: 'Prêt pour jouer sans internet', attente: navigator.onLine ? 'Téléchargement en cours : laissez le jeu ouvert un instant' : 'Pas encore prêt : ouvrez le jeu une fois avec internet', impossible: 'Pas disponible dans ce navigateur' }[HORS.etat]}</p><p>${HORS.etat === 'impossible' ? 'Ouvrez le jeu depuis son adresse habituelle, dans Safari ou avec l’icône de l’écran d’accueil.' : 'Le jeu complet, avec la 3D, reste sur cet appareil. Les mises à jour arrivent seules quand internet revient, sans toucher à la progression. Vérifiez cette ligne depuis l’icône de l’écran d’accueil : c’est elle qui servira dans le bus.'}</p>`;
@@ -522,11 +512,11 @@ HORS.neuf = () => { if ($('.camp') && !occupe()) HORS.accueil(); };
 function pretUneFois() { try { if (localStorage.getItem(CLE + '.horsligne')) return; localStorage.setItem(CLE + '.horsligne', '1'); } catch (e) { return; } dit('<b>Prêt pour jouer sans internet !</b><p>Tu peux lancer le jeu dans le bus ou en avion, avec cette même icône.</p>', '', 'content'); }
 actions.parent = () => {
   JX.stop(); AR.stop(); fond(''); if (sess?.mode === 'test') st.testEn = sess; sess = null; const T = toutes(), h = T.reduce((a, s) => a + lis(s.cle).h, 0), n = T.reduce((a, s) => a + lis(s.cle).n, 0);
-  montre(`<div class="page"><section class="carte"><h1>Espace parent</h1><div class="envoi">${btn('Envoyer à mon parent', 'partage', 'gros')}<p>Ouvre le partage de l’appareil, avec le bilan et la sauvegarde. Rien ne part tout seul : vous choisissez à qui l’envoyer.</p></div><div class="chiffres">${P().matieres.map(m => { const i = indice(m.id); const k = classe(m.id); return `<div>${m.nom}<br><strong>${k.nom || '–'}</strong><br>${k.i === -2 ? 'à découvrir' : k.nom ? 'niveau atteint' : `en route vers la ${k.suiv}`}${i === null ? '' : `, indice ${i} / 100`}</div>`; }).join('')}</div>
-  <p class="note" style="margin-top:12px">Une indication, pas une évaluation officielle. Une classe est atteinte quand 7 notions sur 10 de l’objectif de mi-année sont maîtrisées à ce niveau. Une notion ne dépasse 80 que si elle est réussie à nouveau au moins 3 jours plus tard.</p>${courbe()}
+  montre(`<div class="page"><section class="carte"><h1>Espace parent</h1><div class="envoi">${btn('Envoyer à mon parent', 'partage', 'gros')}<p>Ouvre le partage de l’appareil, avec le bilan et la sauvegarde. Rien ne part tout seul : vous choisissez à qui l’envoyer.</p></div><div class="chiffres">${P().matieres.map(m => { const i = indice(m.id), T = m.skills.filter(s => !s.calme).map(s => m.id + '.' + s.id); return `<div>${m.nom}<br><strong>${ET.somme(T)} ★</strong><br>sur ${T.length * 4}${i === null ? '' : `, indice ${i} / 100`}</div>`; }).join('')}</div>
+  <p class="note" style="margin-top:12px">L’indice va de 0 à 100 sur tout le programme de l’année : il est bas en début d’année, c’est normal. Une notion ne dépasse 80 que si elle est réussie à nouveau au moins 3 jours plus tard.</p>${courbe()}
   <p>${Math.round(st.temps / 60)} min d’exercice sur ${pl(st.jours.length, 'jour')}. ${pl(n, 'réponse')} en entraînement. ${h ? `<b>${pl(h, 'réponse')} au hasard</b>, non ${h > 1 ? 'comptées' : 'comptée'} dans le niveau (fausse et plus rapide que le temps de lecture).` : 'Aucune réponse au hasard repérée.'}</p><p>${pl(st.parties || 0, 'partie sérieuse', 'parties sérieuses')} de mini-jeux. Les notions marquées « estimation » viennent du test seul : elles se corrigent pendant le jeu.</p>${memoire ? '' : '<p><b>Attention :</b> cet appareil bloque la mémoire du navigateur. La progression sera perdue à la fermeture. Copiez la sauvegarde ci-dessous.</p>'}
   <div class="rang">${btn('Retour au jeu', 'retour', 'gros')}${btn('Copier le bilan', 'copb', 'doux')}</div></section>
-  <section class="carte"><h2>Où en est chaque matière</h2>${P().matieres.map(m => { const c = classe(m.id), A = m.skills.map(s => m.id + '.' + s.id).filter(acquis); return `<div class="detail"><h3>${m.nom} : ${c.i === -2 ? 'à découvrir' : c.nom || `en route vers la ${c.suiv}`}</h3>${echelle(c)}${NOTE_NIVEAUX[m.id] ? `<p class="note">${NOTE_NIVEAUX[m.id]}</p>` : ''}<p><b>Acquis :</b> ${A.length ? A.map(x => SK[x].titre).join(', ') : 'rien de confirmé pour l’instant'}.</p>${c.i === -2 ? `<p><b>Pas assez de réponses</b> pour donner un niveau : ${c.vus} notions explorées sur ${c.V.length}.</p>` : c.suiv ? `<p><b>Pour le niveau ${c.suiv}, il manque :</b> ${c.manque.map(x => SK[x].titre).join(', ')}.</p>` : '<p>Le jeu ne contient pas assez d’exercices au-delà pour juger plus haut.</p>'}</div>`; }).join('')}</section>
+  ${ET.parent()}
   <section class="carte"><h2>Questions en attente</h2>${st.quest.length ? st.quest.map((k, i) => `<div style="border-top:1px solid #ddd3f0;padding:12px 0"><p><b>${esc(SK[k.s]?.titre || '')}</b>, ${dateFr(k.j)}<br>${esc(k.t)}${k.q ? `<br><small>Exercice : ${esc(k.q)}</small>` : ''}</p><textarea id="rp${i}" aria-label="Votre réponse" placeholder="Votre réponse, affichée ensuite par Léo">${esc(k.rep || '')}</textarea><div class="rang" style="margin-top:8px">${btn('Enregistrer la réponse', `rep:${i}`, 'doux')}${btn('Copier la question', `copq:${i}`, 'doux')}${btn('Supprimer', `supq:${i}`, 'lien')}</div></div>`).join('') : '<p>Aucune question pour le moment.</p>'}</section>
   ${Object.values(st.textes || {}).some(Boolean) ? `<section class="carte"><h2>Ses textes</h2>${Object.entries(st.textes).filter(x => x[1]).map(([i, t]) => `<p><b>Épisode ${+i + 1}.</b> <span style="white-space:pre-wrap">${esc(t)}</span></p>`).join('')}</section>` : ''}
   <section class="carte"><h2>Objectif de mi-année</h2><p>Notions visées pour un élève de 6e à la fin du premier semestre. C’est une proposition : les programmes sont annuels et chaque professeur choisit son ordre.</p>${P().matieres.map(m => { const L = vise(m.id), n = L.filter(acquis).length, dur = m.skills.filter(s => lis(m.id + '.' + s.id).dur).map(s => s.titre); return `<div class="ligne"><span>${m.nom}</span><span class="barre" role="img" aria-label="${n} sur ${L.length}"><i style="width:${n / L.length * 100}%"></i></span><span>${n} sur ${L.length}${dur.length ? ` · a bloqué sur : ${dur.join(', ')}` : ''}</span></div>`; }).join('')}<div class="rang">${P().matieres.filter(m => !testFait(m.id)).map(m => btn(`Test complet de ${m.nom.toLowerCase()} (facultatif)`, `test:${m.id}`, 'doux')).join('')}</div></section>
@@ -534,7 +524,7 @@ actions.parent = () => {
   ${QT.parent()}
   ${AR.reglages()}
   <section class="carte"><h2>Jouer sans internet</h2><div id="hl">${horsLigne()}</div></section>
-  <section class="carte"><h2>Sauvegarde</h2><p>La progression reste sur cet appareil. Pour la voir ailleurs, copiez le code, puis collez-le dans l’espace parent de l’autre appareil.</p>${btn('Copier la sauvegarde', 'cops', 'doux')}<p style="margin-top:16px"><label for="code">Coller une sauvegarde, ou écrire EFFACER pour tout recommencer :</label></p><textarea id="code"></textarea><div class="rang">${btn('Charger', 'charge', 'doux')}<span id="mes" role="status"></span></div></section></div>`);
+  <section class="carte"><h2>Sauvegarde</h2><p>La progression reste sur cet appareil. Pour la voir ailleurs, copiez le code, puis collez-le dans l’espace parent de l’autre appareil.</p>${btn('Copier la sauvegarde', 'cops', 'doux')}<p style="margin-top:16px"><label for="code">Coller une sauvegarde :</label></p><textarea id="code"></textarea><div class="rang">${btn('Charger', 'charge', 'doux')}<span id="mes" role="status"></span></div></section></div>`);
   dit('Ici, c’est pour les grands. Mais tu peux regarder, il n’y a pas de secret.');
 };
 actions.retour = accueil;
@@ -558,12 +548,13 @@ actions.charge = (_, b) => {
 /* ---------- Démarrage : on reprend la question en cours, si elle existe ---------- */
 SE = CALENDRIERS({ valide: c => BM.valide(c), st: () => st, garde, crocs, jour, parDefaut: RYTHME.jour });
 QT = QUOTIDIEN({ $, btn, montre, dit, actions, st: () => st, garde, jour, lundi, crocs, fond, lis, acquis, toutes: () => toutes().filter(s => !s.calme), objectifs: () => P().matieres.flatMap(m => vise(m.id)), existe: c => !!SK[c] && !calme(c), titre: c => SK[c].titre, indice: c => SK[c].indice, matiere: c => MAT(c.split('.')[0]).nom, lance: s => lance(s), accueil: () => accueil(), attente: () => GR.attente() });
-GR = GRADE({ avatar: () => BQ.svg(), COCHE, btn, pl, montre, dit, actions, st: () => st, garde, toutes: () => toutes().filter(s => !s.calme), lis, acquis, crocs, fond, accueil: () => accueil(), jour, melange: l => hasard(graine()).melange(l) });
+GR = GRADE({ dans, perso3d: () => BQ.module(), pour3d: () => BQ.etat(), photo: () => BQ.refais(), image: () => BQ.image(), avatar: () => BQ.svg(), COCHE, btn, pl, montre, dit, actions, st: () => st, garde, toutes: () => toutes().filter(s => !s.calme), lis, acquis, crocs, fond, accueil: () => accueil(), jour, melange: l => hasard(graine()).melange(l) });
 DF = DEFIS({ grade: () => GR.ligne(), $, vue, btn, pl, montre, dit, actions, st: () => st, garde, lundi, toutes: () => toutes().filter(s => !s.calme), lis, acquis, crocs, fond, lance: s => lance(s), ouvertes, accueil: () => accueil(), titre: c => SK[c].titre, existe: c => !!SK[c] && !calme(c), matieres: () => P().matieres, vues: () => semaine().vus || [], melange: l => hasard(graine()).melange(l), avatar: () => BQ.svg(), saison1: () => ouverts() >= HISTOIRE.length });
+ET = ETOILES({ jour, st: () => st, btn, pl, montre, dit, actions, garde, crocs, lis, acquis, calme, valeur, tetiere, date: d => dateFr(d).slice(0, -5), toutes: () => toutes().filter(s => !s.calme), titre: c => SK[c].titre, matieres: () => P().matieres, note: m => NOTE_MATIERES[m], calmeTout: () => { JX.stop(); AR.stop(); sess = null; fond(''); }, priorites: () => [...Object.entries(DABORD).flatMap(([m, L]) => L.map(i => m + '.' + i)), ...P().matieres.flatMap(m => vise(m.id))] });
 MO = MONSTRE({ $, btn, pl, montre, dit, actions, st: () => st, garde, jour, crocs, fond, lance: s => lance(s), existe: c => !!SK[c] && !calme(c), titre: c => SK[c].titre, matiere: c => MAT(c.split('.')[0]).nom, melange: l => hasard(graine()).melange(l), avatar: () => BQ.svg(), annonce: () => DF.annonce() + GR.ligne() });
 BM = BOITE({ btn, pl, montre, dit, actions, st: () => st, garde, jour, crocs, fond, tetiere, fait: () => SE.fait(jour()), minutes: () => Math.max(1, Math.ceil((SE.but() - SE.sec()) / 60)), objet: id => DESSIN(id), melange: l => hasard(graine()).melange(l) });
 JX = JEUX({ trophees: () => DF.annonce() + GR.ligne(), entete, $, vue, btn, montre, dit, actions, pl, st: () => st, garde, depart, graine, note: noteJeu, permis, difficile, alea: Math.random, badges, releve, crocs, mission: (...a) => AR.mission(...a), jauge: () => AR.jauge(), accueil: () => accueil(), indice: c => SK[c].indice, titre: c => SK[c].titre, moi: () => BQ.moi(), visage: () => BQ.visage() });
-BQ = BOUTIQUE({ quete: () => QT, etape: (...a) => GR.etape(...a), cle: CLE, $, vue, btn, montre, dit, actions, st: () => st, garde, occupe, calme: () => { JX.stop(); AR.stop(); }, accueil: () => accueil() });
+BQ = BOUTIQUE({ stade: () => GR.stade(), quete: () => QT, etape: (...a) => GR.etape(...a), cle: CLE, $, vue, btn, montre, dit, actions, st: () => st, garde, occupe, calme: () => { JX.stop(); AR.stop(); }, accueil: () => accueil() });
 AR = ARCADE({ moi: () => BQ.moi(), compte: s => SE.ajoute(s), $, vue, btn, montre, dit, actions, pl, st: () => st, garde, occupe, accueil: () => accueil(), matieres: () => P().matieres, travaille: () => !AR?.partie && (occupe() || !!$('[data-a^="lecon"],[data-a^="finlecon"],.py')) });
 MD = MODULES({ $, btn, montre, dit, actions, tetiere, st: () => st, garde, jour, crocs, entete, niveau: NIVEAU_JEU, ocr: DOSSIER_OCR, calme: () => { JX.stop(); AR.stop(); sess = null; fond(''); }, accueil: () => accueil(), mission: (...a) => AR.mission(...a), travail: ok => AR.travail(ok), temps: s => AR.temps(s), jauge: () => AR.jauge(), permis: a => options().some(o => o[0] === a) });
 window.__jeu = { joue: id => JX.commence(id), get arcade() { return AR.partie; }, get partie() { return JX.partie; }, get st() { return st; }, get q() { return Q0; }, get sess() { return sess; } };

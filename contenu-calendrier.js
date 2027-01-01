@@ -4,7 +4,7 @@
 /* Rythme de départ, modifiable dans l'Espace parent : missions par expédition, minutes d'arcade gagnées, réserve maximum, minutes de travail pour valider un jour. */
 const RYTHME = { n: 4, min: 7, max: 15, jour: 20 };
 const NIVEAU_JEU = '6e', DOSSIER_OCR = 'ocr/'; // niveau des devoirs et du tour du monde ; dossier de lecture des photos
-const CALENDRIER = { jour: 25, semaine: [5, 100], mois: 20 };
+const CALENDRIER = { jour: 15, semaine: [5, 60], mois: 20 };
 const CADEAU_MOIS = [
   ['Igloo lumineux', '<path d="M-64 0a64 62 0 0 1 128 0z" fill="#dff3ff"/><path d="M-62-16H62M-54-34H54M-34-52H34M-30-16V0M30-16V0M0-34v-18" stroke="#8fc6e6" stroke-width="4"/><path d="M-22 0v-16a22 20 0 0 1 44 0V0z" fill="#ffd21f"/>'],
   ['Traîneau de course', '<path d="M-76-34H52q20 0 24-24" fill="none" stroke-width="9"/><path d="M-70-34l10-34h74l20 34z" fill="#e0233f"/><path d="M-76-4H60q18 0 20-18" fill="none" stroke="#ffd21f" stroke-width="9"/><path d="M-50-34v28M30-34v28" stroke-width="7"/>'],
@@ -35,8 +35,4 @@ const COFFRES = [
   ['Trône de glace', '<path d="M-44-134l20 20L0-146l24 32 20-20V0h-88z" fill="#8fe3ff"/><path d="M-56-60h22v60h-22zM34-60h22V0H34z" fill="#5cc8ee"/><path d="M-34-50h68v22h-68z" fill="#e0233f"/>'],
   ['Bonsaï millénaire', '<path d="M-46-18h92l-10 18h-72z" fill="#33406b"/><path d="M-4-18q-16-30 8-48t-4-40" fill="none" stroke="#8a5326" stroke-width="14"/><path d="M-66-74q0-26 30-24 10-16 30-6 18 20-4 32-40 12-56-2z" fill="#0b8f5a"/><path d="M-20-110q8-30 40-24 32 4 28 28-20 20-50 12-20-2-18-16z" fill="#19a974"/>']
 ];
-/* Échelle des classes, par matière. [classe, maîtrise demandée] : la classe est atteinte quand 7 notions visées sur 10 ont cette maîtrise.
-   'sup' = a réussi, dans ce nombre de notions, des exercices au-delà de la 6e. L'échelle s'arrête là où le jeu n'a plus assez de contenu pour juger. */
-const NIVEAUX = { defaut: [['CM1', 0], ['CM2', 35], ['6e', 70]], maths: [['CM1', 0], ['CM2', 35], ['6e', 70], ['5e', 'sup', 6]], anglais: [['6e', 35], ['5e', 70]] };
-const ASSEZ = { reponses: 15, part: .5 }; // en dessous : « à découvrir »
-const NOTE_NIVEAUX = { anglais: 'Comparé à l’anglais ordinaire du collège, pas à une section internationale.' };
+const NOTE_MATIERES = { anglais: 'Comparé à l’anglais ordinaire du collège, pas à une section internationale.' };

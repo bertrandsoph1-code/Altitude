@@ -7,7 +7,7 @@ const PERSOS = {
   comete: ['Comète', null, 1, [17.1, 13.7, 65.9, 40.6]], ninja: ['Ninja', null, 1, [17.1, 13.7, 65.9, 40.6]], dino: ['Dino', null, 1, [14.7, 13.7, 70.7, 42.5]],
   renard: ['Renard', null, 0, [15.9, 15.5, 68.3, 39.9]], eclipse: ['Éclipse', null, 1, [17.1, 13.7, 65.9, 40.6]], robot: ['Robot', null, 0, [17.1, 13.7, 65.9, 40.6]]
 };
-const LOOKS = { base: ['Tenue de base', 0], street: ['Street', 160], pilote: ['Pilote', 180], espace: ['Explorateur de l’espace', 280], prestige1: ['Ombre d’argent', null], prestige2: ['Dino cosmique', null], prestige3: ['Robot néon', null], prestige4: ['Maître du givre', null], prestige5: ['Légende dorée', null] }; // null = ne s'achète pas
+const LOOKS = { base: ['Tenue de base', 0], street: ['Street', 160], pilote: ['Pilote', 180], espace: ['Explorateur de l’espace', 280], prestige1: ['Ombre d’argent', 1200, 2], prestige2: ['Dino cosmique', 2000, 4], prestige3: ['Robot néon', 3000, 6], prestige4: ['Maître du givre', 4000, 8], prestige5: ['Légende dorée', 5500, 10] }; // troisième valeur : prestige demandé avant de pouvoir l'acheter
 /* Personnages à débloquer, dans cet ordre : jours validés demandés depuis le précédent, et au moins une notion maîtrisée ou confirmée entre-temps. */
 const DEBLOQUE = { ordre: ['ninja', 'comete', 'renard', 'robot', 'dino', 'eclipse'], jours: [5, 5, 5, 5, 5, 5] };
 const ARTICLES3D = ['baskets', 'bottes', 'cargo', 'eclair', 'maillot', 'explorateur', 'glace', 'casquette', 'bonnet', 'couronne', 'lunettes', 'ski', 'sac', 'cape', 'ailes', 'ballon', 'lampe'];
