@@ -62,6 +62,7 @@ const BD = {
   'anglais.questions': ['You like bamboo?', 'Commence par do, et je te réponds oui.']
 };
 const PLUS = {
+  'sciences.puberte': ['Une leçon calme, à ton rythme. Tu peux la lire seul, ou avec ton papa.', 'Une question n’est jamais bête. <b>Tu peux en parler avec ton papa pour en savoir plus.</b>'],
   'maths.proportion': ['On raconte que Thalès a mesuré une grande pyramide <b>sans y monter</b>, grâce à son ombre.', 'Quand l’ombre d’un bâton est aussi longue que le bâton, celle d’un arbre est aussi longue que l’arbre. À un même moment, les ombres sont <b>proportionnelles</b> aux hauteurs. Essaie dehors !'],
   'maths.angles': ['Un tour complet est partagé en <b>360 degrés</b>, une habitude héritée des savants de Babylone.', 'Un angle droit, c’est un quart de tour : 360 ÷ 4 = <b>90 degrés</b>. Et un demi-tour ? <i>Réponse : 180 degrés.</i>'],
   'maths.symetrie': ['Un flocon de neige a souvent <b>6 branches</b> presque pareilles, comme une étoile.', 'Combien d’axes de symétrie a un cercle ? Toutes les droites qui passent par son centre : une <b>infinité</b>.'],
