@@ -156,3 +156,8 @@ button{border-radius:8px;color:var(--nuit)}
 @media(max-width:620px){.vitrine{grid-template-columns:minmax(0,1fr)}.modele>svg{max-height:260px}.cap .moi{width:84px}.score b{font-size:18px}.scene text{font-size:30px}}
 @media(max-height:900px) and (min-width:800px){.scene:has(>svg){max-width:calc(42vh*1.72)}.scene.ravin{max-width:calc(33vh*1.875)!important}.ordre{margin:6px 0}.jeu{padding-top:8px}}
 @media(max-width:620px){.onglets.dedans{gap:5px}.onglets.dedans button{font-size:17px;letter-spacing:0;padding:6px 2px}}
+
+/* Explications des mini-jeux */
+.retour.aideur{background:#fff}.aideur h2{font-size:32px;margin:0 0 8px}.aide{display:block;width:100%;max-width:640px;height:auto;margin:10px auto}.aide text{font-family:Lexend,sans-serif}.retour ol,.aideur ul{margin:8px 0;padding-left:24px}.retour ol li,.aideur ul li{margin:6px 0;line-height:1.5}.aideur .ex{color:#1d46ab}.aideur s{color:#a3122c}
+.aideur .cm{columns:2;max-width:520px}.aideur .zoom{font-size:24px;font-weight:600}.saut{animation:saut .35s both}@keyframes saut{from{opacity:0}}@media(prefers-reduced-motion:reduce){.saut{animation:none}}
+.jeu #verdict{scroll-margin-bottom:190px}

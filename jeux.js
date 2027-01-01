@@ -11,7 +11,7 @@ const ROUTE = [1, 2, 4, 7, 10, 14]; // parties sérieuses qui ouvrent les épiso
 
 /* ---------- Énigmes, séparées de l'affichage pour pouvoir les contrôler ---------- */
 function enigmeTir(d, fraction, h) { // v = place exacte, [a, b] = bords de la ligne, g = graduations par unité (0 : aucune)
-  const F = (n, q, a, b, g, exp) => ({ s: 'maths.fractions', d, t: frac(n, q), v: n / q, a, b, g, exp });
+  const F = (n, q, a, b, g, exp) => ({ s: 'maths.fractions', d, t: frac(n, q), v: n / q, num: n, den: q, a, b, g, exp });
   const N = (v, a, b, g, exp, t, s) => ({ s: 'maths.' + (s || 'decimaux'), d, t: t || fr(v), v: propre(v), a, b, g, exp });
   const pas = n => `${n} petit${n > 1 ? 's' : ''} pas`;
   if (fraction) {
@@ -81,11 +81,20 @@ function JEUX(A) {
     dit('<b>Là, tu joues au hasard, et ça ne rapporte rien.</b> Prends une seconde pour viser : tu peux vraiment gagner.', '', 'calme');
     const k = setInterval(() => { if (J !== p || !b.isConnected) return clearInterval(k); if (--n > 0) b.textContent = `On souffle… ${n}`; else { clearInterval(k); b.disabled = false; b.textContent = 'Je reprends'; } }, 1000);
   }
+  /* Explications : avant le premier essai d'un nouveau type, et à la demande. Une question expliquée ne compte pas comme réussie seul. */
+  const vu = () => S().aideVue = S().aideVue || {};
+  const expliqueAvant = (cle, html, f) => { const V = [].concat(cle).map(c => `${J.id}.${c}`); if (V.every(c => vu()[c])) return f(); J.pret = () => { V.forEach(c => vu()[c] = 1); A.garde(); f(); }; montre(`<div class="jeu"><div class="retour aideur"><div>${html}</div><div class="rang">${btn('J’ai compris, je joue', 'pret', 'gros')}${btn('Quitter', 'quitte', 'lien')}</div></div></div>`, true); dit('On regarde d’abord comment ça marche. Prends ton temps.', '', 'malin'); };
+  actions.pret = () => { const f = J?.pret; if (f) { J.pret = null; f(); } };
+  actions.explique = () => {
+    if (!J) return; J.nbAide = (J.nbAide || 0) + 1; if (!J.fini) J.aide = true;
+    const k = J.nbAide, h = J.id === 'tir' ? AIDE.tir.autre(J.q, k) : J.id === 'pont' ? AIDE.pont.autre(J.q, k) : AIDE.pirate.autre(J.M, J.trouve, k);
+    $('#verdict').innerHTML = `<div class="retour aideur">${h}</div>`; const b = $('[data-a=explique]'); if (b) b.textContent = 'Explique-moi encore'; dit(k > 2 ? 'Si ça coince encore, appelle ton parent : regardez le dessin ensemble.' : 'Lis ça tranquillement. Pas clair ? Redemande !', '', 'pensif'); $('#verdict').scrollIntoView({ block: 'nearest', behavior: calme ? 'auto' : 'smooth' });
+  };
   const tableau = (total, unite) => `<div class="score"><span><b>Toi</b><i>${J.moi}</i></span><em>${unite} ${Math.min(J.tour + 1, total)} / ${total}</em><span><i>${J.lui}</i><b>${J.id === 'pirate' ? 'Le pirate' : J.rival[0]}</b></span></div>`;
-  const bas = (b, retour = '') => `<div id="verdict" role="status">${retour}</div><div class="rang" id="bas">${b}${btn('Quitter', 'quitte', 'lien')}</div>`;
+  const bas = (b, retour = '') => `<div id="verdict" role="status">${retour}</div><div class="rang" id="bas">${b}${btn('Explique-moi', 'explique', 'doux')}${btn('Quitter', 'quitte', 'lien')}</div>`;
   const ecran = h => montre(`<div class="jeu">${h}</div>`, J.tour === 0);
   function verdict(html, bien) { $('#verdict').innerHTML = `<div class="retour ${bien ? 'oui' : ''}">${html}</div>`; }
-  function suite(f, pause) { $('#bas').innerHTML = btn('Continuer', 'jsuite', 'gros') + btn('Quitter', 'quitte', 'lien'); J.apres = f; const b = $('#bas .gros'); if (pause) return souffle(b); b.disabled = true; attends(1500, () => { b.disabled = false; }); $('#bas').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  function suite(f, pause) { $('#bas').innerHTML = btn('Continuer', 'jsuite', 'gros') + (J.id === 'pirate' ? '' : btn('Explique-moi', 'explique', 'doux')) + btn('Quitter', 'quitte', 'lien'); J.apres = f; const b = $('#bas .gros'); if (pause) return souffle(b); b.disabled = true; attends(1500, () => { b.disabled = false; }); $('#bas').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   actions.jsuite = () => { const f = J?.apres; if (f) { J.apres = null; f(); } };
   actions.quitte = () => { J = null; A.accueil(); };
   actions.son = (_, b) => { S().son = S().son === false; A.garde(); b.textContent = S().son === false ? 'Son coupé' : 'Son activé'; SON.pose(); };
@@ -95,8 +104,13 @@ function JEUX(A) {
   function tourTir() {
     if (J.tour >= 10) return termine();
     const attaque = J.tour % 2 === 0, h = hasard(A.graine()); let q;
-    for (let i = 0; i < 20; i++) { q = enigmeTir(d(), (J.tour >> 1) % 2 === (attaque ? 0 : 1), h); if (!J.vus.includes(q.t)) break; }
-    J.vus.push(q.t); Object.assign(J, { q, attaque, x: .5, bouge: false, fini: false, t0: Date.now(), mine: 'malin' });
+    const fra = (J.tour >> 1) % 2 === (attaque ? 0 : 1), su = J.r.su = J.r.su || {}, av = AIDE.tir.avant[fra ? 'fraction' : 'decimal']; let n = d(); // on ne monte que si le type précédent est réussi
+    for (let i = 2; i <= n; i++) if ((su[av[i][0]] || 0) < av[i][1]) n = i - 1;
+    for (let i = 0; i < 20; i++) { q = enigmeTir(n, fra, h); if (!J.vus.includes(q.t)) break; }
+    J.vus.push(q.t); expliqueAvant(AIDE.tir.type(q), AIDE.tir.lecon(q, !Object.keys(vu()).some(k => k.startsWith('tir.'))), () => jouerTir(q, attaque));
+  }
+  function jouerTir(q, attaque) {
+    Object.assign(J, { nbAide: 0, aide: false, q, attaque, x: .5, bouge: false, fini: false, t0: Date.now(), mine: 'malin' });
     const g = q.g ? [...Array(Math.round((q.b - q.a) * q.g) + 1).keys()].map(i => q.a + i / q.g) : [q.a, q.b], X = v => X0 + (v - q.a) / (q.b - q.a) * LG;
     const entiers = new Set([...g.filter(v => Math.abs(v - Math.round(v)) < 1e-6), q.a, q.b]);
     ecran(`${tableau(10, 'Tir')}<p class="ordre">${attaque ? 'À toi de tirer. Vise' : `${J.rival[0]} tire ! Plonge à`} <b>${q.t}</b></p>
@@ -125,25 +139,29 @@ function JEUX(A) {
   actions.tirer = () => {
     if (!J || J.fini || !J.bouge) return; J.fini = true; const { q, attaque } = J, v = q.a + J.x * (q.b - q.a), juste = Math.abs(v - q.v) <= tolerance(q) + 1e-9;
     const xj = X0 + J.x * LG, xv = X0 + (q.v - q.a) / (q.b - q.a) * LG, but = attaque ? xj : xv, g0 = +($('#gardien').getAttribute('transform').match(/-?[\d.]+/) || [300])[0], g1 = attaque ? (juste ? xj + (xj > 300 ? -190 : 190) : xj) : xj;
+    const ty = AIDE.tir.type(q), su = J.r.su; if (juste && !J.aide) { su[ty] = (su[ty] || 0) + 1; su['x' + ty] = 0; } else if (!juste && (su['x' + ty] = (su['x' + ty] || 0) + 1) >= 2) { su['x' + ty] = 0; const p = Object.values(AIDE.tir.avant).flat().find((x, i, L) => x && ({ fracplus: 'frac', moins: 'fracplus', sans: 'moins', entier: 'dixieme', centieme: 'entier', calcul: 'centieme' })[ty] === x[0]); if (p) su[p[0]] = p[1] - 1; } // deux erreurs de suite : on repasse par le type plus simple
     const pause = bilan(q, juste, { alea: Date.now() - J.t0 < 1800, aide: J.aide }); J.aide = false; $('#bas .gros').disabled = true; $('#mire').setAttribute('opacity', '.35'); SON.tir();
     anime(520, k => { const e = 1 - (1 - k) ** 2; $('#balle').setAttribute('transform', `translate(${300 + (but - 300) * e} ${322 - 172 * e - Math.sin(k * Math.PI) * 30}) scale(${1 - .3 * k}) rotate(${k * 540})`); $('#gardien').setAttribute('transform', `translate(${g0 + (g1 - g0) * e} 0)`); }, () => {
       $('#vrai').setAttribute('transform', `translate(${xv} 0)`); $('#vrai').setAttribute('opacity', '1');
       if (juste) gagneCrocs(3); if (attaque && juste) J.moi++; if (!attaque && !juste) J.lui++;
       (juste ? SON.bien : SON.mal)(); boum(attaque ? (juste ? 'BUT !' : 'ARRÊT !') : juste ? 'ARRÊT !' : 'BUT…', juste); $('.score').outerHTML = tableau(10, 'Tir'); J.tour++;
       if (juste) { verdict(`<b>${attaque ? 'En pleine lucarne.' : 'Quel plongeon !'}</b> ${q.exp}`, true); dit('Bien visé !', '', 'content'); attends(1900, tourTir); }
-      else { verdict(`<b>${q.t} était au repère jaune.</b> ${q.exp}`); if (!pause) dit(attaque ? 'Le gardien était dessus. Regarde le repère jaune, c’était là.' : 'Parti du mauvais côté. Regarde où est le repère jaune.', '', 'surpris'); suite(tourTir, pause); }
+      else { verdict(`<b>${q.t} était au triangle jaune.</b>${AIDE.tir.dessin(q, v)}<ol>${AIDE.tir.pas(q).map(p => `<li>${p}</li>`).join('')}</ol>`); if (!pause) dit(attaque ? 'Le gardien était dessus. Regarde le repère jaune, c’était là.' : 'Parti du mauvais côté. Regarde où est le repère jaune.', '', 'surpris'); suite(tourTir, pause); }
     });
   };
 
   /* ===== 2. Le pont de glace : assembler des longueurs, c'est construire ===== */
   function tourPont() {
     if (J.tour >= 6) return termine();
-    const h = hasard(A.graine()), q = enigmePont(d(), h); Object.assign(J, { q, pose: [], fini: false, coup: 1, t0: Date.now(), fin: h.n(370, 500), mine: 'malin' }); dessinePont();
+    const h = hasard(A.graine()), q = enigmePont(vu()['pont.dixieme'] ? d() : 1, h); expliqueAvant(AIDE.pont.type(q), AIDE.pont.lecon(q), () => jouerPont(q, h));
+  }
+  function jouerPont(q, h) {
+    Object.assign(J, { nbAide: 0, aide: false, q, pose: [], fini: false, coup: 1, t0: Date.now(), fin: h.n(370, 500), mine: 'malin' }); dessinePont();
     dit(J.tour ? ['La brume cache l’autre bord. Fais confiance à ton calcul.', 'Commence par la plus longue planche, pour voir.', 'Regarde d’abord les chiffres après la virgule.'][J.tour % 3] : 'Il faut traverser, mais la brume cache l’autre côté ! Au-dessus, tu as la longueur exacte. Trop court, tu tombes. Trop long, ça bascule.', btn('Un indice', 'pindice'));
   }
   actions.pindice = () => { J.aide = true; const x = J.q.p[J.q.sol[0]]; dit(`La planche de <b>${x[0]}</b> est dans le bon pont. Combien reste-t-il à construire ?`, '', 'pensif'); };
   function dessinePont() {
-    const q = J.q, e = (J.fin - 110) / q.L; let x = 110;
+    const garde = J.nbAide && $('#verdict .aideur')?.outerHTML, q = J.q, e = (J.fin - 110) / q.L; let x = 110; // l'explication reste visible pendant la construction
     const pl2 = J.pose.map(i => { const w = q.p[i][1] * e, r = `<rect x="${x}" y="196" width="${w}" height="20" fill="#c98a4b" stroke="${ENCRE}" stroke-width="4"/>`; x += w; return r; }).join('');
     ecran(`${tableau(6, 'Pont')}<p class="ordre">Le ravin mesure exactement <b>${q.t}</b></p>
     <div class="scene ravin"><svg viewBox="0 0 600 320" role="img" aria-label="Un ravin dans la brume">${TRAME}<path d="M0 0H600V320H0z" fill="#5a2a6b"/><path d="M0 90Q300 30 600 100V320H0z" fill="#c2325a"/><path d="M0 200L120 90 210 170 330 60 460 170 540 110 600 160V320H0z" fill="#7a3a78"/><path d="M330 60l36 32-20 2-18 14-22-16z" fill="#fff"/><path d="M0 286Q300 262 600 290V320H0z" fill="#e6f4ff"/>
@@ -151,7 +169,7 @@ function JEUX(A) {
     <g id="brume"><path d="M300 0H600V320H300q40-50 0-90 44-40 4-84 40-46-4-84 30-30 0-62z" fill="#dfe6fa"/><path d="M340 60q40-30 80 0t80 0M330 150q40-30 80 0t80 0 80 0M350 240q40-30 80 0t80 0" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/></g><g id="pont">${pl2}</g><g id="leo">${tete('moi', 58, 90, 82)}</g></svg></div>
     <div class="etabli" aria-label="Ton pont">${J.pose.length ? J.pose.map(i => `<button class="mise" data-a="ote:${i}">${q.p[i][0]}</button>`).join('<span>+</span>') : '<span>Touche des planches pour construire le pont.</span>'}</div>
     <div class="planches">${q.p.map((p, i) => `<button data-a="planche:${i}" ${J.pose.includes(i) ? 'disabled' : ''}>${p[0]}</button>`).join('')}</div>${bas(btn('Traverser', 'traverse', 'gros'))}`);
-    $('[data-a=traverse]').disabled = !J.pose.length; J.x1 = x;
+    $('[data-a=traverse]').disabled = !J.pose.length; J.x1 = x; if (garde) { $('#verdict').innerHTML = garde; $('[data-a=explique]').textContent = 'Explique-moi encore'; }
   }
   actions.planche = i => { if (!J || J.fini) return; J.pose.push(+i); SON.pose(); dessinePont(); };
   actions.ote = i => { if (!J || J.fini) return; J.pose = J.pose.filter(x => x !== +i); dessinePont(); };
@@ -162,12 +180,13 @@ function JEUX(A) {
     anime(700, k => $('#brume').setAttribute('opacity', 1 - k), () => {
       const but = juste ? J.fin + 20 - 58 : Math.min(fin, J.fin) - 70;
       anime(juste ? 1300 : 900, k => L.setAttribute('transform', `translate(${but * k} ${-Math.abs(Math.sin(k * 18)) * 10})`), () => {
+        const AVEC = () => BANDES(q.L, J.pose.map(i => [q.p[i][0].replace(/<span[^>]*><span>(\d+)<\/span><span>(\d+)<\/span><\/span>/, '$1/$2'), q.p[i][1]]));
         const clos = () => {
           (juste ? SON.bien : SON.mal)(); boum(juste ? 'TRAVERSÉ !' : court ? 'PLOUF !' : 'CRAC !', juste);
           if (juste) gagneCrocs(premier ? 5 : 3); if (juste || !premier) { J.tour++; if (juste && premier) J.moi++; if (A.alea() < .45 + .09 * (J.r.riv % RIVAUX.length)) J.lui++; $('.score').outerHTML = tableau(6, 'Pont'); }
           if (juste) { verdict(`<b>${premier ? 'Du premier coup !' : 'Cette fois, ça tient.'}</b> ${somme}.`, true); dit('Solide, ce pont !', '', 'content'); attends(2200, tourPont); }
-          else if (premier) { verdict(`<b>${court ? 'Trop court' : 'Trop long'} de ${m(Math.abs(q.L - tot))}.</b> Ton pont : ${somme}.`); if (!pause) dit('Brrr, elle est froide ! Répare-le : tu sais maintenant de combien tu t’es trompé.', '', 'surpris'); suite(() => { J.coup = 2; J.fini = false; J.t0 = Date.now(); dessinePont(); }, pause); $('#bas .gros').textContent = pause ? $('#bas .gros').textContent : 'Réparer le pont'; }
-          else { verdict(`<b>Il fallait :</b> ${q.sol.map(i => q.p[i][0]).join(' + ')} = ${q.t}.<br>Ton pont : ${somme}.`); if (!pause) dit('On passe par le téléphérique. Le prochain sera le bon !', '', 'pensif'); suite(tourPont, pause); }
+          else if (premier) { verdict(`<b>${court ? 'Trop court' : 'Trop long'} de ${m(Math.abs(q.L - tot))}.</b> Ton pont : ${somme}.${AVEC()}`); if (!pause) dit('Brrr, elle est froide ! Répare-le : tu sais maintenant de combien tu t’es trompé.', '', 'surpris'); suite(() => { J.coup = 2; J.fini = false; $('#verdict').innerHTML = ''; J.nbAide = 0; J.t0 = Date.now(); dessinePont(); }, pause); $('#bas .gros').textContent = pause ? $('#bas .gros').textContent : 'Réparer le pont'; }
+          else { verdict(`<b>Il fallait :</b> ${q.sol.map(i => q.p[i][0]).join(' + ')} = ${q.t}.<br>Ton pont : ${somme}.${AVEC()}`); if (!pause) dit('On passe par le téléphérique. Le prochain sera le bon !', '', 'pensif'); suite(tourPont, pause); }
         };
         if (juste) return clos();
         if (court) anime(600, k => L.setAttribute('transform', `translate(${but + 40 * k} ${190 * k * k}) rotate(${k * 60} 58 150)`), clos);
@@ -182,7 +201,11 @@ function JEUX(A) {
     const n = d(), r = J.r; r.vus = r.vus || {}; let L = PIRATE[n].map((_, i) => i).filter(i => !(r.vus[n] || []).includes(i) && !J.vus.includes(n + '.' + i));
     if (!L.length) { r.vus[n] = []; L = PIRATE[n].map((_, i) => i).filter(i => !J.vus.includes(n + '.' + i)); }
     const i = L[Math.floor(A.alea() * L.length)]; (r.vus[n] = r.vus[n] || []).push(i); J.vus.push(n + '.' + i);
-    const M = lireMessage(PIRATE[n][i]); Object.assign(J, { n, M, trouve: [], alertes: 0, rapides: 0, fini: false, t0: Date.now(), tap: Date.now() });
+    const M = lireMessage(PIRATE[n][i]), N = AIDE.pirate.types(M), neuf = N.filter(x => !vu()['pirate.' + x]);
+    expliqueAvant(neuf, AIDE.pirate.lecon(neuf, !Object.keys(vu()).some(k => k.startsWith('pirate.'))), () => jouerPirate(n, M));
+  }
+  function jouerPirate(n, M) {
+    Object.assign(J, { nbAide: 0, aide: false, n, M, trouve: [], alertes: 0, rapides: 0, fini: false, t0: Date.now(), tap: Date.now() });
     const tot = M.filter(w => w.faute).length;
     ecran(`${tableau(5, 'Message')}<p class="ordre">${n < 3 ? `Le pirate a changé <b>${tot} mots</b>. Touche-les.` : 'Combien de mots a-t-il changés ? <b>À toi de voir.</b> Touche-les.'}</p>
     <div class="scene message"><div class="pile" id="pile"></div><p>${M.map((w, k) => w.mot ? `<button data-a="mot:${k}">${w.t}${w.fin || ''}</button>` : `<span>${w.t}</span>`).join(' ')}</p></div>${bas(btn('Envoyer le message', 'envoie', 'gros'))}`);
@@ -197,7 +220,7 @@ function JEUX(A) {
   actions.envoie = () => { if (!J || J.fini) return; if (!J.trouve.length && Date.now() - J.t0 < 4000) return dit('Attends, tu n’as pas eu le temps de lire ! Il y a au moins 3 erreurs.', '', 'surpris'); J.fini = true; clore(); };
   function clore() {
     const M = J.M, rate = M.map((w, k) => k).filter(k => M[k].faute && !J.trouve.includes(k)), alea = J.rapides >= 2, gagne = !rate.length; let pause = false; const part = (Date.now() - J.t0) / Math.max(1, J.trouve.length + rate.length);
-    const r0 = J.r.niv; J.trouve.forEach(k => { J.t0 = Date.now() - part; bilan({ s: M[k].s, d: J.n }, true, { aide: alea }); }); rate.forEach(k => { J.t0 = Date.now() - part; pause = bilan({ s: M[k].s, d: J.n }, false, { alea }) || pause; });
+    const r0 = J.r.niv; J.trouve.forEach(k => { J.t0 = Date.now() - part; bilan({ s: M[k].s, d: J.n }, true, { aide: alea || J.aide }); }); rate.forEach(k => { J.t0 = Date.now() - part; pause = bilan({ s: M[k].s, d: J.n }, false, { alea }) || pause; });
     J.r.niv = alea ? r0 : Math.max(1, Math.min(4, r0 + (gagne ? (J.alertes ? .4 : .7) : rate.length > 1 ? -.6 : -.2))); // un message compte pour un tour
     if (!alea) gagneCrocs(J.trouve.length + (gagne ? 5 : 0)); if (gagne) J.moi++; else J.lui++; J.tour++; $('.score').outerHTML = tableau(5, 'Message');
     vue.querySelectorAll('.message button').forEach(b => { const k = +b.dataset.a.split(':')[1]; b.disabled = true; if (rate.includes(k)) { b.classList.add('manque'); b.textContent = M[k].juste + M[k].fin; } });
