@@ -85,13 +85,15 @@ const $ = s => document.querySelector(s), vue = $('#vue');
 const actions = {}; // data-a="nom:argument"
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [n, ...r] = b.dataset.a.split(':'); actions[n]?.(r.join(':'), b); });
 function montre(html, haut = true) { vue.innerHTML = typo(html); if (haut) { scrollTo(0, 0); vue.focus({ preventScroll: true }); } entete(); }
-let JX = null, BQ = null, AR = null;
+let JX = null, BQ = null, AR = null, SE = null;
+const HP = o => `<svg viewBox="0 0 36 30" aria-hidden="true"><path d="M3 10h7l9-8v26l-9-8H3z" fill="#fff"/><path d="${o ? 'M24 9q5 6 0 12M29 5q9 10 0 20' : 'M24 10l9 10M33 10l-9 10'}" fill="none" stroke="${o ? '#ffd21f' : '#ff8a98'}" stroke-width="3.5" stroke-linecap="round"/></svg>`;
 const occupe = () => !!(sess || JX?.partie || AR?.partie);
 function entete() {
-  $('#haut').innerHTML = `<b>Altitude</b><span>${fr(altitude())} m <small>d’altitude</small></span><button class="bourse" data-a="perso:tenues" ${occupe() ? 'disabled' : ''} aria-label="${st.crocs} Crocs, ouvrir mon perso">${CROC}${fr(st.crocs)}</button><button class="mode" data-a="guide" ${AR?.partie ? 'disabled' : ''} aria-label="Mode d’emploi">?</button><button data-a="parent">Espace parent</button>`;
+  $('#haut').innerHTML = `<b>Altitude</b><button class="bourse" data-a="perso:tenues" ${occupe() ? 'disabled' : ''} aria-label="${st.crocs} Crocs, ouvrir mon perso">${CROC}${fr(st.crocs)}</button><button class="hp" data-a="son" aria-pressed="${st.son !== false}" aria-label="Son ${st.son === false ? 'coupé' : 'activé'}">${HP(st.son !== false)}</button><button class="mode" data-a="guide" ${AR?.partie ? 'disabled' : ''} aria-label="Mode d’emploi">?</button><button data-a="parent">Espace parent</button>`;
 }
 function dit(html, boutons = '', mine = 'malin') { // le compagnon, toujours visible, réductible
-  $('#pic').innerHTML = `<button data-a="muet" aria-label="${st.muet ? 'Ouvrir' : 'Réduire'} les messages de Pandy">${LEO(mine)}</button>` + (st.muet ? '' : `<div class="bulle"><div>${typo(html)}</div>${boutons ? `<div class="rang">${boutons}</div>` : ''}</div>`);
+  const ici = $('#leo'), el = ici || $('#pic'); if (ici) $('#pic').innerHTML = '';
+  el.innerHTML = `<button data-a="muet" aria-label="${st.muet ? 'Ouvrir' : 'Réduire'} les messages de Pandy">${LEO(mine)}</button>` + (st.muet ? '' : `<div class="bulle"><div>${typo(html)}</div>${boutons ? `<div class="rang">${boutons}</div>` : ''}</div>`);
   dit.d = [html, boutons, mine];
 }
 actions.muet = () => { st.muet = !st.muet; garde(); dit(...dit.d); };
@@ -113,44 +115,108 @@ function prochaine(mat) {
 }
 /* ---------- Mode d'emploi, présenté par Pandy : une fois au début, puis avec le bouton « ? » ---------- */
 function guide() {
-  $('#guide')?.remove(); const n = AR.nb(), min = AR.minutes(), c = (x, t, d) => `<li><svg viewBox="0 0 200 110" aria-hidden="true">${x}</svg><div><b>${t}</b><p>${d}</p></div></li>`, e = `stroke="${ENCRE}" stroke-width="4" stroke-linejoin="round"`, tx = (x, y, t, s = 20, f = ENCRE) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="600" fill="${f}">${t}</text>`, fond = f => `<path d="M0 0H200V110H0z" fill="${f}"/>`;
+  $('#guide')?.remove(); const fond = f => `<path d="M0 0H200V110H0z" fill="${f}"/>`, n = AR.nb(), min = AR.minutes(), c = (x, t, d) => `<li><svg viewBox="0 0 200 110" aria-hidden="true">${x}</svg><div><b>${t}</b><p>${d}</p></div></li>`, e = `stroke="${ENCRE}" stroke-width="4" stroke-linejoin="round"`, tx = (x, y, t, s = 20, f = ENCRE) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="600" fill="${f}">${t}</text>`;
   const D = document.createElement('dialog'); D.id = 'guide'; D.innerHTML = typo(`<div class="tete"><svg viewBox="0 0 200 204" aria-hidden="true">${LEO_DESSIN('content')}</svg><h1>Comment on joue ?</h1></div><ol>
-  ${c(fond('#33406b') + `<rect x="22" y="14" width="156" height="30" rx="5" fill="#ffd21f" ${e}/>${tx(100, 36, 'Matière du jour', 17)}<rect x="22" y="56" width="72" height="42" rx="5" fill="#fff" ${e}/><rect x="106" y="56" width="72" height="42" rx="5" fill="#fff" ${e}/>${tx(58, 85, '1')}${tx(142, 85, '2')}`, 'Choisis ta mission', 'Le jeu choisit la matière. Toi, tu choisis une mission parmi les deux.')}
+  ${c(fond('#33406b') + `<rect x="22" y="14" width="156" height="30" rx="5" fill="#ffd21f" ${e}/>${tx(100, 36, 'Matière du jour', 17)}<rect x="22" y="56" width="72" height="42" rx="5" fill="#fff" ${e}/><rect x="106" y="56" width="72" height="42" rx="5" fill="#fff" ${e}/>${tx(58, 85, '1')}${tx(142, 85, '2')}`, 'Touche « Jouer »', 'Le jeu choisit la matière. Toi, tu choisis une mission parmi les deux.')}
   ${min ? c(fond('#5a2a6b') + `${[...Array(Math.min(n, 6)).keys()].map(i => `<circle cx="${20 + i * 20}" cy="55" r="9" fill="#19c58a" ${e}/>`).join('')}<path d="M${24 + Math.min(n, 6) * 20} 55h14m-8-9l10 9-10 9" fill="none" stroke="#fff" stroke-width="5"/><rect x="156" y="26" width="36" height="58" rx="5" fill="#ffd21f" ${e}/><rect x="162" y="34" width="24" height="20" fill="#17204d"/><circle cx="174" cy="68" r="5" fill="#e0233f"/>`, 'Ouvre l’arcade', `${n} missions et ${AR.effort()} minutes de vrai travail : tu gagnes ${min} minutes d’arcade. Joue-les quand tu veux avec le bouton « Arcade ». Ta réserve va jusqu’à ${AR.reserve()} minutes.`) : ''}
+  ${c(fond('#17204d') + `${[0, 1, 2, 3, 4].map(i => `<circle cx="${26 + i * 37}" cy="40" r="14" fill="${i < 3 ? '#19c58a' : '#fff'}" ${e}/>`).join('')}<svg x="70" y="56" width="60" height="52" viewBox="0 0 120 110">${COFFRE(0)}</svg>`, 'Reviens chaque jour', `${SE.but() / 60} minutes de vrai travail valident ta journée. 3 jours d’affilée ouvrent un premier coffre. Un jour raté ? Un joker te protège, 2 fois par mois.`)}
   ${c(fond('#0b8f5a') + `<rect x="18" y="32" width="164" height="46" rx="8" fill="#fff" ${e}/>${tx(100, 62, 'Explique-moi', 20)}`, 'Bloqué ? Demande !', 'Le bouton « Explique-moi » montre comment faire. Appuie encore pour une autre explication. Dans les questions, touche « Explique autrement ».')}
   ${c(fond('#c2325a') + `<svg x="18" y="18" width="70" height="74" viewBox="${CROC.match(/viewBox="([^"]+)"/)[1]}">${CROC.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg><path d="M104 88V54l34-28 34 28v34z" fill="#ffd21f" ${e}/><path d="M128 88V64h20v24" fill="#8a5a00" ${e}/>`, 'Gagne des Crocs', 'Réussis tes missions pour gagner des Crocs. Ils servent à habiller ton perso et à décorer ta maison. Répondre au hasard ne rapporte rien.')}
-  ${c(fond('#2a5bd7') + `<path d="M0 110L70 30l34 40 30-26 66 66z" fill="#33406b" ${e}/><path d="M70 30l16 19-10 4-8-6-12 6z" fill="#fff"/><path d="M30 84l26-14 24 10 30-16" fill="none" stroke="#ffd21f" stroke-width="5" stroke-dasharray="8 7"/>`, 'Entraîne-toi librement', '« La montagne », plus bas, contient toutes les notions. Tu choisis ce que tu veux, mais cela ne rapporte pas de Crocs.')}
+  ${c(fond('#2a5bd7') + `<path d="M0 110L70 30l34 40 30-26 66 66z" fill="#33406b" ${e}/><path d="M70 30l16 19-10 4-8-6-12 6z" fill="#fff"/><path d="M30 84l26-14 24 10 30-16" fill="none" stroke="#ffd21f" stroke-width="5" stroke-dasharray="8 7"/>`, 'Entraîne-toi librement', '« La montagne » contient toutes les notions. Tu choisis ce que tu veux, mais cela ne rapporte pas de Crocs.')}
   </ol><p class="fin-guide">Pour revoir cette page, touche le bouton <b>?</b> en haut.</p><div class="rang"><button class="gros" data-a="guideok">C’est compris</button></div>`);
   document.body.append(D); D.addEventListener('close', () => { st.guide = 1; garde(); D.remove(); }); D.showModal(); D.scrollTop = 0;
 }
 actions.guide = () => guide(); actions.guideok = () => { st.guide = 1; garde(); $('#guide')?.close(); };
+/* ---------- Camp de base : un seul grand bouton, tout le reste dans le bandeau du bas ---------- */
 function accueil() {
-  JX.stop(); AR.stop(); AR.oublie(); if (!st.av) { sess = null; return BQ.entree(); }
-  sess = null; st.sess = null; semaine(); AR.credite(); garde();
-  const mat = st.mat, M = MAT(mat), rev = aRevoir(), conf = aConfirmer(mat), T = (st.test[mat] || []).length, pro = prochaine(mat);
-  let b;
-  const S = st.sem, page = st.dossier || 0, q = (n, max, txt) => `<div class="${n >= max ? '' : 'non'}"><b>${Math.min(n, max)} / ${max}</b>${txt}</div>`;
-  montre(`<div class="cap"><button class="moi" data-a="perso:tenues" aria-label="Mon perso">${BQ.svg()}</button><div><h1>${MAT(courante()).nom}</h1><p>Mission ${AR.exp().m + 1}${AR.exp().m < AR.nb() ? ` sur ${AR.nb()}` : ''} de ton expédition. Choisis une des deux.</p><p class="etapes">${AR.exp().plan.slice(0, Math.max(AR.nb(), AR.exp().m + 1)).map((m, i) => `<span class="${i < AR.exp().m ? 'fait' : i === AR.exp().m ? 'ici' : ''}">${MAT(m).nom}</span>`).join('')}</p><div class="rang">${btn('Mon perso', 'perso:tenues')}${btn('Ma maison', 'perso:maison')}${btn(st.son === false ? 'Son coupé' : 'Son activé', 'son')}${AR.bouton()}</div></div></div>
-  ${JX.cartes(options())}
-  ${AR.jauge()}
-  ${rev.length || conf.length ? `<div class="vite"><b>Défi express, 2 minutes :</b>${conf.length ? btn(`Confirmer : ${SK[conf[0]].titre} (40 Crocs)`, `conf:${conf[0]}`) : ''}${rev.length ? btn(`Corriger mes erreurs (${rev.length})`, 'rev') : ''}</div>` : ''}
-  <div class="page"><section class="carte"><h2>Le mystère de l’observatoire</h2><p>Chaque partie sérieuse ouvre un épisode, ou une page du dossier secret.</p><div class="eps">${HISTOIRE.map((e, i) => i < ouverts() ? `<button class="${st.lu?.[i] ? 'doux' : 'neuf'}" data-a="episode:${i}"><b>${i + 1}. ${e.titre}</b>${st.lu?.[i] ? 'Relire' : 'Nouveau'}</button>` : `<div><b>${i + 1}. ?</b>dans ${pl(ROUTE[i] - (st.parties || 0), 'partie')}</div>`).join('')}</div>
-  ${page ? `<p style="margin:16px 0 8px"><b>Dossier secret, ${pl(page, 'page')} sur ${DOSSIER.length}</b></p><div class="pages">${DOSSIER.slice(0, page).map((x, i) => `<button data-a="page:${i}">${i + 1}. ${x[0]}</button>`).join('')}</div>` : ''}</section></div>
-  <div class="cap bas"><div><h1>La montagne</h1><p>Toutes les notions, pour t’entraîner librement, sans Crocs. Conseil : <b>${SK[pro].titre}</b>.</p></div><div class="rang" style="margin:0">${btn('J’y vais', `skill:${pro}`)}</div></div>
-  <div class="onglets">${P().matieres.map(m => `<button data-a="mat:${m.id}" aria-pressed="${m.id === mat}">${m.nom}</button>`).join('')}</div>
-  <div id="carte"></div>
-  <div class="cle"><span><i></i>à découvrir</span><span><i style="background:#ffd21f"></i>en cours</span><span><i style="background:#19c58a"></i>confirmée, balise allumée</span></div>
-  <div class="page"><section class="carte"><h2>Quêtes de la semaine</h2><div class="badges">${q(S.corr, 5, 'erreurs comprises, puis réussies')}${q(S.lec, 2, 'leçons suivies en entier')}${q(S.rev, 2, 'révisions ou confirmations')}</div></section>
-  <section class="carte"><h2>Badges</h2><div class="badges">${BADGES.map(([id, n, d]) => `<div class="${st.badges[id] ? '' : 'non'}"><b>${n}</b>${d}</div>`).join('')}</div></section></div>`);
-  carte(mat, pro);
+  JX.stop(); AR.stop(); AR.oublie(); if (!st.av) { sess = null; fond(''); return BQ.entree(); }
+  sess = null; st.sess = null; semaine(); AR.credite(); SE.ajoute(0); garde(); fond('');
+  const mat = courante(), rev = aRevoir(), conf = P().matieres.flatMap(m => aConfirmer(m.id)), n = SE.suite(), j = jour(), m = AR.exp().m, neufs = HISTOIRE.filter((e, i) => i < ouverts() && !st.lu?.[i]).length, cof = (st.coffre || []).length, arc = st.arcade || 0;
+  const tuile = (a, ic, t, d, x = '') => `<button data-a="${a}" class="${x}"><svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="${ENCRE}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${ic}</g></svg><span><b>${t}</b><small>${d}</small></span></button>`;
+  montre(`<div class="camp"><div class="decor"></div>
+  <button class="semaine" data-a="calendrier" aria-label="Calendrier, série de ${pl(n, 'jour')}"><span class="serie">${FLAMME(n > 0)}<b>${n}</b><small>${n > 1 ? 'jours<br>d’affilée' : 'jour<br>d’affilée'}</small></span><span class="jours">${SE.semaine().map((d, i) => `<i class="${SE.fait(d) ? 'ok' : SE.protege(d) ? 'jok' : ''} ${d === j ? 'auj' : ''}">${SE.fait(d) ? COCHE : 'LMMJVSD'[i]}</i>`).join('')}</span><span class="dujour">${SE.fait(j) ? 'Journée validée' : `${Math.floor(SE.sec() / 60)} / ${SE.but() / 60} min`}<span class="jauge"><i style="width:${Math.min(100, SE.sec() / SE.but() * 100)}%"></i></span></span></button>
+  <div class="affiche"><p>${m < AR.nb() ? `Mission ${m + 1} sur ${AR.nb()}` : 'Mission bonus'}</p><h1>${MAT(mat).nom}</h1><button class="gros jouer" data-a="jouer">Jouer</button>${cof ? `<button class="coffre-pret" data-a="coffre">${COFFRE(0)}<b>Un coffre t’attend !</b></button>` : ''}</div>
+  <div class="scene-bas"><div id="leo"></div><button class="moi" data-a="perso:tenues" aria-label="Mon perso">${BQ.svg()}</button></div>
+  <nav class="quai">${tuile('histoire', '<path d="M8 12q12-6 22 2 10-8 22-2v36q-12-5-22 2-10-7-22-2z" fill="#fff"/><path d="M30 14v36"/>', 'Histoire', neufs ? pl(neufs, 'nouvel épisode', 'nouveaux épisodes') : 'À suivre', neufs ? 'neuf' : '')}
+  ${tuile('perso:maison', '<path d="M12 52V28h36v24z" fill="#a86a32"/><path d="M4 30L30 8l26 22z" fill="#e0233f"/><path d="M25 52V38h10v14z" fill="#ffd21f"/>', 'Ma maison', `${st.crocs} Crocs`)}
+  ${tuile('niveaux', '<path d="M8 52V38h12v14zM24 52V26h12v26zM40 52V12h12v40z" fill="#19c58a"/>', 'Mes niveaux', 'Par matière')}
+  ${tuile('montagne', '<path d="M4 52L26 12l12 18 6-8 14 30z" fill="#5b6fb0"/><path d="M26 12l8 13-6-2-6 5-4-4z" fill="#fff"/>', 'La montagne', 'Entraînement')}
+  ${AR.minutes() ? tuile('arcade', '<path d="M14 6h32l4 24-3 24H13l-3-24z" fill="#7b3fc4"/><path d="M19 14h22v16H19z" fill="#120d24"/><circle cx="38" cy="40" r="4" fill="#ffd21f"/><path d="M19 40h10M24 35v10"/>', 'Arcade', arc > 0 ? `${Math.max(1, Math.floor(arc / 60))} min à jouer` : `Encore ${AR.manque()[0] || 'un peu'}`, arc > 0 ? 'neuf' : 'ferme') : ''}
+  ${tuile('progres', '<path d="M30 6l7 15 16 2-12 11 3 17-14-8-14 8 3-17L7 23l16-2z" fill="#ffd21f"/>', 'Mes badges', `${Object.keys(st.badges).length} sur ${BADGES.length}`)}</nav></div>`);
+  decor();
   if (!st.guide) guide();
-  const rep = st.quest.find(k => k.rep && !k.vu);
-  if (rep) dit(`<b>Un parent a répondu à ta question !</b><p>${esc(rep.t)}</p><p>${esc(rep.rep)}</p>`, btn('Compris', `vu:${st.quest.indexOf(rep)}`));
+  const rep = st.quest.find(k => k.rep && !k.vu), f = SE.fete();
+  if (f) { confettis(); dit(`<b>Journée validée : +${f.crocs} Crocs.</b>${f.semaine ? ` 5 jours cette semaine : +${f.semaine} Crocs !` : ''}${f.mois ? ` 20 jours ce mois-ci : « ${EXCLUS[f.mois][0]} » est à toi !` : ''}${f.double ? ` 20 jours ce mois-ci : +${f.double} Crocs !` : ''} ${f.coffre ? `${f.n} jours d’affilée : ton coffre est là.` : `Série : ${pl(f.n, 'jour')}. Coffre à ${SE.prochain(f.n)} jours.`}`, f.coffre ? btn('Ouvrir le coffre', 'coffre') : '', 'content'); }
+  else if (rep) dit(`<b>Un parent a répondu à ta question !</b><p>${esc(rep.t)}</p><p>${esc(rep.rep)}</p>`, btn('Compris', `vu:${st.quest.indexOf(rep)}`));
   else if (cadeau) { dit(`<b>Tes étapes déjà faites te rapportent ${cadeau} Crocs !</b><p>J’ai tout changé : plus besoin de finir le test. Joue, et équipe ton perso.</p>`, btn('Voir mon perso', 'perso:tenues'), 'content'); cadeau = 0; }
-  else dit(st.parties ? rev.length ? 'Une mission, ou un défi express pour corriger tes erreurs ? Ça rapporte plus de Crocs.' : 'Nouvelle mission ! Chaque expédition mélange les matières.' : 'Salut, moi c’est Pandy Panda ! Une expédition, c’est plusieurs missions dans des matières différentes. Choisis la première.');
+  else if (conf.length) dit(`Tu savais « ${SK[conf[0]].titre} ». Et aujourd’hui ? 2 minutes, 40 Crocs.`, btn('Je le prouve', `conf:${conf[0]}`));
+  else if (rev.length) dit(`J’ai gardé ${pl(rev.length, 'erreur')} à corriger. C’est là qu’on gagne le plus de Crocs.`, btn('Je corrige', 'rev'));
+  else dit(!st.parties ? 'Salut, moi c’est Pandy Panda ! Le jeu choisit la matière, toi la mission. On y va ?' : ['Touche « Jouer », je t’ouvre la route.', 'Une mission, et on voit après ?', 'La neige est bonne. En route !'][st.parties % 3]);
 }
+function decor() { const d = $('.camp .decor'); if (!d) return; const r = d.getBoundingClientRect(), k = 800 / r.width, y = e => e.getBoundingClientRect(), H = Math.round(r.height * k), haut = (y($('.camp .scene-bas')).top - r.top) * k, bouton = (y($('.camp .affiche').lastElementChild).bottom - r.top) * k, sol = Math.max(haut - 6, H * .44), large = r.width > r.height; d.innerHTML = CAMP_DESSIN(H, altitude() / 4800, toutes().some(s => lis(s.cle).ok) || ouverts() > 0, fr(altitude()), Math.round(sol), Math.round(large ? Math.min(H * .3, sol - 190) : Math.min(bouton + 84, sol - 150))); }
+const tetiere = (t, x = '') => `<div class="cap tetiere"><button class="retour-camp" data-a="accueil"><span aria-hidden="true">◀</span> Camp</button><h1>${t}</h1>${x}</div>`;
+actions.jouer = () => { // deux missions au choix, de la matière imposée
+  JX.stop(); AR.stop(); sess = null; fond('parc'); const m = AR.exp().m, plan = AR.exp().plan;
+  courante(); montre(`${tetiere(MAT(courante()).nom, `<p class="etapes">${plan.slice(0, Math.max(AR.nb(), m + 1)).map((x, i) => `<span class="${i < m ? 'fait' : i === m ? 'ici' : ''}">${MAT(x).nom}</span>`).join('')}</p>`)}<div class="choisis">Choisis ta mission</div>${JX.cartes(options())}${AR.jauge()}`);
+  dit('Une des deux, comme tu veux. Les deux comptent pour l’expédition.');
+};
+actions.histoire = () => {
+  fond(''); const page = st.dossier || 0;
+  montre(`${tetiere('Le mystère de l’observatoire')}<div class="page"><section class="carte"><p>Chaque partie sérieuse ouvre un épisode, ou une page du dossier secret.</p><div class="eps">${HISTOIRE.map((e, i) => i < ouverts() ? `<button class="${st.lu?.[i] ? 'doux' : 'neuf'}" data-a="episode:${i}"><b>${i + 1}. ${e.titre}</b>${st.lu?.[i] ? 'Relire' : 'Nouveau'}</button>` : `<div><b>${i + 1}. ?</b>dans ${pl(ROUTE[i] - (st.parties || 0), 'partie')}</div>`).join('')}</div>
+  ${page ? `<p style="margin:16px 0 8px"><b>Dossier secret, ${pl(page, 'page')} sur ${DOSSIER.length}</b></p><div class="pages">${DOSSIER.slice(0, page).map((x, i) => `<button data-a="page:${i}">${i + 1}. ${x[0]}</button>`).join('')}</div>` : ''}</section></div>`);
+  dit('Tu te souviens où on en était ?');
+};
+actions.montagne = () => {
+  JX.stop(); AR.stop(); sess = null; fond(''); const mat = st.mat = MAT(st.mat) ? st.mat : P().matieres[0].id, pro = prochaine(mat);
+  montre(`${tetiere('La montagne')}<div class="cap bas"><div><p>Toutes les notions, pour t’entraîner librement, sans Crocs. Conseil : <b>${SK[pro].titre}</b>.</p></div><div class="rang" style="margin:0">${btn('J’y vais', `skill:${pro}`)}</div></div>
+  <div class="onglets">${P().matieres.map(m => `<button data-a="mat:${m.id}" aria-pressed="${m.id === mat}">${m.nom}</button>`).join('')}</div><div id="carte"></div>
+  <div class="cle"><span><i></i>à découvrir</span><span><i style="background:#ffd21f"></i>en cours</span><span><i style="background:#19c58a"></i>confirmée, balise allumée</span></div>`);
+  carte(mat, pro); dit('Le temps d’entraînement compte aussi pour ta journée.');
+};
+actions.progres = () => {
+  fond(''); const S = semaine(), q = (n, max, txt) => `<div class="${n >= max ? '' : 'non'}"><b>${Math.min(n, max)} / ${max}</b>${txt}</div>`;
+  montre(`${tetiere('Mes badges')}<div class="page"><section class="carte"><h2>Quêtes de la semaine</h2><div class="badges">${q(S.corr, 5, 'erreurs comprises, puis réussies')}${q(S.lec, 2, 'leçons suivies en entier')}${q(S.rev, 2, 'révisions ou confirmations')}</div></section>
+  <section class="carte"><h2>Badges</h2><div class="badges">${BADGES.map(([id, n, d]) => `<div class="${st.badges[id] ? '' : 'non'}"><b>${n}</b>${d}</div>`).join('')}</div></section></div>`);
+  dit(st.record ? `Ton record : ${pl(st.record, 'bonne réponse', 'bonnes réponses')} de suite sans indice.` : 'Chaque badge se gagne en apprenant, jamais en achetant.');
+};
+
+/* ---------- Calendrier, série et coffres ---------- */
+const COCHE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 11l5 5 9-12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const FLAMME = feu => `<svg viewBox="0 0 50 60" aria-hidden="true"><path class="${feu ? 'flamme' : ''}" d="M25 3q-2 14 10 22 12 12 4 26-14 12-28 0-8-16 6-26 0 8 6 8 6-10 2-30z" fill="${feu ? '#f26a1b' : '#8a93b8'}" stroke="${ENCRE}" stroke-width="4" stroke-linejoin="round"/><path d="M25 32q8 8 4 18-6 4-10-2-2-8 6-16z" fill="${feu ? '#ffd21f' : '#dfe4f7'}"/></svg>`;
+const COFFRE = ouvert => `<svg viewBox="0 0 120 110" aria-hidden="true"><g stroke="${ENCRE}" stroke-width="5" stroke-linejoin="round">${ouvert ? '<path d="M14 44L24 8h72l10 36z" fill="#8a5326"/><path d="M18 50L-4-6M60 46V-20M102 50l22-56" stroke="#ffd21f" stroke-width="12" opacity=".8"/>' : '<path d="M12 50q0-34 34-34h28q34 0 34 34z" fill="#a86a32"/>'}<path d="M10 50h100v52H10z" fill="#a86a32"/><path d="M10 50h100M28 50v52M92 50v52" /><path d="M50 42h20v24H50z" fill="#ffd21f"/><circle cx="60" cy="54" r="3" fill="${ENCRE}"/></g></svg>`;
+const DESSIN = id => `<svg viewBox="-110 -178 220 186" aria-hidden="true"><g ${T5}>${EXCLUS[id][2]}</g></svg>`;
+actions.calendrier = () => {
+  JX.stop(); AR.stop(); sess = null; fond(''); const j = jour(), m = j.slice(0, 7), mi = +m.slice(5) - 1, n = SE.suite(), max = new Date(+m.slice(0, 4), mi + 1, 0).getDate(), deca = (new Date(+m.slice(0, 4), mi, 1).getDay() + 6) % 7, k = SE.semaine().filter(SE.fait).length, M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'], pr = SE.prochain(n), cm = 'm' + mi;
+  montre(`${tetiere('Mon calendrier')}<div class="page large cal"><section class="carte"><div class="grand-serie">${FLAMME(n > 0)}<div><b>${pl(n, 'jour')} d’affilée</b><span>Record : ${pl(st.suite?.best || 0, 'jour')}. Jokers ce mois-ci : ${SE.jokers(m)}.</span></div>${(st.coffre || []).length ? btn('Ouvrir mon coffre', 'coffre', 'gros') : ''}</div>
+  <div class="route">${[3, 7, 14, 30].map(x => `<div class="${n >= x ? 'ok' : x === pr ? 'vise' : ''}">${COFFRE(0)}<b>${x} jours</b></div>`).join('')}</div>
+  <p>Un jour compte après <b>${SE.but() / 60} minutes de vrai travail</b>. Ouvrir le jeu ne suffit pas. Si tu rates un jour, un joker protège ta série tout seul. Tu en as ${SERIE.jokers} par mois.</p></section>
+  <section class="carte"><h2>${M[mi][0].toUpperCase() + M[mi].slice(1)}</h2><div class="mois">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<em>${x}</em>`).join('')}${'<span></span>'.repeat(deca)}${[...Array(max).keys()].map(i => { const d = `${m}-${String(i + 1).padStart(2, '0')}`; return `<i class="${SE.fait(d) ? 'ok' : SE.protege(d) ? 'jok' : ''} ${d === j ? 'auj' : ''}" aria-label="${i + 1}${SE.fait(d) ? ', validé' : SE.protege(d) ? ', joker' : ''}">${SE.fait(d) ? COCHE : i + 1}</i>`; }).join('')}</div></section>
+  <section class="carte"><h2>À gagner</h2><div class="gains"><div><b>Chaque jour</b><span class="gain">${CROC}+${CALENDRIER.jour}</span><small>${SE.fait(j) ? 'Gagné aujourd’hui' : `Aujourd’hui : ${Math.floor(SE.sec() / 60)} / ${SE.but() / 60} min`}</small></div><div><b>${CALENDRIER.semaine[0]} jours dans la semaine</b><span class="gain">${CROC}+${CALENDRIER.semaine[1]}</span><small>${Math.min(k, CALENDRIER.semaine[0])} / ${CALENDRIER.semaine[0]}</small></div><div><b>${CALENDRIER.mois} jours dans le mois</b>${DESSIN(cm)}<small>${EXCLUS[cm][0]} : ${Math.min(SE.duMois(m), CALENDRIER.mois)} / ${CALENDRIER.mois}</small></div></div></section></div>`);
+  dit(n ? `Encore ${pl(pr - n, 'jour')} avant le prochain coffre.` : 'Une série commence par un seul jour. Aujourd’hui, par exemple.');
+};
+actions.coffre = () => {
+  const c = SE.ouvre(); if (!c) return accueil(); fond(''); montre(`<div class="page"><section class="carte fin ouverture"><h1>Coffre des ${c.jours} jours</h1><div class="tresor">${COFFRE(1)}${c.id ? DESSIN(c.id) : ''}</div>${c.id ? `<h2>${EXCLUS[c.id][0]}</h2><p>Un objet rare. Il ne s’achète pas : il est dans ta maison, à placer où tu veux.</p>` : '<p>Tu as déjà tous les objets des coffres ! Celui-ci est rempli de Crocs.</p>'}<p class="gain">${CROC}+${c.crocs} Crocs</p><div class="rang">${c.id ? btn('Le mettre chez moi', `pose:${c.id}`, 'gros') : ''}${btn('Retour au camp', 'accueil', c.id ? 'doux' : 'gros')}</div></section></div>`); confettis();
+  dit(`${c.jours} jours d’affilée. Respect.`, '', 'content');
+};
+actions.pose = id => { if (EXCLUS[id] && (st.exclu || []).includes(id)) { st.maison = { ...st.maison, pose: { ...st.maison?.pose, [id]: EXCLUS[id][3].slice() } }; garde(); } actions.perso('maison'); };
+
+/* ---------- Niveau de chaque matière, sur l'échelle des classes ---------- */
+function classe(mat) { // { i, L } : i = -1 tant qu'il n'y a pas assez de réponses ; manque = notions à faire monter pour la classe suivante
+  const L = NIVEAUX[mat] || NIVEAUX.defaut, V = vise(mat), vus = V.filter(c => lis(c).m !== null && !lis(c).est), rep = MAT(mat).skills.reduce((a, s) => a + lis(mat + '.' + s.id).n, 0), base = L[0][1] === 0 ? 0 : -1;
+  if (rep < ASSEZ.reponses || vus.length < V.length * ASSEZ.part) return { i: -2, L, vus: vus.length, V, manque: V.filter(c => !vus.includes(c)) };
+  const sup = MAT(mat).skills.filter(s => lis(mat + '.' + s.id).sup).length, tient = ([, k, n]) => k === 'sup' ? sup >= n : V.filter(c => lis(c).m >= k).length >= V.length * .7; let i = base; while (L[i + 1] && tient(L[i + 1])) i++;
+  const s = L[i + 1], manque = !s ? [] : s[1] === 'sup' ? MAT(mat).skills.filter(x => x.q[4] && !lis(mat + '.' + x.id).sup).map(x => mat + '.' + x.id) : V.filter(c => !(lis(c).m >= s[1]));
+  return { i, L, V, manque, suiv: s?.[0], nom: i < 0 ? null : L[i][0] };
+}
+const echelle = c => `<div class="echelle">${c.L.map(([n], i) => `<i class="${i <= c.i ? 'ok' : ''} ${i === c.i ? 'ici' : ''}">${n}</i>`).join('')}</div>`;
+const fort = () => { const L = P().matieres.map(m => [m, classe(m.id)]).filter(x => x[1].i >= 0); return L.length < 2 ? null : L.sort((a, b) => (indice(b[0].id) || 0) - (indice(a[0].id) || 0))[0][0]; };
+actions.niveaux = () => {
+  JX.stop(); AR.stop(); sess = null; fond(''); const F = fort();
+  montre(`${tetiere('Mes niveaux')}<div class="page large"><div class="niveaux">${P().matieres.map(m => { const c = classe(m.id); return `<section class="carte ${F === m ? 'fort' : ''}">${F === m ? '<em>Ton point fort</em>' : ''}<h2>${m.nom}</h2><p class="classe">${c.i === -2 ? 'À découvrir' : c.nom ? `Niveau ${c.nom}` : `En route vers la ${c.suiv}`}</p>${echelle(c)}<p>${c.i === -2 ? `Encore quelques missions et je te dis où tu en es. Notions explorées : ${c.vus} sur ${c.V.length}.` : c.suiv ? `Pour atteindre le niveau ${c.suiv}, fais monter : <b>${c.manque.slice(0, 2).map(x => SK[x].titre).join(', ')}</b>.` : 'Tu es en haut de l’échelle du jeu. Chapeau.'}</p></section>`; }).join('')}</div></div>`);
+  dit(F ? `Ton point fort, c’est : ${F.nom}. Et chaque matière peut monter.` : 'Joue dans chaque matière : ton niveau apparaîtra ici.', '', F ? 'content' : 'malin');
+};
 actions.vu = i => { st.quest[i].vu = true; garde(); accueil(); };
-actions.mat = m => { const y = scrollY; st.mat = m; accueil(); scrollTo(0, y); };
+actions.mat = m => { const y = scrollY; st.mat = m; garde(); actions.montagne(); scrollTo(0, y); };
 actions.accueil = accueil;
 function carte(mat, pro) {
   const el = $('#carte'), W = el.clientWidth, L = MAT(mat).skills, cols = W < 560 ? 2 : W < 900 ? 4 : 5, lig = Math.ceil(L.length / cols), H = lig * 156 + 110, large = Math.min(W - 24, 1000);
@@ -162,7 +228,7 @@ function carte(mat, pro) {
   <g transform="translate(0 ${H * .22}) scale(${W / 300} ${H * .78 / 200})">${MONT(28, 40, 110, '#7a3a78', '#5a2a6b')}${MONT(276, 60, 100, '#7a3a78', '#5a2a6b')}</g><g transform="translate(0 ${sy}) scale(${W / 300} ${(H - sy) / 200})">${MONT(150, 0, 210, '#33406b', '#253057', 1)}<path d="M0 200V180L40 172 84 184 140 174 196 186 250 174 300 182V200z" fill="#120d24"/></g>${COUPOLE(sx, sy + 8, W < 560 ? .8 : 1.15, toutes().filter(s => lis(s.cle).ok).length > 0 || ouverts() > 0)}<polyline points="${pos.map(p => p.join()).join(' ')}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="14 10"/></svg>` +
     L.map((s, i) => { const c = mat + '.' + s.id, e = lis(c), ici = testFait(mat) && c === pro; return `<button class="noeud ${e.ok ? 'ok' : ici ? 'ici' : e.m !== null ? 'mi' : ''}" style="left:${pos[i][0]}px;top:${pos[i][1]}px" data-a="skill:${c}" aria-label="${s.titre}, ${e.ok ? 'confirmée' : e.m === null ? 'à découvrir' : 'maîtrise ' + Math.round(valeur(c)) + ' sur 100'}"><i>${e.m === null ? i + 1 : Math.round(valeur(c))}</i><span>${s.titre}</span></button>`; }).join('');
 }
-let larg = innerWidth; addEventListener('resize', () => { if (innerWidth !== larg && $('#carte')) { larg = innerWidth; carte(st.mat, prochaine(st.mat)); } });
+let larg = innerWidth; addEventListener('resize', () => { if (innerWidth !== larg) { larg = innerWidth; if ($('#carte')) carte(st.mat, prochaine(st.mat)); decor(); } });
 
 /* ---------- Histoire : un épisode se débloque quand des notions sont acquises (70 ou plus) ---------- */
 const acquises = () => toutes().filter(s => { const e = lis(s.cle); return e.ok || (e.lecon && e.m >= ACQUIS); }).length; // leçon suivie et réussie : le test seul n'ouvre pas la suite
@@ -170,7 +236,7 @@ const ouverts = () => Object.values(st.test).some(t => t.length) || st.parties ?
 actions.episode = n => {
   const e = HISTOIRE[+n]; if (+n >= ouverts()) return accueil(); st.lu = { ...st.lu, [n]: 1 }; garde();
   const suiv = HISTOIRE[+n + 1], reste = suiv && ouverts() <= +n + 1 ? ROUTE[+n + 1] - (st.parties || 0) : 0;
-  montre(`<div class="page" style="max-width:960px"><section class="carte"><h1>Épisode ${+n + 1} : ${e.titre}</h1><div class="bd">${e.cases.map(caseBD).join('')}</div><p><b>${e.fin}</b></p><label for="txte"><b>À toi d’écrire :</b> ${e.ecris}</label><p class="note">Facultatif. Ton texte va dans l’espace parent, sans note.</p><textarea id="txte" maxlength="2000" spellcheck="false">${esc(st.textes?.[n] || '')}</textarea><div class="rang">${btn('Garder mon texte', `texte:${n}`, 'doux')}${suiv && reste <= 0 ? btn('Épisode suivant', `episode:${+n + 1}`, 'gros') + btn('Retour à la montagne', 'accueil', 'lien') : btn('Retour à la montagne', 'accueil', 'gros')}</div></section></div>`);
+  montre(`<div class="page" style="max-width:960px"><section class="carte"><h1>Épisode ${+n + 1} : ${e.titre}</h1><div class="bd">${e.cases.map(caseBD).join('')}</div><p><b>${e.fin}</b></p><label for="txte"><b>À toi d’écrire :</b> ${e.ecris}</label><p class="note">Facultatif. Ton texte va dans l’espace parent, sans note.</p><textarea id="txte" maxlength="2000" spellcheck="false">${esc(st.textes?.[n] || '')}</textarea><div class="rang">${btn('Garder mon texte', `texte:${n}`, 'doux')}${suiv && reste <= 0 ? btn('Épisode suivant', `episode:${+n + 1}`, 'gros') + btn('Retour au camp', 'accueil', 'lien') : btn('Retour au camp', 'accueil', 'gros')}</div></section></div>`);
   dit(!suiv ? 'Fin de la saison 1… mais je flaire une suite.' : reste <= 0 ? 'Attends, la suite est déjà là !' : `L’épisode suivant s’ouvre dans ${pl(reste, 'partie')}. Je veux savoir, moi aussi !`, '', 'surpris');
 };
 
@@ -180,7 +246,7 @@ actions.texte = (n, b) => { st.textes = { ...st.textes, [n]: $('#txte').value.tr
 actions.skill = c => {
   const s = SK[c], e = lis(c);
   montre(`<div class="page"><section class="carte"><h1>${s.titre}</h1>${planche(BD[c])}<p>${PLUS[c][0]}</p>
-  <div class="rang">${btn('Lire la leçon', `lecon:${c}:0`, 'gros')}${e.lecon || e.m >= 35 ? btn('M’entraîner', `pratique:${c}`, 'doux') : ''}${btn('Retour à la montagne', 'accueil', 'lien')}</div></section></div>`);
+  <div class="rang">${btn('Lire la leçon', `lecon:${c}:0`, 'gros')}${e.lecon || e.m >= 35 ? btn('M’entraîner', `pratique:${c}`, 'doux') : ''}${btn('Retour à la montagne', 'montagne', 'lien')}</div></section></div>`);
   dit(e.m === null ? 'Nouvelle notion ! Commence par la leçon, elle est courte.' : e.ok ? 'Notion confirmée. Tu peux toujours t’entraîner pour rester en forme.' : e.pret ? `Bien joué. Reviens à partir du ${dateFr(e.pret)} pour la confirmer.` : 'Zou s’est encore trompée. Tu vois où ?');
 };
 actions.lecon = a => {
@@ -231,7 +297,7 @@ function options() { // deux missions de la même matière ; jamais deux mini-je
 const permis = id => options().some(o => o[0] === 'jeu:' + id);
 
 /* ---------- Mission « parcours » : 2 questions pour sonder ; acquis, on avance ; sinon on explique, autrement, puis on remonte au prérequis ---------- */
-actions.parc = c => { if (!options().some(o => o[0] === 'parc:' + c)) return accueil(); etat(c); lance({ mode: 'parc', mat: c.split('.')[0], s: c, total: 9, ph: 'sonde', rep: [], faits: [], lui: 0, rival: JX.rival(), rates: {}, hz: 0, but: c, ...(v => v.length ? { s: v[0], ph: 'verif', verif: v.slice(1) } : {})(aConfirmer(c.split('.')[0]).slice(0, 2)) }); };
+actions.parc = c => { if (!options().some(o => o[0] === 'parc:' + c)) return accueil(); etat(c); fond('parc'); lance({ mode: 'parc', mat: c.split('.')[0], s: c, total: 9, ph: 'sonde', rep: [], faits: [], lui: 0, rival: JX.rival(), rates: {}, hz: 0, but: c, ...(v => v.length ? { s: v[0], ph: 'verif', verif: v.slice(1) } : {})(aConfirmer(c.split('.')[0]).slice(0, 2)) }); };
 const D_PH = { verif: [2, 3, 2], sonde: [2, 2, 3, 2], appui: [1, 1, 2], defi: [2, 2, 3], base: [1, 1, 1] };
 function finPh(S) { // rend 'ok', 'non' ou null si la phase continue
   const b = S.rep.filter(Boolean).length, f = S.rep.length - b; return b >= (S.ph === 'sonde' ? 3 : 2) ? 'ok' : f >= 2 ? 'non' : null;
@@ -421,15 +487,16 @@ function courbe() {
 }
 const encode = () => { const c = { ...st, sess: null }; return 'ALTCM1.' + btoa(unescape(encodeURIComponent(JSON.stringify(c)))); };
 function bilan() {
-  const l = P().matieres.map(m => { const i = indice(m.id), f = m.skills.filter(s => lis(m.id + '.' + s.id).m !== null && lis(m.id + '.' + s.id).m < 35).map(s => s.titre); return `${m.nom} : ${i === null ? 'à évaluer' : i + '/100, ' + palier(i)}${f.length ? `. À travailler : ${f.join(', ')}` : ''}`; });
-  return `Bilan Altitude du ${dateFr(jour())}\n${l.join('\n')}\nTemps d’exercice : ${Math.round(st.temps / 60)} min sur ${pl(st.jours.length, 'jour')}\nNotions confirmées : ${toutes().filter(s => lis(s.cle).ok).length} sur ${toutes().length}`;
+  const l = P().matieres.map(m => { const i = indice(m.id), f = m.skills.filter(s => lis(m.id + '.' + s.id).m !== null && lis(m.id + '.' + s.id).m < 35).map(s => s.titre); const k = classe(m.id); return `${m.nom} : ${k.i === -2 ? 'à découvrir' : k.nom ? 'niveau ' + k.nom : 'en route vers la ' + k.suiv}${i === null ? '' : ` (${i}/100)`}${f.length ? `. À travailler : ${f.join(', ')}` : ''}`; });
+  return `Bilan Altitude du ${dateFr(jour())}\n${l.join('\n')}\nJours validés ce mois-ci : ${SE.duMois(jour().slice(0, 7))}. Série : ${pl(SE.suite(), 'jour')}\nTemps d’exercice : ${Math.round(st.temps / 60)} min sur ${pl(st.jours.length, 'jour')}\nNotions confirmées : ${toutes().filter(s => lis(s.cle).ok).length} sur ${toutes().length}`;
 }
 actions.parent = () => {
-  JX.stop(); AR.stop(); if (sess?.mode === 'test') st.testEn = sess; sess = null; const T = toutes(), h = T.reduce((a, s) => a + lis(s.cle).h, 0), n = T.reduce((a, s) => a + lis(s.cle).n, 0);
-  montre(`<div class="page"><section class="carte"><h1>Espace parent</h1><div class="envoi">${btn('Envoyer à mon parent', 'partage', 'gros')}<p>Ouvre le partage de l’appareil, avec le bilan et la sauvegarde. Rien ne part tout seul : vous choisissez à qui l’envoyer.</p></div><div class="chiffres">${P().matieres.map(m => { const i = indice(m.id); return `<div>${m.nom}<br><strong>${i === null ? '–' : i}</strong>${i === null ? '' : ' / 100'}<br>${palier(i)}</div>`; }).join('')}</div>
-  <p class="note" style="margin-top:12px">Indice indicatif, calculé sur les notions de CM1. Ce n’est pas une évaluation officielle. Une notion ne dépasse 80 que si elle est réussie à nouveau au moins 3 jours plus tard.</p>${courbe()}
+  JX.stop(); AR.stop(); fond(''); if (sess?.mode === 'test') st.testEn = sess; sess = null; const T = toutes(), h = T.reduce((a, s) => a + lis(s.cle).h, 0), n = T.reduce((a, s) => a + lis(s.cle).n, 0);
+  montre(`<div class="page"><section class="carte"><h1>Espace parent</h1><div class="envoi">${btn('Envoyer à mon parent', 'partage', 'gros')}<p>Ouvre le partage de l’appareil, avec le bilan et la sauvegarde. Rien ne part tout seul : vous choisissez à qui l’envoyer.</p></div><div class="chiffres">${P().matieres.map(m => { const i = indice(m.id); const k = classe(m.id); return `<div>${m.nom}<br><strong>${k.nom || '–'}</strong><br>${k.i === -2 ? 'à découvrir' : k.nom ? 'niveau atteint' : `en route vers la ${k.suiv}`}${i === null ? '' : `, indice ${i} / 100`}</div>`; }).join('')}</div>
+  <p class="note" style="margin-top:12px">Une indication, pas une évaluation officielle. Une classe est atteinte quand 7 notions sur 10 de l’objectif de mi-année sont maîtrisées à ce niveau. Une notion ne dépasse 80 que si elle est réussie à nouveau au moins 3 jours plus tard.</p>${courbe()}
   <p>${Math.round(st.temps / 60)} min d’exercice sur ${pl(st.jours.length, 'jour')}. ${pl(n, 'réponse')} en entraînement. ${h ? `<b>${pl(h, 'réponse')} au hasard</b>, non ${h > 1 ? 'comptées' : 'comptée'} dans le niveau (fausse et plus rapide que le temps de lecture).` : 'Aucune réponse au hasard repérée.'}</p><p>${pl(st.parties || 0, 'partie sérieuse', 'parties sérieuses')} de mini-jeux. Les notions marquées « estimation » viennent du test seul : elles se corrigent pendant le jeu.</p>${memoire ? '' : '<p><b>Attention :</b> cet appareil bloque la mémoire du navigateur. La progression sera perdue à la fermeture. Copiez la sauvegarde ci-dessous.</p>'}
   <div class="rang">${btn('Retour au jeu', 'retour', 'gros')}${btn('Copier le bilan', 'copb', 'doux')}</div></section>
+  <section class="carte"><h2>Où en est chaque matière</h2>${P().matieres.map(m => { const c = classe(m.id), A = m.skills.map(s => m.id + '.' + s.id).filter(acquis); return `<div class="detail"><h3>${m.nom} : ${c.i === -2 ? 'à découvrir' : c.nom || `en route vers la ${c.suiv}`}</h3>${echelle(c)}${NOTE_NIVEAUX[m.id] ? `<p class="note">${NOTE_NIVEAUX[m.id]}</p>` : ''}<p><b>Acquis :</b> ${A.length ? A.map(x => SK[x].titre).join(', ') : 'rien de confirmé pour l’instant'}.</p>${c.i === -2 ? `<p><b>Pas assez de réponses</b> pour donner un niveau : ${c.vus} notions explorées sur ${c.V.length}.</p>` : c.suiv ? `<p><b>Pour le niveau ${c.suiv}, il manque :</b> ${c.manque.map(x => SK[x].titre).join(', ')}.</p>` : '<p>Le jeu ne contient pas assez d’exercices au-delà pour juger plus haut.</p>'}</div>`; }).join('')}</section>
   <section class="carte"><h2>Questions en attente</h2>${st.quest.length ? st.quest.map((k, i) => `<div style="border-top:1px solid #ddd3f0;padding:12px 0"><p><b>${esc(SK[k.s]?.titre || '')}</b>, ${dateFr(k.j)}<br>${esc(k.t)}${k.q ? `<br><small>Exercice : ${esc(k.q)}</small>` : ''}</p><textarea id="rp${i}" aria-label="Votre réponse" placeholder="Votre réponse, affichée ensuite par Pandy">${esc(k.rep || '')}</textarea><div class="rang" style="margin-top:8px">${btn('Enregistrer la réponse', `rep:${i}`, 'doux')}${btn('Copier la question', `copq:${i}`, 'doux')}${btn('Supprimer', `supq:${i}`, 'lien')}</div></div>`).join('') : '<p>Aucune question pour le moment.</p>'}</section>
   ${Object.values(st.textes || {}).some(Boolean) ? `<section class="carte"><h2>Ses textes</h2>${Object.entries(st.textes).filter(x => x[1]).map(([i, t]) => `<p><b>Épisode ${+i + 1}.</b> <span style="white-space:pre-wrap">${esc(t)}</span></p>`).join('')}</section>` : ''}
   <section class="carte"><h2>Objectif de mi-année</h2><p>Notions visées pour un élève de CM1 à la fin du premier semestre. C’est une proposition : les programmes sont annuels et chaque professeur choisit son ordre.</p>${P().matieres.map(m => { const L = vise(m.id), n = L.filter(acquis).length, dur = m.skills.filter(s => lis(m.id + '.' + s.id).dur).map(s => s.titre); return `<div class="ligne"><span>${m.nom}</span><span class="barre" role="img" aria-label="${n} sur ${L.length}"><i style="width:${n / L.length * 100}%"></i></span><span>${n} sur ${L.length}${dur.length ? ` · a bloqué sur : ${dur.join(', ')}` : ''}</span></div>`; }).join('')}<div class="rang">${P().matieres.filter(m => !testFait(m.id)).map(m => btn(`Test complet de ${m.nom.toLowerCase()} (facultatif)`, `test:${m.id}`, 'doux')).join('')}</div></section>
@@ -457,9 +524,10 @@ actions.charge = (_, b) => {
 };
 
 /* ---------- Démarrage : on reprend la question en cours, si elle existe ---------- */
-JX = JEUX({ $, vue, btn, montre, dit, actions, pl, st: () => st, garde, depart, graine, note: noteJeu, permis, difficile, alea: Math.random, badges, releve, crocs, mission: (...a) => AR.mission(...a), jauge: () => AR.jauge(), accueil: () => accueil(), indice: c => SK[c].indice, titre: c => SK[c].titre, moi: () => BQ.moi() });
+SE = CALENDRIERS({ st: () => st, garde, crocs, jour, parDefaut: RYTHME.jour });
+JX = JEUX({ entete, $, vue, btn, montre, dit, actions, pl, st: () => st, garde, depart, graine, note: noteJeu, permis, difficile, alea: Math.random, badges, releve, crocs, mission: (...a) => AR.mission(...a), jauge: () => AR.jauge(), accueil: () => accueil(), indice: c => SK[c].indice, titre: c => SK[c].titre, moi: () => BQ.moi() });
 BQ = BOUTIQUE({ $, vue, btn, montre, dit, actions, st: () => st, garde, occupe, calme: () => { JX.stop(); AR.stop(); }, accueil: () => accueil() });
-AR = ARCADE({ $, vue, btn, montre, dit, actions, pl, st: () => st, garde, occupe, accueil: () => accueil(), matieres: () => P().matieres, travaille: () => !AR?.partie && (occupe() || !!$('[data-a^="lecon"],[data-a^="finlecon"]')) });
+AR = ARCADE({ compte: s => SE.ajoute(s), $, vue, btn, montre, dit, actions, pl, st: () => st, garde, occupe, accueil: () => accueil(), matieres: () => P().matieres, travaille: () => !AR?.partie && (occupe() || !!$('[data-a^="lecon"],[data-a^="finlecon"]')) });
 window.__jeu = { joue: id => JX.commence(id), get arcade() { return AR.partie; }, get partie() { return JX.partie; }, get st() { return st; }, get q() { return Q0; }, get sess() { return sess; } };
 if (st.sess?.mode === 'test') { st.testEn = st.sess.cour ? st.sess : null; st.sess = null; accueil(); } // le test n'est plus un passage obligé : on le garde de côté
 else if (st.sess?.cour && SK[st.sess.cour.s] && (st.sess.mode !== 'parc' || st.sess.rival)) { sess = st.sess; try { question(); } catch (e) { accueil(); } } else accueil();
