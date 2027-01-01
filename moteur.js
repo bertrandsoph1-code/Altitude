@@ -52,7 +52,7 @@ function noteJeu(c, d, juste, o) {
   if (juste) semaine().corr += o.aide ? 1 : 0; return juste ? points(5 * d) : 0;
 }
 function depart(id) { // première partie : on part un peu en dessous de ce que l'on croit savoir
-  const l = ({ tir: ['maths.fractions', 'maths.decimaux'], pont: ['maths.calcul'], pirate: ['francais.homophones', 'francais.accords', 'francais.passecompose'], frise: ['histoire.origines', 'histoire.neolithique', 'histoire.ecriture'], rangs: ['geo.monde', 'geo.contraintes'] }[id] || []).map(lis).filter(e => e.m !== null); if (!l.length) return 1.4;
+  const l = ({ tir: ['maths.fractions', 'maths.decimaux'], pont: ['maths.calcul'], pirate: ['francais.homophones', 'francais.accords', 'francais.passecompose'], frise: ['histoire.origines', 'histoire.neolithique', 'histoire.ecriture'], rangs: ['geo.monde', 'geo.contraintes'], labo: ['sciences.matiere', 'sciences.densite', 'sciences.melanges'], verbes: ['francais.present', 'francais.imparfait', 'francais.recit', 'francais.passecompose'] }[id] || []).map(lis).filter(e => e.m !== null); if (!l.length) return 1.4;
   const m = l.reduce((a, e) => a + e.m, 0) / l.length; return Math.min(l.some(e => e.est) ? 2 : 3, m < 35 ? 1 : m < 65 ? 2 : 3);
 }
 function releve() {
@@ -218,7 +218,7 @@ function plan(k) { // matière de la mission k de l'expédition ; aucune répét
   }
   return e.plan[k];
 }
-const JEU_DE = { maths: ['tir', 'pont'], francais: ['pirate'], histoire: ['frise'], geo: ['rangs'] };
+const JEU_DE = { maths: ['tir', 'pont'], francais: ['verbes', 'pirate'], histoire: ['frise'], geo: ['rangs'], sciences: ['labo'] };
 const courante = () => plan(AR.exp().m);
 function ouvertes(mat) { // notions à travailler, dans l'ordre : l'objectif de mi-année d'abord
   const V = vise(mat), reste = MAT(mat).skills.map(s => mat + '.' + s.id).filter(c => !V.includes(c)), t = jour(), L = [...V, ...reste].filter(c => !acquis(c)), dispo = L.filter(c => lis(c).pause !== t);

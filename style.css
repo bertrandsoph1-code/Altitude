@@ -174,14 +174,26 @@ button{border-radius:8px;color:var(--nuit)}
 .jeu #verdict{scroll-margin-bottom:190px}
 @media(max-width:620px){.onglets:not(.dedans){display:grid;grid-template-columns:1fr 1fr}.onglets:not(.dedans) button{max-width:none}}
 
+/* Labo et décodeur */
+.ordre.petit{font-size:clamp(17px,2.4vw,21px);line-height:1.5}.ordre.petit b{padding:0 8px;margin:0 2px;border-width:2px}.note{color:#c9d2f0;text-align:center;margin:8px 0;font-size:16px}
+.choix2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choix2.long{grid-template-columns:1fr}.choix2 button{border:3px solid var(--nuit);background:#fff;border-radius:8px;min-height:54px;padding:8px 14px;font-weight:600;font-size:17px;box-shadow:4px 4px 0 var(--nuit)}.choix2 button:disabled{opacity:1;box-shadow:none}.choix2 .bon{background:#c9f5df}.choix2 .faux{background:#ffd5db}
+.scene.labo:has(>svg){max-width:calc(34vh*2)}.labo-obj{transform:translateY(8px)}.labo-obj.go{animation:plouf 1.2s ease-in-out forwards}@keyframes plouf{70%{transform:translateY(calc(var(--y) + 14px))}100%{transform:translateY(var(--y))}}
+.labo-aimant.go{transition:none;animation:colle .5s .4s ease-in forwards}@keyframes colle{to{transform:translateY(-8px)}}.labo-fond{animation:saut 1s both}.labo-sel.dissous{animation:fond 1.3s .2s forwards}@keyframes fond{to{opacity:0}}
+.scene.decode{touch-action:auto;background:#fff;padding:22px 16px;text-align:center}.decode p{margin:0;font-size:clamp(21px,3.4vw,30px);line-height:1.7}.fente{display:inline-block;min-width:54px;padding:0 8px;border-bottom:5px solid #2a5bd7;color:#1d46ab;font-weight:600}.fente.z{border-color:#e0233f;color:#a3122c}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}.tuiles>div{display:flex;flex-wrap:wrap;gap:8px;align-content:start}.tuiles em{flex-basis:100%;color:#fff;font-style:normal;font-weight:600}.tuiles button{border:3px solid var(--nuit);background:#dbe5ff;border-radius:6px;min-height:52px;padding:6px 16px;font-weight:600;font-size:20px;box-shadow:4px 4px 0 var(--nuit)}.tuiles .z button{background:#ffdfe3}.tuiles [aria-pressed=true]{background:var(--soleil)!important}.tuiles button:disabled{opacity:.6}
+.fa{color:#1d46ab}.fz{color:#a3122c}.fins{border-collapse:collapse;margin:8px 0;width:100%;table-layout:fixed}.fins td{border:2px solid var(--nuit);padding:6px 2px;text-align:center;font-size:15px;background:#fff}.fins .ici{background:var(--soleil)}
+@media(max-width:620px){.fins td{font-size:13px}.tuiles button{font-size:17px;padding:4px 10px}}
+.pose{font:600 26px/1.35 ui-monospace,Menlo,monospace;background:#fff;border:3px solid var(--nuit);display:inline-block;padding:12px 20px;margin:8px 0}
+
 /* Mode d'emploi et date de la frise */
 #haut .mode{font:400 26px/1 Bangers,Lexend,sans-serif;background:var(--soleil);color:var(--nuit);padding:4px 16px}#haut .mode:disabled{opacity:.4}
 #guide{width:min(760px,94vw);max-height:92vh;border:5px solid var(--nuit);border-radius:10px;padding:18px clamp(14px,3vw,28px);overflow:auto;color:var(--nuit)}#guide::backdrop{background:#120d24cc}
 #guide .tete{display:flex;align-items:center;gap:12px}#guide .tete svg{width:72px;height:74px}#guide h1{font-size:38px;margin:0}#guide ol{list-style:none;padding:0;margin:10px 0;display:grid;gap:12px}#guide li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}#guide li>svg{width:100%;border:3px solid var(--nuit);border-radius:6px;display:block}#guide li b{font:400 24px Bangers,Lexend,sans-serif;letter-spacing:.04em}#guide li p{margin:2px 0 0;line-height:1.45}#guide svg text{font-family:Lexend,sans-serif}#guide .rang{margin-top:10px}.fin-guide{margin:6px 0}
 @media(max-width:620px){#guide li{grid-template-columns:96px minmax(0,1fr)}#guide .tete svg{width:54px;height:56px}#guide h1{font-size:30px}}
 .ordre .date{display:inline-block;color:#ffd21f;font-weight:600;font-size:.85em}.ordre .date button{font-size:16px;color:var(--nuit)}
+#bas,.carte .rang,.page .rang{scroll-margin-bottom:130px}
+.labo-obj.go{transform:translateY(var(--y))}
+main{padding-bottom:240px}
 
 .cap .rang>button.borne{background:#7b3fc4;color:#fff}.cap .rang>button.borne:disabled{background:#33406b;color:#dfe4f7;opacity:1;box-shadow:none}
 .cap>.moi+div{flex:1 1 240px;min-width:0}
-main{padding-bottom:240px}
-#bas,.carte .rang,.page .rang{scroll-margin-bottom:130px}

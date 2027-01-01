@@ -20,6 +20,8 @@ function BANDES(L, P) { // centièmes de mètre ; P = [[texte, valeur]]
   const tot = P.reduce((s, p) => s + p[1], 0), e = 540 / Math.max(L, tot); let x = 30;
   return `<svg class="aide" viewBox="0 0 600 150" role="img" aria-label="Le ravin et les planches, comparés"><rect x="30" y="34" width="${L * e}" height="30" fill="#8fd3ee" stroke="${ENCRE}" stroke-width="4"/><text x="30" y="24" font-size="19" font-weight="600" fill="${ENCRE}">Le ravin : ${fr(L / 100)} m</text>${P.map(([t, v, flou]) => { const w = v * e, r = `<rect x="${x}" y="76" width="${w}" height="34" fill="${flou ? '#fff' : '#e2ab6c'}" stroke="${ENCRE}" stroke-width="4" ${flou ? 'stroke-dasharray="8 6"' : ''}/><text x="${x + w / 2}" y="100" text-anchor="middle" font-size="${w < 70 ? 15 : 19}" font-weight="600" fill="${ENCRE}">${t}</text>`; x += w; return r; }).join('')}<path d="M${30 + L * e} 26V122" stroke="#e0233f" stroke-width="4" stroke-dasharray="7 5"/><text x="30" y="138" font-size="19" font-weight="600" fill="${ENCRE}">${P.some(p => p[2]) ? 'Le pont, à compléter' : `Ton pont : ${fr(tot / 100)} m`}</text></svg>`;
 }
+/* Barres à comparer */
+function BAL(L, t) { const m = Math.max(...L.map(x => x[1])); return `<p><b>${t}</b></p><svg class="aide" viewBox="0 0 600 ${L.length * 46 + 6}" role="img" aria-label="${t}">${L.map(([n, v, c], i) => `<text x="0" y="${30 + i * 46}" font-size="19" font-weight="600" fill="${ENCRE}">${n}</text><rect x="190" y="${6 + i * 46}" width="${v / m * 400}" height="34" fill="${c}" stroke="${ENCRE}" stroke-width="3"/>`).join('')}</svg>`; }
 const TRUC = {
   homophones: ['Les mots qui se prononcent pareil', 'Remplace le mot. Si « avait » marche, écris <b>a</b>. Si « étaient » marche, écris <b>sont</b>. Si « prendre » marche, écris <b>er</b>.', 'Il <s>à</s> <b>a</b> faim. On peut dire « il avait faim » : pas d’accent.'],
   accords: ['Les accords', 'Cherche qui commande : un seul ou plusieurs ? Garçon ou fille ? Les autres mots suivent.', 'Des chats <s>noir</s> <b>noirs</b>. « Des chats » est au pluriel : il faut un s.'],
@@ -100,6 +102,30 @@ const AIDE = {
   rangs: {
     lecon: () => `<h2>Comparer des populations</h2><p>On range du moins peuplé au plus peuplé.</p><svg class="aide" viewBox="0 0 600 150" role="img" aria-label="1 milliard est égal à 1 000 millions"><rect x="20" y="20" width="56" height="34" fill="#e0233f" stroke="${ENCRE}" stroke-width="3"/><text x="90" y="44" font-size="20" font-weight="600" fill="${ENCRE}">100 millions</text><rect x="20" y="76" width="560" height="34" fill="#2a5bd7" stroke="${ENCRE}" stroke-width="3"/><text x="300" y="100" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">1 milliard = 1 000 millions</text></svg><ol><li><b>1 milliard, c’est 1 000 millions.</b></li><li>Un pays très grand peut être presque vide, s’il y fait très froid ou très sec.</li><li>Lis les cartes déjà posées, puis touche le <b>+</b> entre les deux bonnes.</li></ol>`,
     compare: (c, q) => c[1] > q[1] ? `plus peuplé que « ${q[0]} », donc à droite` : `moins peuplé que « ${q[0]} », donc à gauche`
+  },
+  /* ---- Labo ---- */
+  labo: {
+    fiche: {
+      flotte: `<b>Flotte ou coule ?</b> Compare toujours <b>le même volume</b>. 100 cm³ d’eau pèsent 100 g. Si 100 cm³ de l’objet pèsent moins, il flotte. S’ils pèsent plus, il coule.`,
+      couches: `<b>Deux liquides dans un verre.</b> Le moins dense va au-dessus, le plus dense va au fond. Pour savoir, compare la masse de 100 mL de chacun.`,
+      circuit: `<b>La lampe s’allume-t-elle ?</b> Le courant doit faire toute la boucle. L’objet doit donc laisser passer le courant : les métaux le font, le plastique, le verre et le bois sec ne le font pas.`,
+      aimant: `<b>Attiré ou pas ?</b> Un aimant attire le fer et l’acier, qui contient du fer. Attention : l’aluminium, le cuivre et l’or sont des métaux, mais il ne les attire pas.`,
+      sel: `<b>Tout se dissout-il ?</b> 100 mL d’eau peuvent dissoudre 36 g de sel au maximum. Au-delà, le sel reste au fond : l’eau est saturée. Avec 200 mL, le maximum double : 72 g.`
+    },
+    dessin: {
+      flotte: () => BAL([['bois : 50 g', 50, '#e2ab6c'], ['eau : 100 g', 100, '#49b6e6'], ['fer : 790 g', 300, '#8d96b5']], 'Le même volume, 100 cm³ : le bois flotte, le fer coule'), couches: () => BAL([['huile : 92 g', 92, '#ffd21f'], ['eau : 100 g', 100, '#49b6e6'], ['miel : 140 g', 140, '#d98a1c']], 'Pour 100 mL : l’huile va en haut, le miel au fond'),
+      sel: () => BAL([['100 mL : 36 g', 90, '#fff'], ['200 mL : 72 g', 180, '#fff'], ['300 mL : 108 g', 270, '#fff']], 'Sel que l’eau peut dissoudre, au maximum'), circuit: () => BAL([['métaux, graphite', 260, '#ffd21f'], ['plastique, verre', 60, '#8d96b5']], 'Laisse passer le courant ?'), aimant: () => BAL([['fer, acier', 260, '#e0233f'], ['autres métaux', 20, '#8d96b5'], ['plastique, bois', 20, '#8d96b5']], 'Attiré par l’aimant ?')
+    },
+    lecon(t, debut) { return `<h2>${debut ? 'Bienvenue au labo' : 'Nouvelle expérience'}</h2>${debut ? '<ol><li><b>Prédis</b> ce qui va se passer.</li><li><b>Observe</b> l’expérience.</li><li><b>Explique</b> le résultat. Le point est à toi si les deux sont justes.</li></ol>' : ''}<p>${this.fiche[t]}</p>${this.dessin[t]()}`; },
+    autre(q, k) { return k % 2 ? `${this.fiche[q.type]}${this.dessin[q.type]()}` : `<b>On la fait ensemble.</b><p>${q.exp}</p>`; }
+  },
+  /* ---- Décodeur ---- */
+  verbes: {
+    temps: { pr: 'Le <b>présent</b> : ça se passe maintenant. Verbes en er : e, es, e, ons, ez, ent.', im: 'L’<b>imparfait</b> : avant, ça durait ou ça se répétait. Les fins sont les mêmes pour tous les verbes : ais, ais, ait, ions, iez, aient.', fu: 'Le <b>futur</b> : ça va arriver. On garde souvent le verbe entier (chanter), puis ai, as, a, ons, ez, ont. À retenir : ser, aur, ir, fer, verr, viendr.', ps: 'Le <b>passé simple</b> : une action soudaine dans un récit. Il chant<b>a</b>, il fin<b>it</b>, il f<b>ut</b>, il v<b>int</b>. Au pluriel : chant<b>èrent</b>, fin<b>irent</b>, f<b>urent</b>, v<b>inrent</b>.', pc: 'Le <b>passé composé</b> : deux mots. D’abord être ou avoir au présent, puis le participe. Avec <b>être</b>, on accorde : elles sont all<b>ées</b>. Avec <b>avoir</b>, ici, on n’accorde pas : elles ont chant<b>é</b>.' },
+    lecon(q, debut) { const x = { pr: ['Ils', 'chant', 'ent'], im: ['Nous', 'chant', 'ions'], fu: ['Tu', 'chanter', 'as'], ps: ['Ils', 'chant', 'èrent'], pc: ['Elles', 'sont ', 'parties'] }[q.t]; return `<h2>${debut ? 'Un verbe en deux morceaux' : 'Un autre temps'}</h2>${debut ? '<p>Un verbe conjugué a un <b>début</b>, qui dit de quel verbe on parle, et une <b>fin</b>, qui dit qui fait l’action et quand.</p>' : ''}<p class="zoom">${x[0]} <span class="fa">${x[1]}</span>${x[1].endsWith(' ') ? ' ' : ''}<span class="fz">${x[2]}</span></p><p>${this.temps[q.t]}</p>`; },
+    table(q) { if (q.t === 'pc') { const e = V[q.v].e; return `<table class="fins"><tr>${(e ? [['il', 'est', ''], ['elle', 'est', 'e'], ['ils', 'sont', 's'], ['elles', 'sont', 'es']] : [['il, elle', 'a', ''], ['ils, elles', 'ont', '']]).map(([s, a, f]) => `<td class="${s.split(', ').includes(q.suj) ? 'ici' : ''}">${s}<br><b>${a} ${V[q.v].pp}${f}</b></td>`).join('')}</tr></table>`; } const [n, F] = FINS[q.regle]; return `<p>${n} :</p><table class="fins"><tr>${F.map((f, i) => `<td class="${i === q.p ? 'ici' : ''}">${S6[i]}<br><b>…${f}</b></td>`).join('')}</tr></table>`; },
+    dit(q) { if (q.t === 'pc') return V[q.v].e ? `« ${q.v[0].toUpperCase() + q.v.slice(1)} » se conjugue avec être : on accorde avec « ${q.suj} ».` : `« ${q.v[0].toUpperCase() + q.v.slice(1)} » se conjugue avec avoir : le participe ne s’accorde pas avec « ${q.suj} ».`; return `Avec « ${q.suj} », la fin est « ${q.b} ». Le début est « ${q.a} ».`; },
+    autre(q, k) { return k % 2 ? `<b>Regarde la bonne ligne.</b>${this.table({ ...q, p: q.p })}<p>${this.temps[q.t]}</p>` : `<b>On la fait ensemble.</b><p>${this.dit(q)}</p>`; }
   },
   /* ---- Message piraté ---- */
   pirate: {

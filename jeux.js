@@ -6,7 +6,9 @@ const MINI = {
   pont: { nom: 'Le pont de glace', mat: 'maths', verbe: 'Construis', txt: 'Assemble les bonnes planches, puis traverse le ravin.' },
   pirate: { nom: 'Message piraté', mat: 'francais', verbe: 'Traque', txt: 'Un pirate a glissé des erreurs dans les messages. Trouve-les.' },
   frise: { nom: 'La machine à remonter le temps', mat: 'histoire', verbe: 'Range', txt: 'Glisse chaque événement au bon endroit dans le temps.' },
-  rangs: { nom: 'Le grand classement', mat: 'geo', verbe: 'Classe', txt: 'Range les pays du moins peuplé au plus peuplé.' }
+  rangs: { nom: 'Le grand classement', mat: 'geo', verbe: 'Classe', txt: 'Range les pays du moins peuplé au plus peuplé.' },
+  labo: { nom: 'Le labo', mat: 'sciences', verbe: 'Teste', txt: 'Prédis le résultat, lance l’expérience, puis explique pourquoi.' },
+  verbes: { nom: 'Le décodeur', mat: 'francais', verbe: 'Décode', txt: 'Assemble le bon début et la bonne fin du verbe.' }
 };
 const RIVAUX = [['Zou', 'zou'], ['Bako', 'bako'], ['Maude', 'maude'], ['Sana', 'sana'], ['M. Bidault', 'bidault']];
 const ROUTE = [1, 2, 4, 7, 10, 14]; // parties sérieuses qui ouvrent les épisodes de l'histoire
@@ -67,7 +69,7 @@ function JEUX(A) {
   function commence(id) {
     const r = R(id); r.le = Date.now();
     J = { id, r, tour: 0, moi: 0, lui: 0, essais: 0, hasard: 0, suite: [], rates: {}, pts: 0, rival: RIVAUX[r.riv % RIVAUX.length], vus: [], cr: 0 };
-    S().sess = null; A.garde(); ({ tir: tourTir, pont: tourPont, pirate: tourPirate, frise: tourFrise, rangs: tourFrise })[id]();
+    S().sess = null; A.garde(); ({ tir: tourTir, pont: tourPont, pirate: tourPirate, frise: tourFrise, rangs: tourFrise, labo: tourLabo, verbes: tourVerbe })[id]();
   }
   const d = () => Math.max(1, Math.min(4, Math.round(J.r.niv)));
   /* La difficulté bouge vite : deux réussites d'affilée font monter d'un cran, une erreur redescend d'un demi-cran. */
@@ -89,7 +91,7 @@ function JEUX(A) {
   actions.pret = () => { const f = J?.pret; if (f) { J.pret = null; f(); } };
   actions.explique = () => {
     if (!J) return; J.nbAide = (J.nbAide || 0) + 1; if (!J.fini) J.aide = true;
-    const k = J.nbAide, h = J.id === 'tir' ? AIDE.tir.autre(J.q, k) : J.id === 'pont' ? AIDE.pont.autre(J.q, k) : AIDE[J.id].compare ? (k % 2 ? AIDE[J.id].lecon() : `<b>On élimine ensemble.</b><p>${J.c[0]} est ${AIDE[J.id].compare(J.c, J.pose.filter(q => q !== J.c)[Math.floor((J.pose.length - (J.fini ? 1 : 0)) / 2)])}.</p>`) : AIDE.pirate.autre(J.M, J.trouve, k);
+    const k = J.nbAide, h = J.id === 'tir' ? AIDE.tir.autre(J.q, k) : J.id === 'pont' ? AIDE.pont.autre(J.q, k) : AIDE[J.id].compare ? (k % 2 ? AIDE[J.id].lecon() : `<b>On élimine ensemble.</b><p>${J.c[0]} est ${AIDE[J.id].compare(J.c, J.pose.filter(q => q !== J.c)[Math.floor((J.pose.length - (J.fini ? 1 : 0)) / 2)])}.</p>`) : J.id === 'pirate' ? AIDE.pirate.autre(J.M, J.trouve, k) : AIDE[J.id].autre(J.q, k);
     $('#verdict').innerHTML = `<div class="retour aideur">${h}</div>`; const b = $('[data-a=explique]'); if (b) b.textContent = 'Explique-moi encore'; dit(k > 2 ? 'Si ça coince encore, appelle ton parent : regardez le dessin ensemble.' : 'Lis ça tranquillement. Pas clair ? Redemande !', '', 'pensif'); $('#verdict').scrollIntoView({ block: 'nearest', behavior: calme ? 'auto' : 'smooth' });
   };
   const tableau = (total, unite) => `<div class="score"><span><b>Toi</b><i>${J.moi}</i></span><em>${unite} ${Math.min(J.tour + 1, total)} / ${total}</em><span><i>${J.lui}</i><b>${J.id === 'pirate' ? 'Le pirate' : J.rival[0]}</b></span></div>`;
@@ -254,6 +256,58 @@ function JEUX(A) {
     verdict(`<b>${juste ? 'Bien placé !' : 'Pas tout à fait.'} ${c[0]} : ${c[2]}.</b> ${c[5]}`, juste); if (!pause) dit(juste ? 'Exactement.' : 'Regarde où la carte s’est rangée.', '', juste ? 'content' : 'pensif'); suite(tourFrise, pause);
   };
 
+  /* ===== Le labo : prédire, observer, conclure ===== */
+  const TYPES_L = ['flotte', 'circuit', 'sel', 'aimant', 'couches'];
+  function tourLabo() {
+    if (J.tour >= 8) return termine();
+    const h = hasard(A.graine()); J.types = J.types || h.melange(TYPES_L.slice(0, 3)).concat(h.melange(TYPES_L)); let q; for (let i = 0; i < 20; i++) { q = enigmeLabo(d(), J.types[J.tour], h); if (!J.vus.includes(q.t)) break; }
+    J.vus.push(q.t); expliqueAvant(['regle', q.type], AIDE.labo.lecon(q.type, !vu()['labo.regle']), () => jouerLabo(q));
+  }
+  function sceneLabo(q, e) { // e : 0 avant, 1 après
+    const F = `stroke="${ENCRE}" stroke-width="5" stroke-linejoin="round"`, ok = q.v === 0, go = e ? 'go' : '';
+    if (q.type === 'circuit') return `<path d="M0 0H600V300H0z" fill="#17204d"/><path d="M90 220V70H260M340 70H510V220H400M310 220H90" fill="none" stroke="#c9d2f0" stroke-width="8"/><rect x="40" y="110" width="100" height="70" rx="8" fill="#ffd21f" ${F}/><text x="90" y="153" text-anchor="middle" font-size="24" font-weight="600" fill="${ENCRE}">pile</text>${e && ok ? '<circle cx="300" cy="70" r="92" fill="#ffd21f" opacity=".35"/>' : ''}<circle cx="300" cy="70" r="42" fill="${e && ok ? '#fff3b0' : '#5b668f'}" ${F}/><path d="M282 84l10-26 8 18 8-18 10 26" fill="none" stroke="${e && ok ? '#e0233f' : ENCRE}" stroke-width="5"/><rect x="250" y="190" width="210" height="60" rx="8" fill="#fff" ${F}/><text x="355" y="227" text-anchor="middle" font-size="18" font-weight="600" fill="${ENCRE}">${q.n.replace(/^une? /, '').split(' ').slice(0, 3).join(' ')}</text>`;
+    if (q.type === 'aimant') return `<path d="M0 0H600V300H0z" fill="#17204d"/><path d="M0 246H600V300H0z" fill="#c98a4b"/><g transform="translate(0 ${e ? 40 : 0})"><path d="M240 20h34v70a26 26 0 0 0 52 0V20h34v70a60 60 0 0 1-120 0z" transform="rotate(180 300 85)" fill="#e0233f" ${F}/><path d="M240 126h34v26h-34zM326 126h34v26h-34z" fill="#fff" ${F}/></g><g class="labo-aimant ${e && ok ? 'go' : ''}"><rect x="190" y="200" width="220" height="46" rx="8" fill="#fff" ${F}/><text x="300" y="230" text-anchor="middle" font-size="18" font-weight="600" fill="${ENCRE}">${q.n.replace(/^une? /, '')}</text></g>`;
+    const eau = `<path d="M170 110H430V270H170z" fill="#49b6e6"/>`, verre = `<path d="M170 30V270H430V30" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/>`, fond = '<path d="M0 0H600V300H0z" fill="#17204d"/><path d="M0 274H600V300H0z" fill="#c98a4b"/>';
+    if (q.type === 'flotte') return fond + eau + `<g class="labo-obj ${go}" style="--y:${ok ? 96 : 214}px"><rect x="272" y="0" width="56" height="52" rx="6" fill="${(Object.entries({ sapin: "#e2ab6c", liège: "#c98a4b", glaçon: "#d8f3ff", cire: "#fff3b0", aluminium: "#c3cadd", granit: "#9a8f97", verre: "#a8e6d8", fer: "#6c7596", ébène: "#3a2a2a" }).find(([k]) => q.n.includes(k)) || [])[1]}" ${F}/></g>` + verre;
+    if (q.type === 'couches') return fond + `<path d="M170 110H430V270H170z" fill="#49b6e6" ${e && !ok ? 'transform="translate(0 -44)"' : ''}/>` + (e ? `<path class="labo-fond" d="M170 ${ok ? 66 : 226}H430v44H170z" fill="${q.c}"/>` : `<path d="M260 6h80l-10 20h-60z" fill="${q.c}" ${F}/>`) + verre;
+    return fond + eau + (e ? '' : '<path d="M250 20h100l-20 40h-60z" fill="#fff" ' + F + '/>') + `<g fill="#fff" class="labo-sel ${go} ${e && ok ? 'dissous' : ''}">${[...Array(40).keys()].map(i => `<circle cx="${200 + (i * 53) % 200}" cy="${e ? 262 - (i % 3) * 8 : 40}" r="5" opacity="${e ? 1 : 0}"/>`).join('')}</g>` + verre;
+  }
+  function jouerLabo(q) {
+    Object.assign(J, { nbAide: 0, aide: false, q, etape: 1, fini: false, t0: Date.now() });
+    ecran(`${tableau(8, 'Test')}<p class="ordre petit">${q.q}</p><div class="scene labo"><svg viewBox="0 0 600 300" role="img" aria-label="Expérience">${TRAME}<g id="labo">${sceneLabo(q, 0)}</g></svg></div><p class="note">${q.note}</p><p class="ordre petit" id="lq">1. À ton avis, que va-t-il se passer ?</p><div class="choix2" id="lc">${q.o.map((x, i) => `<button data-a="predit:${i}">${x}</button>`).join('')}</div>${bas('')}`);
+    dit(J.tour ? ['Compare bien les deux nombres.', 'Un scientifique prédit, puis il vérifie.', 'Relis la question avant de répondre.'][J.tour % 3] : 'Donne ta prédiction. Ensuite, on fait vraiment l’expérience !');
+  }
+  actions.predit = i => {
+    if (!J || J.etape !== 1) return; J.etape = 0; J.pred = +i; J.vite = Date.now() - J.t0 < 2000; const q = J.q, bien = +i === q.v; $('#lc').querySelectorAll('button').forEach(b => b.disabled = true); SON.tir(); $('#verdict').innerHTML = '';
+    $('#labo').innerHTML = sceneLabo(q, 1); attends(1500, () => { J.etape = 2; J.t1 = Date.now(); (bien ? SON.pose : SON.mal)(); $('#lq').innerHTML = `<b>${q.o[q.v]}.</b> ${bien ? 'Bien prédit !' : 'Surprise !'} 2. Quelle explication est juste ?`; $('#lc').className = 'choix2 long'; $('#lc').innerHTML = q.pq.map((x, k) => `<button data-a="conclut:${k}">${x}</button>`).join(''); dit(bien ? 'Ta prédiction est bonne. Mais pourquoi ?' : 'Ce n’est pas grave : une surprise, c’est une découverte. Pourquoi ce résultat ?', '', bien ? 'content' : 'surpris'); $('#lc').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  };
+  actions.conclut = k => {
+    if (!J || J.etape !== 2) return; J.etape = 0; J.fini = true; const q = J.q, a = J.pred === q.v, b = +k === q.pr, juste = a && b, vite = Date.now() - J.t1 < 1800, pause = bilan(q, juste, { alea: !juste && (J.vite || vite), aide: J.aide }); J.aide = false;
+    $('#lc').querySelectorAll('button').forEach((x, i) => { x.disabled = true; if (i === q.pr) x.classList.add('bon'); else if (i === +k) x.classList.add('faux'); });
+    if (b) gagneCrocs(juste ? 4 : vite || J.vite ? 0 : 2); if (juste) J.moi++; else if (!b) J.lui++; J.tour++; $('.score').outerHTML = tableau(8, 'Test'); (b ? SON.bien : SON.mal)();
+    verdict(`<b>${juste ? 'Prédit et expliqué !' : b ? 'Bonne explication.' : 'Pas encore.'}</b> ${q.exp}`, b); if (!pause) dit(juste ? 'Un vrai scientifique.' : b ? 'Tu t’es trompé au début, puis tu as compris. C’est exactement ça, la science.' : 'Regarde la réponse en vert et relis les mesures.', '', b ? 'content' : 'pensif'); suite(tourLabo, pause);
+  };
+
+  /* ===== Le décodeur : un début, une fin ===== */
+  function tourVerbe() {
+    if (J.tour >= 10) return termine();
+    const h = hasard(A.graine()), n = d(); J.temps = J.temps || h.melange(['pr', 'im', 'fu', 'ps', 'pc']).concat(h.melange(['ps', 'pc', 'im', 'fu', 'ps'])); let q; for (let i = 0; i < 20; i++) { q = enigmeVerbe(n, J.temps[J.tour], h); if (!J.vus.includes(q.suj + q.f)) break; }
+    J.vus.push(q.suj + q.f); expliqueAvant(['regle', q.t], AIDE.verbes.lecon(q, !vu()['verbes.regle']), () => jouerVerbe(q));
+  }
+  function jouerVerbe(q) { Object.assign(J, { nbAide: 0, aide: false, q, a: -1, z: -1, fini: false, t0: Date.now() }); dessineVerbe(); dit(J.tour ? ['Qui fait l’action ? Regarde le sujet.', 'Le petit mot du début donne le temps.', 'Lis le verbe en entier avant de valider.'][J.tour % 3] : 'Choisis un début et une fin. Relis toute la phrase avant de valider.'); }
+  function dessineVerbe() {
+    const q = J.q, g = J.nbAide && $('#verdict .aideur')?.outerHTML, c = (L, k, x) => L.map((t, i) => `<button data-a="${k}:${i}" aria-pressed="${x === i}">${t}</button>`).join('');
+    ecran(`${tableau(10, 'Verbe')}<p class="ordre"><b>${q.temps}</b> du verbe <b>${q.v}</b></p><div class="scene decode"><p>${q.quand}, ${q.suj}${q.suj.endsWith('’') ? '' : ' '}<span class="fente a">${J.a < 0 ? '…' : q.A[J.a]}</span>${q.sep}<span class="fente z">${J.z < 0 ? '…' : q.Z[J.z]}</span> ${q.fin}.</p></div><div class="tuiles"><div><em>${q.t === 'pc' ? 'Être ou avoir' : 'Le début'}</em>${c(q.A, 'tete', J.a)}</div><div class="z"><em>${q.t === 'pc' ? 'Le participe' : 'La fin'}</em>${c(q.Z, 'queue', J.z)}</div></div>${bas(btn('Valider', 'decode', 'gros'))}`);
+    $('[data-a=decode]').disabled = J.a < 0 || J.z < 0; if (g) { $('#verdict').innerHTML = g; $('[data-a=explique]').textContent = 'Explique-moi encore'; }
+  }
+  actions.tete = i => { if (J && !J.fini) { J.a = +i; SON.pose(); dessineVerbe(); } }; actions.queue = i => { if (J && !J.fini) { J.z = +i; SON.pose(); dessineVerbe(); } };
+  actions.decode = () => {
+    if (!J || J.fini || J.a < 0 || J.z < 0) return; J.fini = true; const q = J.q, r = q.A[J.a] + q.sep + q.Z[J.z], juste = r === q.f, pause = bilan(q, juste, { alea: Date.now() - J.t0 < 2500, aide: J.aide }); J.aide = false;
+    vue.querySelectorAll('.tuiles button').forEach(b => b.disabled = true); if (juste) { J.moi++; gagneCrocs(3); } else J.lui++; J.tour++; $('.score').outerHTML = tableau(10, 'Verbe'); (juste ? SON.bien : SON.mal)(); boum(juste ? 'DÉCODÉ !' : 'BROUILLÉ !', juste);
+    const S2 = q.suj + (q.suj.endsWith('’') ? '' : ' '); verdict(juste ? `<b>${S2}${q.f}.</b> ${AIDE.verbes.dit(q)}` : `<b>Il fallait : ${S2}<span class="fa">${q.a}</span>${q.sep}<span class="fz">${q.b}</span>.</b> Tu as écrit « ${r} ».${AIDE.verbes.table(q)}<p>${AIDE.verbes.dit(q)}</p>`, juste);
+    if (!pause) dit(juste ? 'Message décodé.' : 'Regarde la ligne en jaune dans le tableau.', '', juste ? 'content' : 'pensif'); suite(tourVerbe, pause);
+  };
+
   /* ===== Fin de partie : toujours une vraie fin, et une surprise si la partie est sérieuse ===== */
   function termine() {
     const { id, moi, lui } = J, r = J.r || R(id), serieux = J.essais >= 5 && J.essais - J.hasard >= J.essais * .6, gagne = moi > lui, rec = moi > r.rec, st = S(); let surprise = '', s2 = '';
@@ -265,7 +319,7 @@ function JEUX(A) {
       if (gagne && id !== 'pirate' && !J.extra) r.riv++;
     }
     const pire = Object.entries(J.rates).sort((a, b) => b[1] - a[1])[0], nb = A.badges(), suivant = RIVAUX[r.riv % RIVAUX.length][0]; const mat = J.mat || MINI[id].mat, extra = J.extra || ''; if (serieux && gagne && A.difficile(mat)) { gagneCrocs(10); s2 += '<p><b>Bonus matière difficile : +10 Crocs.</b></p>'; } A.mission(mat, serieux, id); A.releve(); const cr = J.cr; J = null; A.garde(); SON.fin();
-    const R1 = id === 'parc' ? 'bonnes réponses' : id === 'frise' || id === 'rangs' ? 'cartes bien placées' : id === 'tir' ? 'buts' : id === 'pont' ? 'ponts du premier coup' : 'messages sauvés';
+    const R1 = id === 'parc' ? 'bonnes réponses' : id === 'frise' || id === 'rangs' ? 'cartes bien placées' : id === 'tir' ? 'buts' : id === 'pont' ? 'ponts du premier coup' : id === 'labo' ? 'expériences réussies' : id === 'verbes' ? 'verbes décodés' : 'messages sauvés';
     montre(`<div class="page"><section class="carte fin"><h1>${gagne ? 'Victoire !' : moi === lui ? 'Match nul' : 'Battu de peu'}</h1><p class="final">${moi} <small>à</small> ${lui}</p>
     ${serieux ? `<p>${rec && moi ? `<b>Nouveau record : ${moi} ${R1}.</b> ` : r.rec ? `Ton record : ${r.rec} ${R1}. ` : ''}</p><p class="gain">${CROC}+${cr} Crocs</p><p>${gagne && id !== 'pirate' && !extra ? ` Prochain adversaire : <b>${suivant}</b>.` : ''}</p>${s2}` : '<p>Trop de coups au hasard : cette partie ne compte pas et n’ouvre pas de surprise. La prochaine, tu la joues pour de vrai ?</p>'}
     ${extra}${nb.length ? `<p><b>Nouveau badge :</b> ${nb.join(', ')}</p>` : ''}${pire && pire[1] > 1 ? `<p>Le piège de cette partie : <b>${A.titre(pire[0])}</b>. ${btn('Voir l’astuce', `skill:${pire[0]}`, 'lien')}</p>` : ''}
@@ -276,6 +330,8 @@ function JEUX(A) {
   actions.jeu = id => MINI[id] && A.permis(id) ? commence(id) : A.accueil();
 
   const ART = {
+    labo: () => `<path d="M0 0H300V150H0z" fill="#5a2a6b"/><path d="M0 0H300V150H0z" fill="url(#trame)"/><path d="M100 66H200V134H100z" fill="#49b6e6"/><path d="M134 46h32v32h-32z" fill="#ffd21f" stroke="${ENCRE}" stroke-width="4"/><path d="M100 26V134H200V26" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><circle cx="120" cy="116" r="5" fill="#fff"/><circle cx="178" cy="104" r="7" fill="#fff"/>${tete('moi', 48, 30, 78)}${tete('sana', 252, 46, 92)}`,
+    verbes: () => `<path d="M0 0H300V150H0z" fill="#17204d"/><path d="M0 0H300V150H0z" fill="url(#trame)"/><path d="M52 50h96v50H52z" fill="#2a5bd7" stroke="${ENCRE}" stroke-width="5"/><path d="M148 50h100v50H148l14-12-14-13 14-12z" fill="#e0233f" stroke="${ENCRE}" stroke-width="5" stroke-linejoin="round"/><text x="100" y="86" text-anchor="middle" font-family="Lexend,sans-serif" font-size="28" font-weight="600" fill="#fff">fin</text><text x="206" y="86" text-anchor="middle" font-family="Lexend,sans-serif" font-size="28" font-weight="600" fill="#fff">irent</text>`,
     tir: () => `<path d="M0 0H300V150H0z" fill="#17204d"/><path d="M0 92H300V150H0z" fill="#0b8f5a"/><path d="M50 104V26H250V104" fill="#ffffff18" stroke="#fff" stroke-width="7"/>${tete(RIVAUX[R('tir').riv % RIVAUX.length][1], 116, 34, 74)}<path d="M222 58l-60 76" stroke="#ffd21f" stroke-width="5" stroke-dasharray="8 7"/><circle cx="222" cy="54" r="15" fill="#fff" stroke="${ENCRE}" stroke-width="4"/><path d="M222 47l7 5-3 8h-8l-3-8z" fill="${ENCRE}"/>`,
     pont: () => `<path d="M0 0H300V150H0z" fill="#c2325a"/><path d="M0 110L70 40 130 96 210 20 300 100V150H0z" fill="#7a3a78"/><path d="M210 20l24 24-20 2-16 10z" fill="#fff"/><path d="M0 92H84L76 150H0zM226 92H300V150H234z" fill="#8fd3ee" stroke="${ENCRE}" stroke-width="5"/><path d="M84 92h56v13H84zM140 92h44v13h-44z" fill="#c98a4b" stroke="${ENCRE}" stroke-width="4"/>${tete('moi', 120, 14, 60)}`,
     pirate: () => `<path d="M0 0H300V150H0z" fill="#076563"/><path d="M0 0H300V150H0z" fill="url(#trame)"/><path d="M96 22h180v100H96z" fill="#120d24" stroke="#19c58a" stroke-width="5"/><path d="M114 48h60M188 48h66M114 72h40M214 72h40M114 96h90" stroke="#19c58a" stroke-width="8"/><path d="M166 72h34" stroke="#ff4d67" stroke-width="12"/><circle cx="183" cy="72" r="25" fill="none" stroke="#ffd21f" stroke-width="6"/><path d="M200 91l18 22" stroke="#ffd21f" stroke-width="9"/>${tete('sana', 52, 46, 104)}`
