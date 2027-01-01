@@ -294,6 +294,9 @@ main{padding-bottom:240px}
 @media(max-height:850px) and (min-width:900px){.camp .semaine{margin-top:6px;padding-block:3px}.affiche{padding-top:8px}.affiche h1{font-size:74px;margin:0 0 6px}.affiche .jouer{padding-block:8px}.defi-jour{margin-top:9px;min-height:42px;padding-block:1px}.camp .moi{width:104px}.prochain img{height:52px}.scene-bas{padding-top:0}}
 .extras{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:stretch;margin-top:14px}.extras>*,.affiche .extras .defi-fait{margin:0!important}.extras .defi-fait{align-self:center}
 @media(max-height:850px) and (min-width:900px){.extras{margin-top:9px}.extras .boss-pret svg{width:46px;height:46px}.extras .coffre-pret svg{height:40px}}
+#haut .logo{font:400 32px/1 Bangers,Lexend,sans-serif;letter-spacing:.04em;color:var(--soleil);background:none;border:0;box-shadow:none;margin:0 auto 0 -12px;padding:6px 14px;min-height:48px}#haut .logo:active{background:#ffffff22}
+#sortie{width:min(460px,calc(100% - 32px));border:5px solid var(--nuit);border-radius:14px;background:#fff;color:var(--nuit);padding:22px;box-shadow:8px 8px 0 var(--corail)}#sortie::backdrop{background:#120d24d9}#sortie h1{margin:0 0 8px}
+@media(max-width:600px){#haut .logo{font-size:26px}}
 
 /* CM1 : le coffre */
 .coffre{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;max-width:640px;margin:auto}.coffre .porte{grid-column:1/-1;display:flex;justify-content:center}.coffre .porte svg{width:150px;height:auto}.coffre .porte.ouvert #roue{transform:rotate(135deg);transform-origin:110px 98px;transition:transform .7s}
