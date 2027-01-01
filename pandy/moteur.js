@@ -314,14 +314,16 @@ function options() { // deux missions de la même matière ; jamais deux mini-je
 const permis = id => options().some(o => o[0] === 'jeu:' + id);
 
 /* ---------- Mission « parcours » : 2 questions pour sonder ; acquis, on avance ; sinon on explique, autrement, puis on remonte au prérequis ---------- */
-actions.parc = c => { if (!options().some(o => o[0] === 'parc:' + c)) return accueil(); etat(c); fond('parc'); lance({ mode: 'parc', mat: c.split('.')[0], s: c, total: 9, ph: 'sonde', rep: [], faits: [], lui: 0, rival: JX.rival(), rates: {}, hz: 0, but: c, ...(v => v.length ? { s: v[0], ph: 'verif', verif: v.slice(1) } : {})(aConfirmer(c.split('.')[0]).slice(0, 2)) }); };
+actions.parc = c => { if (!options().some(o => o[0] === 'parc:' + c)) return accueil(); etat(c); fond('parc'); lance({ mode: 'parc', mat: c.split('.')[0], s: c, total: 9, ph: 'sonde', rep: [], faits: [], lui: 0, rival: JX.rival(), rates: {}, hz: 0, but: c, ...(v => v.length ? { s: v[0], ph: 'verif', verif: v.slice(1) } : rappel(c))(aConfirmer(c.split('.')[0]).slice(0, 2)) }); };
+const rappel = c => { const m = c.split('.')[0], d = Object.keys(REGULIER).filter(x => x.startsWith(m + '.') && x !== c && lis(x).m !== null && !lis(x).est && lis(x).pause !== jour() && st.dose?.[x] !== jour()).sort((a, b) => (st.dose?.[a] || '').localeCompare(st.dose?.[b] || ''))[0]; return d ? { s: d, ph: 'dose', total: 9 + REGULIER[d].length } : {}; };
 const D_PH = { verif: [2, 3, 2], sonde: [2, 2, 3, 2], appui: [1, 1, 2], defi: [2, 2, 3], base: [1, 1, 1] };
-function finPh(S) { // rend 'ok', 'non' ou null si la phase continue
+function finPh(S) { if (S.ph === 'dose') return S.rep.length >= REGULIER[S.s].length || S.i > 4 ? 'ok' : null; // rend 'ok', 'non' ou null si la phase continue
   const b = S.rep.filter(Boolean).length, f = S.rep.length - b; return b >= (S.ph === 'sonde' ? 3 : 2) ? 'ok' : f >= 2 ? 'non' : null;
 }
 function suiteParc() {
   const S = sess, r = finPh(S), e = etat(S.s);
   const phase = ph => { S.ph = ph; S.rep = []; }, notion = (c, ph) => { S.s = c; etat(c); phase(ph); }, prochain = () => { const n = ouvertes(S.mat).find(c => !S.faits.some(f => f[0] === c)); if (!n || S.i >= S.total - 2) return false; notion(n, 'sonde'); return true; };
+  if (S.ph === 'dose' && r) { st.dose = { ...st.dose, [S.s]: jour() }; S.faits.push([S.s, 'dose']); notion(S.but, 'sonde'); return entre(SK[S.s].titre, 'Petit rappel terminé. Maintenant, ta mission !'); }
   if (S.ph === 'verif' && r) { // notion réussie il y a au moins 3 jours : est-elle toujours là ?
     if (r === 'ok') { e.ok = true; e.m = Math.max(e.m, 90); e.pret = null; S.pts += crocs(15); semaine().rev++; S.faits.push([S.s, 'confirme']); const c = S.verif.shift(); if (c) notion(c, 'verif'); else if (!S.faits.some(f => f[0] === S.but)) notion(S.but, 'sonde'); else if (!prochain()) return finParc(); return entre(SK[S.s].titre, 'Toujours solide, plusieurs jours après. Notion confirmée !'); }
     e.m = Math.min(e.m, 60); e.pret = null; S.verif = []; phase('appui'); return carteParc(0);
@@ -333,7 +335,7 @@ function suiteParc() {
   else if (S.ph === 'base' && r) { const c = S.bloque; if (r === 'ok') { S.faits.push([S.s, 'base']); notion(c, 'appui'); } else { const x = etat(c); x.pause = jour(); x.dur = (x.dur || 0) + 1; S.faits.push([c, 'dur']); return finParc(); } }
   else if (S.ph === 'defi' && r) { if (r === 'ok') { e.m = Math.max(e.m, 72); delete e.est; regle(S.s); S.faits.push([S.s, 'appris']); } else S.faits.push([S.s, 'encours']); if (!prochain()) return finParc(); return entre(SK[S.s].titre, r === 'ok' ? 'Tu viens de l’apprendre. Notion suivante !' : 'On y reviendra bientôt. On change d’air !'); }
   if (S.i >= 20) return finParc();
-  const q = tire(S.s, Math.min(D_PH[S.ph][Math.min(S.rep.length, D_PH[S.ph].length - 1)], SK[S.s].q[3] ? 3 : 2), S.deja, S.hasards.slice(-4).some(Boolean)); S.deja.push(q.id, q.empreinte); S.cour = q; S.aide = false; question();
+  const q = tire(S.s, S.ph === 'dose' ? REGULIER[S.s][Math.min(S.rep.length, REGULIER[S.s].length - 1)] : S.ph === 'sonde' && S.mat === 'maths' && SK[S.s].q[4] && S.rep.length === 2 && S.rep.every(Boolean) ? 4 : Math.min(D_PH[S.ph][Math.min(S.rep.length, D_PH[S.ph].length - 1)], SK[S.s].q[3] ? 3 : 2), S.deja, S.hasards.slice(-4).some(Boolean)); S.deja.push(q.id, q.empreinte); S.cour = q; S.aide = false; question();
 }
 const course = S => { const n = S.total, x = v => 4 + Math.min(1, v / n) * 84; return `<div class="course" aria-label="Toi ${S.bon}, ${S.rival[0]} ${S.lui}"><svg viewBox="0 0 100 26" preserveAspectRatio="none"><path d="M0 26V22L100 4V26z" fill="#33406b"/></svg><i style="left:${x(S.lui)}%;bottom:${10 + 50 * S.lui / n}%" class="lui"><svg viewBox="-50 -52 100 150">${JX.tete(S.rival[1], 0, -50, 96)}</svg></i><i style="left:${x(S.bon)}%;bottom:${10 + 50 * S.bon / n}%"><svg viewBox="0 -10 200 330">${BQ.moi()}</svg></i></div>`; };
 function entre(t, x) { montre(`<div class="page">${course(sess)}<section class="carte"><p><b>${x}</b></p><h1>${t}</h1>${planche(BD[sess.s])}<div class="rang">${btn('C’est parti', 'psuite', 'gros')}</div></section></div>`); dit('Quelques questions pour voir ce que tu sais déjà.'); }
@@ -343,7 +345,7 @@ actions.pcarte = i => sess?.mode === 'parc' && carteParc(+i);
 actions.psuite = () => sess?.mode === 'parc' ? suiteParc() : accueil();
 actions.pbase = a => { const S = sess; if (S?.mode !== 'parc') return accueil(); S.s = a; etat(a); S.ph = 'base'; S.rep = []; suiteParc(); };
 function finParc() {
-  const S = sess, T = { confirme: 'confirmé, balise allumée', acquis: 'déjà acquis', appris: 'appris aujourd’hui', base: 'base vérifiée', encours: 'en cours', dur: 'à revoir avec un parent' }; sess = null; st.sess = null;
+  const S = sess, T = { dose: 'petit rappel', confirme: 'confirmé, balise allumée', acquis: 'déjà acquis', appris: 'appris aujourd’hui', base: 'base vérifiée', encours: 'en cours', dur: 'à revoir avec un parent' }; sess = null; st.sess = null;
   JX.finir({ id: 'parc', mat: S.mat, moi: S.bon, lui: S.lui, essais: S.i, hasard: S.hz, rates: S.rates, cr: S.pts, extra: S.faits.length ? `<ul class="faits">${S.faits.map(([c, r]) => `<li class="${r}"><b>${SK[c].titre}</b> : ${T[r]}</li>`).join('')}</ul>` : '' });
 }
 

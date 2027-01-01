@@ -40,7 +40,10 @@ const MATHS = [
   autre: ['Pense à la monnaie', 'Un jeu coûte 39 €. Tu donnes 40 €, on te rend 1 €. Ajouter 39, c’est donc ajouter 40 et reprendre 1.', ''],
   q: { 1: [
     h => { const a = h.n(3, 9), b = h.n(4, 9); return num(`${a} × ${b} = ?`, a * b, `${a} × ${b} = ${a * b}. Si tu hésites : ${a} × ${b - 1} = ${a * (b - 1)}, puis + ${a}.`); },
-    h => { const a = h.n(11, 89); return num(`${a} + ? = 100. Quel est le nombre qui manque ?`, 100 - a, `De ${a} à 100, il manque ${100 - a}.`); }
+    h => { const a = h.n(11, 89); return num(`${a} + ? = 100. Quel est le nombre qui manque ?`, 100 - a, `De ${a} à 100, il manque ${100 - a}.`); },
+    h => { const a = h.n(3, 9), b = h.n(4, 9); return num(`${a} × ? = ${a * b}. Quel est le nombre qui manque ?`, b, `Dans la table de ${a} : ${a} × ${b} = ${a * b}.`); },
+    h => { const a = h.n(3, 9), b = h.n(4, 9); return num(`${a * b} ÷ ${a} = ?`, b, `${a} × ${b} = ${a * b}, donc ${a * b} ÷ ${a} = ${b}.`); },
+    h => { const b = h.n(5, 9), u = h.n(11 - b, 9), a = h.n(2, 7) * 10 + u, r = 10 - u; return num(`${a} + ${b} = ?`, a + b, `De ${a} à ${a + r}, il faut ${r}. Il reste ${b - r} : ${a + r} + ${b - r} = ${a + b}.`); }
   ], 2: [
     h => { const a = h.n(124, 560), b = h.parmi([19, 29, 39]), p = h.n(0, 1); return p ? num(`${a} + ${b} = ?`, a + b, `On ajoute ${b + 1}, puis on enlève 1 : ${a + b + 1} − 1 = ${a + b}.`) : num(`${a} − ${b} = ?`, a - b, `On enlève ${b + 1}, puis on rajoute 1 : ${a - b - 1} + 1 = ${a - b}.`); },
     h => { const k = h.parmi([4, 5, 8]), a = k === 5 ? h.n(12, 48) * 2 : h.n(12, 45); return num(`${a} × ${k} = ?`, a * k, k === 5 ? `${a} × 10 = ${a * 10}, et la moitié, c’est ${a * 5}.` : k === 4 ? `On double 2 fois : ${a * 2}, puis ${a * 4}.` : `On double 3 fois : ${a * 2}, ${a * 4}, ${a * 8}.`); },
