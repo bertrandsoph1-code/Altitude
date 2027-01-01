@@ -19,6 +19,17 @@ const dateFr = s => { const [a, m, j] = s.split('-'); return `${+j}/${m}/${a}`; 
 const graine = () => Math.floor(Math.random() * 2147483647);
 const pl = (n, s, p = s + 's') => `${n} ${n > 1 ? p : s}`;
 
+/* ========== Mise à niveau d'une ancienne progression : rien n'est effacé ==========
+   Résultats venus du seul test = estimation (est), que le jeu corrige vite. Étapes déjà faites = Crocs de départ. */
+let cadeau = 0;
+function migre() {
+  if (!st.v2) { st.v2 = 1; for (const c in st.sk) { const e = st.sk[c]; if (e.m !== null && !e.n && !e.ok) e.est = 4; } }
+  if (typeof st.crocs !== 'number') { st.crocs = Object.values(st.sk).reduce((a, e) => a + (e.m !== null ? 10 : 0) + (e.lecon ? 15 : 0) + (e.ok ? 30 : 0), 0) + Object.values(st.test).flat().length * 10; cadeau = st.crocs; }
+  st.sk && Object.keys(AVATARS).includes(st.av) || delete st.av;
+}
+migre();
+const crocs = n => { st.crocs += n; return n; };
+
 /* ========== Niveau ==========
    m (0 à 100) = maîtrise d'une notion. Elle ne dépasse 80 dans l'indice que si la notion est CONFIRMÉE,
    c'est-à-dire réussie à nouveau au moins 3 jours plus tard. */
@@ -33,6 +44,17 @@ function monte(c, d, juste, aide) { // rend le gain de maîtrise
   e.m = juste ? (a < haut ? a + (haut - a) * (aide ? .1 : .22) : a) : (a > bas ? a - (a - bas) * .15 : a);
   e.n++; if (juste) e.r++; regle(c); return Math.max(0, e.m - a);
 }
+/* Réponse donnée dans un mini-jeu. Le jeu seul ne dépasse pas 80 : la leçon et la confirmation font le reste. */
+function noteJeu(c, d, juste, o) {
+  const e = etat(c); st.temps += Math.min(o.ms, 60000) / 1000; if (!st.debut) st.debut = jour(); if (o.alea) { e.h++; return 0; }
+  if (e.est && !o.aide) { const but = (juste ? [0, 45, 75, 88, 90] : [0, 10, 30, 50, 70])[d]; if (juste ? but > e.m : but < e.m) e.m = Math.min(Math.max(e.m, PLAFOND), e.m + (but - e.m) * .35); e.est--; e.n++; if (juste) e.r++; regle(c); if (!e.est) delete e.est; }
+  else { const a = e.m; monte(c, d, juste, o.aide); if (juste && e.m > PLAFOND) e.m = Math.max(a ?? 0, PLAFOND); }
+  if (juste) semaine().corr += o.aide ? 1 : 0; return juste ? points(5 * d) : 0;
+}
+function depart(id) { // première partie : on part un peu en dessous de ce que l'on croit savoir
+  const l = ({ tir: ['maths.fractions', 'maths.decimaux'], pont: ['maths.calcul'], pirate: ['francais.homophones', 'francais.accords', 'francais.passecompose'] })[id].map(lis).filter(e => e.m !== null); if (!l.length) return 1.4;
+  const m = l.reduce((a, e) => a + e.m, 0) / l.length; return Math.min(l.some(e => e.est) ? 2 : 3, m < 35 ? 1 : m < 65 ? 2 : 3);
+}
 function releve() {
   const j = jour(), l = { j }; P().matieres.forEach(m => l[m.id] = indice(m.id));
   st.histo = st.histo.filter(x => x.j !== j).concat(l); if (!st.jours.includes(j)) st.jours.push(j);
@@ -41,7 +63,7 @@ const semaine = () => { const l = lundi(); if (st.sem.l !== l) { st.recSem = Mat
 const points = n => { n = Math.round(n); st.xp += n; semaine().pts += n; return n; };
 
 const BADGES = [
-  ['depart', 'Premier bivouac', 'Terminer une mission du test', () => Object.values(st.test).some(t => t.length)],
+  ['depart', 'Premier bivouac', 'Terminer une première mission', () => st.parties > 0 || Object.values(st.test).some(t => t.length)],
   ['rebond', 'Rebond', 'Réussir 5 questions après s’être trompé', () => st.corr >= 5],
   ['rebond2', 'Grand rebond', 'Réussir 25 questions après s’être trompé', () => st.corr >= 25],
   ['solide', 'Prise solide', 'Confirmer une notion quelques jours après', () => toutes().some(s => lis(s.cle).ok)],
@@ -61,8 +83,10 @@ const $ = s => document.querySelector(s), vue = $('#vue');
 const actions = {}; // data-a="nom:argument"
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [n, ...r] = b.dataset.a.split(':'); actions[n]?.(r.join(':'), b); });
 function montre(html, haut = true) { vue.innerHTML = typo(html); if (haut) { scrollTo(0, 0); vue.focus({ preventScroll: true }); } entete(); }
+let JX = null, BQ = null;
+const occupe = () => !!(sess || JX?.partie);
 function entete() {
-  $('#haut').innerHTML = `<b>Altitude</b><span>${fr(altitude())} m <small>d’altitude</small></span><span>${fr(st.xp)} <small>points</small></span><button data-a="parent">Espace parent</button>`;
+  $('#haut').innerHTML = `<b>Altitude</b><span>${fr(altitude())} m <small>d’altitude</small></span><button class="bourse" data-a="perso:tenues" ${occupe() ? 'disabled' : ''} aria-label="${st.crocs} Crocs, ouvrir mon perso">${CROC}${fr(st.crocs)}</button><button data-a="parent">Espace parent</button>`;
 }
 function dit(html, boutons = '', mine = 'malin') { // le compagnon, toujours visible, réductible
   $('#pic').innerHTML = `<button data-a="muet" aria-label="${st.muet ? 'Ouvrir' : 'Réduire'} les messages de Léo">${LEO(mine)}</button>` + (st.muet ? '' : `<div class="bulle"><div>${typo(html)}</div>${boutons ? `<div class="rang">${boutons}</div>` : ''}</div>`);
@@ -86,28 +110,30 @@ function prochaine(mat) {
   return l.find(c => lis(c).m === null || lis(c).m < 35) || l.find(c => lis(c).m < ACQUIS) || l.find(c => !lis(c).pret && !lis(c).ok) || l.slice().sort((a, b) => valeur(a) - valeur(b))[0];
 }
 function accueil() {
+  JX.stop(); if (!st.av) { sess = null; return BQ.entree(); }
   sess = null; st.sess = null; semaine(); garde();
   const mat = st.mat, M = MAT(mat), rev = aRevoir(), conf = aConfirmer(mat), T = (st.test[mat] || []).length, pro = prochaine(mat);
-  let t, x, b;
-  if (T < DUREE) { t = T ? `Test, mission ${T + 1} sur ${DUREE}` : `Où en es-tu en ${M.nom.toLowerCase()} ?`; x = '4 missions courtes, à faire quand tu veux. Si tu ne sais pas, dis-le : ça m’aide à construire ton chemin.'; b = btn(T ? 'Continuer le test' : 'Commencer le test', `test:${mat}`, 'gros'); }
-  else if (conf.length) { t = `Confirme : ${SK[conf[0]].titre}`; x = 'Tu l’as réussi il y a quelques jours. Est-ce que tu sais encore le faire ?'; b = btn('Confirmer', `conf:${conf[0]}`, 'gros'); }
-  else { t = SK[pro].titre; x = 'C’est ta prochaine étape. Une planche, une leçon courte, puis des exercices.'; b = btn('J’y vais', `skill:${pro}`, 'gros'); }
-  const S = st.sem, q = (n, max, txt) => `<div class="${n >= max ? '' : 'non'}"><b>${Math.min(n, max)} / ${max}</b>${txt}</div>`;
-  montre(`<div class="cap"><div><h1>${t}</h1><p>${x}</p></div><div class="rang" style="margin:0">${b}${rev.length ? btn(`Réviser (${rev.length})`, 'rev') : ''}</div></div>
+  let b;
+  const S = st.sem, page = st.dossier || 0, q = (n, max, txt) => `<div class="${n >= max ? '' : 'non'}"><b>${Math.min(n, max)} / ${max}</b>${txt}</div>`;
+  montre(`<div class="cap"><button class="moi" data-a="perso:tenues" aria-label="Mon perso">${BQ.svg()}</button><div><h1>Choisis ta mission</h1><p>Environ 5 minutes. Tu gagnes des Crocs, et une surprise à la fin.</p><div class="rang">${btn('Mon perso', 'perso:tenues')}${btn('Ma maison', 'perso:maison')}${btn(st.son === false ? 'Son coupé' : 'Son activé', 'son')}</div></div></div>
+  ${JX.cartes()}
+  ${rev.length || conf.length ? `<div class="vite"><b>Défi express, 2 minutes :</b>${conf.length ? btn(`Confirmer : ${SK[conf[0]].titre} (40 Crocs)`, `conf:${conf[0]}`) : ''}${rev.length ? btn(`Corriger mes erreurs (${rev.length})`, 'rev') : ''}</div>` : ''}
+  <div class="page"><section class="carte"><h2>Le mystère de l’observatoire</h2><p>Chaque partie sérieuse ouvre un épisode, ou une page du dossier secret.</p><div class="eps">${HISTOIRE.map((e, i) => i < ouverts() ? `<button class="${st.lu?.[i] ? 'doux' : 'neuf'}" data-a="episode:${i}"><b>${i + 1}. ${e.titre}</b>${st.lu?.[i] ? 'Relire' : 'Nouveau'}</button>` : `<div><b>${i + 1}. ?</b>dans ${pl(ROUTE[i] - (st.parties || 0), 'partie')}</div>`).join('')}</div>
+  ${page ? `<p style="margin:16px 0 8px"><b>Dossier secret, ${pl(page, 'page')} sur ${DOSSIER.length}</b></p><div class="pages">${DOSSIER.slice(0, page).map((x, i) => `<button data-a="page:${i}">${i + 1}. ${x[0]}</button>`).join('')}</div>` : ''}</section></div>
+  <div class="cap bas"><div><h1>La montagne</h1><p>Toutes les notions. Prochaine étape conseillée : <b>${SK[pro].titre}</b>.</p></div><div class="rang" style="margin:0">${btn('J’y vais', `skill:${pro}`)}${T < DUREE ? btn(st.testEn?.mat === mat ? 'Reprendre le test (facultatif)' : `Test ${T + 1} sur ${DUREE} (facultatif)`, `test:${mat}`) : ''}</div></div>
   <div class="onglets">${P().matieres.map(m => `<button data-a="mat:${m.id}" aria-pressed="${m.id === mat}">${m.nom}</button>`).join('')}</div>
   <div id="carte"></div>
   <div class="cle"><span><i></i>à découvrir</span><span><i style="background:#ffd21f"></i>en cours</span><span><i style="background:#19c58a"></i>confirmée, balise allumée</span></div>
-  <div class="page"><section class="carte"><h2>Quêtes de la semaine</h2><div class="badges">${q(S.corr, 5, 'erreurs comprises, puis réussies')}${q(S.lec, 2, 'leçons suivies en entier')}${q(S.rev, 2, 'révisions ou confirmations')}</div>
-  <p style="margin:14px 0 0">Ton record à battre : <b>${pl(st.record, 'bonne réponse', 'bonnes réponses')}</b> de suite sans indice${st.recSem ? `, et <b>${fr(st.recSem)} points</b> en une semaine (cette semaine : ${fr(S.pts)})` : ''}.</p></section>
-  <section class="carte"><h2>Le mystère de l’observatoire</h2><p>Une histoire à suivre. Chaque épisode s’ouvre grâce à ce que tu apprends, pas grâce aux points.</p><div class="eps">${HISTOIRE.map((e, i) => i < ouverts() ? `<button class="${st.lu?.[i] ? 'doux' : 'neuf'}" data-a="episode:${i}"><b>${i + 1}. ${e.titre}</b>${st.lu?.[i] ? 'Relire' : 'Nouveau'}</button>` : `<div><b>${i + 1}. ?</b>${e.faut ? `à ${pl(e.faut, 'notion apprise et réussie', 'notions apprises et réussies')}` : 'après ta première mission'}</div>`).join('')}</div></section>
+  <div class="page"><section class="carte"><h2>Quêtes de la semaine</h2><div class="badges">${q(S.corr, 5, 'erreurs comprises, puis réussies')}${q(S.lec, 2, 'leçons suivies en entier')}${q(S.rev, 2, 'révisions ou confirmations')}</div></section>
   <section class="carte"><h2>Badges</h2><div class="badges">${BADGES.map(([id, n, d]) => `<div class="${st.badges[id] ? '' : 'non'}"><b>${n}</b>${d}</div>`).join('')}</div></section></div>`);
   carte(mat, pro);
   const rep = st.quest.find(k => k.rep && !k.vu);
   if (rep) dit(`<b>Un parent a répondu à ta question !</b><p>${esc(rep.t)}</p><p>${esc(rep.rep)}</p>`, btn('Compris', `vu:${st.quest.indexOf(rep)}`));
-  else dit(T < DUREE ? 'Salut, moi c’est Léo ! Avant de grimper, je veux savoir d’où tu pars. Pas de note, pas de piège.' : rev.length ? 'Tu as des erreurs à revoir. C’est là qu’on progresse le plus vite !' : 'On grimpe ? Touche une notion sur la montagne, ou suis l’étape que je te propose.');
+  else if (cadeau) { dit(`<b>Tes étapes déjà faites te rapportent ${cadeau} Crocs !</b><p>J’ai tout changé : plus besoin de finir le test. Joue, et équipe ton perso.</p>`, btn('Voir mon perso', 'perso:tenues'), 'content'); cadeau = 0; }
+  else dit(st.parties ? rev.length ? 'Une mission, ou un défi express pour corriger tes erreurs ? Ça rapporte plus de Crocs.' : 'Alors, quelle mission aujourd’hui ?' : 'Salut, moi c’est Léo ! Pas de test obligatoire : choisis une mission et joue.');
 }
 actions.vu = i => { st.quest[i].vu = true; garde(); accueil(); };
-actions.mat = m => { st.mat = m; accueil(); };
+actions.mat = m => { const y = scrollY; st.mat = m; accueil(); scrollTo(0, y); };
 actions.accueil = accueil;
 function carte(mat, pro) {
   const el = $('#carte'), W = el.clientWidth, L = MAT(mat).skills, cols = W < 560 ? 2 : W < 900 ? 4 : 5, lig = Math.ceil(L.length / cols), H = lig * 156 + 110, large = Math.min(W - 24, 1000);
@@ -123,12 +149,12 @@ let larg = innerWidth; addEventListener('resize', () => { if (innerWidth !== lar
 
 /* ---------- Histoire : un épisode se débloque quand des notions sont acquises (70 ou plus) ---------- */
 const acquises = () => toutes().filter(s => { const e = lis(s.cle); return e.ok || (e.lecon && e.m >= ACQUIS); }).length; // leçon suivie et réussie : le test seul n'ouvre pas la suite
-const ouverts = () => Object.values(st.test).some(t => t.length) ? HISTOIRE.filter(e => acquises() >= e.faut).length : 0;
+const ouverts = () => Object.values(st.test).some(t => t.length) || st.parties ? HISTOIRE.filter((e, i) => acquises() >= e.faut || (st.parties || 0) >= ROUTE[i]).length : 0;
 actions.episode = n => {
   const e = HISTOIRE[+n]; if (+n >= ouverts()) return accueil(); st.lu = { ...st.lu, [n]: 1 }; garde();
-  const suiv = HISTOIRE[+n + 1], reste = suiv ? suiv.faut - acquises() : 0;
+  const suiv = HISTOIRE[+n + 1], reste = suiv && ouverts() <= +n + 1 ? ROUTE[+n + 1] - (st.parties || 0) : 0;
   montre(`<div class="page" style="max-width:960px"><section class="carte"><h1>Épisode ${+n + 1} : ${e.titre}</h1><div class="bd">${e.cases.map(caseBD).join('')}</div><p><b>${e.fin}</b></p><label for="txte"><b>À toi d’écrire :</b> ${e.ecris}</label><p class="note">Facultatif. Ton texte va dans l’espace parent, sans note.</p><textarea id="txte" maxlength="2000" spellcheck="false">${esc(st.textes?.[n] || '')}</textarea><div class="rang">${btn('Garder mon texte', `texte:${n}`, 'doux')}${suiv && reste <= 0 ? btn('Épisode suivant', `episode:${+n + 1}`, 'gros') + btn('Retour à la montagne', 'accueil', 'lien') : btn('Retour à la montagne', 'accueil', 'gros')}</div></section></div>`);
-  dit(!suiv ? 'Fin de la saison 1… mais je flaire une suite.' : reste <= 0 ? 'Attends, la suite est déjà là !' : `L’épisode suivant s’ouvre avec encore ${pl(reste, 'notion apprise et réussie', 'notions apprises et réussies')}. Je veux savoir, moi aussi !`, '', 'surpris');
+  dit(!suiv ? 'Fin de la saison 1… mais je flaire une suite.' : reste <= 0 ? 'Attends, la suite est déjà là !' : `L’épisode suivant s’ouvre dans ${pl(reste, 'partie')}. Je veux savoir, moi aussi !`, '', 'surpris');
 };
 
 actions.texte = (n, b) => { st.textes = { ...st.textes, [n]: $('#txte').value.trim() }; garde(); b.textContent = 'Texte gardé'; };
@@ -166,7 +192,8 @@ const niveauDe = c => { const m = lis(c).m ?? 15; return m < 35 ? 1 : m < 65 ? 2
 /* ---------- Session ---------- */
 let sess = null, Q0 = null, debutQ = 0, verrou = false, essai = 0, pauseId = 0;
 const lance = s => { sess = { i: 0, bon: 0, deja: [], hasards: [], pts: 0, gain: {}, aide: false, retour: [], ...s }; suivante(); };
-actions.test = mat => lance({ mode: 'test', mat, file: mission(mat, (st.test[mat] || []).length), d: 1, k: 0, flou: 0, vus: 0 });
+actions.test = mat => { const r = st.testEn; if (r && r.mat === mat && r.file?.every(c => SK[c])) { st.testEn = null; sess = r; return suivante(); } lanceTest(mat); };
+const lanceTest = mat => lance({ mode: 'test', mat, file: mission(mat, (st.test[mat] || []).length), d: 1, k: 0, flou: 0, vus: 0 });
 actions.pratique = c => lance({ mode: 'pratique', s: c, total: 8 });
 actions.conf = c => lance({ mode: 'conf', s: c, total: 5 });
 actions.rev = () => { const f = aRevoir().slice(0, 10).map(r => ({ ...r })); f.length ? lance({ mode: 'rev', file: f, total: f.length }) : accueil(); };
@@ -238,12 +265,12 @@ function corrige(juste, avoue) {
     const o = q.due || q, k = st.rev.find(r => r.s === o.s && r.d === o.d && r.t === o.t); if (k) { k.b = 0; k.due = dans(1); } else st.rev.push({ s: o.s, d: o.d, t: o.t, g: o.g, b: 0, due: dans(1) });
   }
   if (q.reprise) S.i--; // une reprise ne compte pas comme une question de plus
-  p = points(p); S.pts += p; releve(); S.cour = null; st.sess = null; garde();
+  points(p); p = juste ? crocs(2 + (q.reprise || q.due ? 5 : 0)) : 0; S.pts += p; releve(); S.cour = null; st.sess = null; garde();
   vue.querySelectorAll('.choix button,.puces button,.pave button,#rep').forEach(b => b.disabled = true);
   if (q.type === 'qcm') vue.querySelectorAll('.choix button').forEach((b, i) => b.classList.add(q.choix[i] === q.rep ? 'bon' : i === q.val ? 'faux' : '_'));
   if (q.type === 'mot') vue.querySelectorAll('.puces button').forEach((b, i) => b.classList.add(i === q.i ? 'bon' : i === q.val ? 'faux' : '_'));
   const rep = q.type === 'num' ? fr(q.rep) : q.type === 'ordre' ? q.rep.join(' &nbsp;&lt;&nbsp; ') : q.type === 'mot' ? q.rep.replace(/[.,]$/, '') : q.rep;
-  $('#retour').innerHTML = typo(`<div class="retour ${juste ? 'oui' : ''}" role="status"><h3>${juste ? ['Exact !', 'En plein dedans !', 'Bien vu !'][S.i % 3] : 'Pas encore'}${p ? ` <small>+${p} points</small>` : ''}</h3>${juste ? '' : `<p>La bonne réponse : <b>${rep}</b></p>`}<div>${q.exp}</div></div>`);
+  $('#retour').innerHTML = typo(`<div class="retour ${juste ? 'oui' : ''}" role="status"><h3>${juste ? ['Exact !', 'En plein dedans !', 'Bien vu !'][S.i % 3] : 'Pas encore'}${p ? ` <small>+${p} Crocs</small>` : ''}</h3>${juste ? '' : `<p>La bonne réponse : <b>${rep}</b></p>`}<div>${q.exp}</div></div>`);
   const pause = alea && S.hasards.slice(-4).filter(Boolean).length >= 2;
   $('#bas').innerHTML = btn('Continuer', 'suite', 'gros') + btn('Arrêter', 'arreter', 'lien'); entete();
   if (pause) {
@@ -255,11 +282,11 @@ function corrige(juste, avoue) {
   $('#retour').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 actions.suite = () => sess ? suivante() : accueil();
-actions.arreter = () => accueil();
+actions.arreter = () => { if (sess?.mode === 'test') st.testEn = { ...sess }; accueil(); };
 
 /* ---------- Fin d'un test ---------- */
 function noteTest(juste, alea) {
-  const S = sess, c = S.file[S.k], e = etat(c), finit = m => { e.m = Math.max(e.m ?? 0, m); regle(c); S.k++; S.d = 1; S.flou = 0; };
+  const S = sess, c = S.file[S.k], e = etat(c), finit = m => { e.m = Math.max(e.m ?? 0, m); if (!e.n && !e.ok) e.est = 4; regle(c); S.k++; S.d = 1; S.flou = 0; };
   if (alea && S.flou < 1) { S.flou++; return; } // une autre question du même niveau remplace la réponse au hasard
   if (alea) { e.flou = true; return finit([0, 15, 40, 65, 80][S.d]); }
   if (juste && DOUBLE.includes(c) && !S.vus) { S.vus = 1; return; }
@@ -268,6 +295,7 @@ function noteTest(juste, alea) {
 }
 function finTest() {
   const S = sess, mat = S.mat; (st.test[mat] = st.test[mat] || []).push(jour()); points(30); releve(); const b = badges(); st.sess = null; sess = null; garde();
+  crocs(15); garde();
   const fini = testFait(mat), L = MAT(mat).skills.map(s => mat + '.' + s.id).filter(c => lis(c).m !== null), fort = L.filter(c => lis(c).m >= 65), faible = L.filter(c => lis(c).m < 35);
   montre(`<div class="page"><section class="carte"><h1>${fini ? 'Ton chemin est tracé' : `Mission ${st.test[mat].length} sur ${DUREE} terminée`}</h1>
   ${fort.length ? `<p><b>Tes points forts :</b> ${fort.map(c => SK[c].titre).join(', ')}.</p>` : ''}${faible.length ? `<p><b>À travailler en premier :</b> ${faible.map(c => SK[c].titre).join(', ')}.</p>` : ''}
@@ -280,12 +308,13 @@ function fin() {
   const S = sess, s = S.s, W = semaine(); let titre = 'Étape terminée', txt = '';
   if (S.mode === 'conf') {
     const e = etat(s), ok = S.bon >= 4; W.rev++;
-    if (ok) { e.ok = true; e.m = Math.max(e.m, 90); S.pts += points(50); titre = 'Notion confirmée !'; txt = '<p>Tu savais encore le faire plusieurs jours après. C’est ça, vraiment apprendre.</p>'; }
+    if (ok) { e.ok = true; e.m = Math.max(e.m, 90); points(50); S.pts += crocs(40); titre = 'Notion confirmée !'; txt = '<p>Tu savais encore le faire plusieurs jours après. C’est ça, vraiment apprendre.</p>'; }
     else { e.m = Math.min(e.m, 69); e.pret = null; titre = 'Presque'; txt = '<p>Il en fallait 4 sur 5. Relis la leçon et entraîne-toi : tu pourras réessayer dans quelques jours.</p>'; }
   } else if (S.mode === 'rev') { W.rev++; titre = 'Révision terminée'; }
   else { if (W.lecEnCours === s) { W.lec++; delete W.lecEnCours; } const e = lis(s); if (e.pret && !e.ok) txt = `<p>Cette notion est bien partie. Reviens à partir du <b>${dateFr(e.pret)}</b> pour la confirmer.</p>`; }
+  if (S.mode === 'pratique' && S.bon >= 5) S.pts += crocs(10);
   const b = badges(); releve(); st.sess = null; sess = null; garde();
-  montre(`<div class="page"><section class="carte"><h1>${titre}</h1><p><b>${pl(S.bon, 'bonne réponse', 'bonnes réponses')}</b>, ${fr(S.pts)} points.</p>${txt}${b.length ? `<p><b>Nouveau badge :</b> ${b.join(', ')}</p>` : ''}
+  montre(`<div class="page"><section class="carte"><h1>${titre}</h1><p><b>${pl(S.bon, 'bonne réponse', 'bonnes réponses')}</b>, ${fr(S.pts)} Crocs gagnés.</p>${txt}${b.length ? `<p><b>Nouveau badge :</b> ${b.join(', ')}</p>` : ''}
   ${s ? `<details><summary style="cursor:pointer;min-height:44px;font-weight:600">Pour aller plus loin (facultatif)</summary><p>${PLUS[s][1]}</p></details>` : ''}
   <div class="rang">${btn('Retour à la montagne', 'accueil', 'gros')}${s && S.mode === 'pratique' ? btn('Encore une série', `pratique:${s}`, 'doux') : ''}</div></section></div>`);
   vue.querySelector('details')?.addEventListener('toggle', () => { st.plus[s] = 1; badges(); garde(); }, { once: true });
@@ -319,14 +348,14 @@ function bilan() {
   return `Bilan Altitude du ${dateFr(jour())}\n${l.join('\n')}\nTemps d’exercice : ${Math.round(st.temps / 60)} min sur ${pl(st.jours.length, 'jour')}\nNotions confirmées : ${toutes().filter(s => lis(s.cle).ok).length} sur ${toutes().length}`;
 }
 actions.parent = () => {
-  sess = null; const T = toutes(), h = T.reduce((a, s) => a + lis(s.cle).h, 0), n = T.reduce((a, s) => a + lis(s.cle).n, 0);
+  JX.stop(); if (sess?.mode === 'test') st.testEn = sess; sess = null; const T = toutes(), h = T.reduce((a, s) => a + lis(s.cle).h, 0), n = T.reduce((a, s) => a + lis(s.cle).n, 0);
   montre(`<div class="page"><section class="carte"><h1>Espace parent</h1><div class="chiffres">${P().matieres.map(m => { const i = indice(m.id); return `<div>${m.nom}<br><strong>${i === null ? '–' : i}</strong>${i === null ? '' : ' / 100'}<br>${palier(i)}</div>`; }).join('')}</div>
   <p class="note" style="margin-top:12px">Indice indicatif, calculé sur les notions de 6e. Ce n’est pas une évaluation officielle. Une notion ne dépasse 80 que si elle est réussie à nouveau au moins 3 jours plus tard.</p>${courbe()}
-  <p>${Math.round(st.temps / 60)} min d’exercice sur ${pl(st.jours.length, 'jour')}. ${pl(n, 'réponse')} en entraînement. ${h ? `<b>${pl(h, 'réponse')} au hasard</b>, non ${h > 1 ? 'comptées' : 'comptée'} dans le niveau (fausse et plus rapide que le temps de lecture).` : 'Aucune réponse au hasard repérée.'}</p>${memoire ? '' : '<p><b>Attention :</b> cet appareil bloque la mémoire du navigateur. La progression sera perdue à la fermeture. Copiez la sauvegarde ci-dessous.</p>'}
+  <p>${Math.round(st.temps / 60)} min d’exercice sur ${pl(st.jours.length, 'jour')}. ${pl(n, 'réponse')} en entraînement. ${h ? `<b>${pl(h, 'réponse')} au hasard</b>, non ${h > 1 ? 'comptées' : 'comptée'} dans le niveau (fausse et plus rapide que le temps de lecture).` : 'Aucune réponse au hasard repérée.'}</p><p>${pl(st.parties || 0, 'partie sérieuse', 'parties sérieuses')} de mini-jeux. Les notions marquées « estimation » viennent du test seul : elles se corrigent pendant le jeu.</p>${memoire ? '' : '<p><b>Attention :</b> cet appareil bloque la mémoire du navigateur. La progression sera perdue à la fermeture. Copiez la sauvegarde ci-dessous.</p>'}
   <div class="rang">${btn('Retour au jeu', 'retour', 'gros')}${btn('Copier le bilan', 'copb', 'doux')}</div></section>
   <section class="carte"><h2>Questions en attente</h2>${st.quest.length ? st.quest.map((k, i) => `<div style="border-top:1px solid #ddd3f0;padding:12px 0"><p><b>${esc(SK[k.s]?.titre || '')}</b>, ${dateFr(k.j)}<br>${esc(k.t)}${k.q ? `<br><small>Exercice : ${esc(k.q)}</small>` : ''}</p><textarea id="rp${i}" aria-label="Votre réponse" placeholder="Votre réponse, affichée ensuite par Léo">${esc(k.rep || '')}</textarea><div class="rang" style="margin-top:8px">${btn('Enregistrer la réponse', `rep:${i}`, 'doux')}${btn('Copier la question', `copq:${i}`, 'doux')}${btn('Supprimer', `supq:${i}`, 'lien')}</div></div>`).join('') : '<p>Aucune question pour le moment.</p>'}</section>
   ${Object.values(st.textes || {}).some(Boolean) ? `<section class="carte"><h2>Ses textes</h2>${Object.entries(st.textes).filter(x => x[1]).map(([i, t]) => `<p><b>Épisode ${+i + 1}.</b> <span style="white-space:pre-wrap">${esc(t)}</span></p>`).join('')}</section>` : ''}
-  ${P().matieres.map(m => `<section class="carte"><h2>${m.nom}, notion par notion</h2>${m.skills.map(s => { const c = m.id + '.' + s.id, e = lis(c), v = Math.round(valeur(c)); return `<div class="ligne"><span>${s.titre}</span><span class="barre" role="img" aria-label="${v} sur 100"><i style="width:${v}%"></i></span><span>${e.m === null ? 'à évaluer' : `${v} · ${e.ok ? 'confirmée' : e.pret ? 'à confirmer dès le ' + dateFr(e.pret).slice(0, -5) : e.m < 35 ? 'à reprendre' : 'en cours'}`}${e.sup ? ' · au-delà de la 6e' : ''}${e.flou ? ' · test incertain' : ''}</span></div>`; }).join('')}</section>`).join('')}
+  ${P().matieres.map(m => `<section class="carte"><h2>${m.nom}, notion par notion</h2>${m.skills.map(s => { const c = m.id + '.' + s.id, e = lis(c), v = Math.round(valeur(c)); return `<div class="ligne"><span>${s.titre}</span><span class="barre" role="img" aria-label="${v} sur 100"><i style="width:${v}%"></i></span><span>${e.m === null ? 'à évaluer' : `${v} · ${e.ok ? 'confirmée' : e.pret ? 'à confirmer dès le ' + dateFr(e.pret).slice(0, -5) : e.m < 35 ? 'à reprendre' : 'en cours'}`}${e.sup ? ' · au-delà de la 6e' : ''}${e.est ? ' · estimation' : e.flou ? ' · test incertain' : ''}</span></div>`; }).join('')}</section>`).join('')}
   <section class="carte"><h2>Sauvegarde</h2><p>La progression reste sur cet appareil. Pour la voir ailleurs, copiez le code, puis collez-le dans l’espace parent de l’autre appareil.</p>${btn('Copier la sauvegarde', 'cops', 'doux')}<p style="margin-top:16px"><label for="code">Coller une sauvegarde, ou écrire EFFACER pour tout recommencer :</label></p><textarea id="code"></textarea><div class="rang">${btn('Charger', 'charge', 'doux')}<span id="mes" role="status"></span></div></section></div>`);
   dit('Ici, c’est pour les grands. Mais tu peux regarder, il n’y a pas de secret.');
 };
@@ -342,10 +371,13 @@ actions.charge = (_, b) => {
   else try { const o = JSON.parse(decodeURIComponent(escape(atob(v.replace(/^ALT1\./, ''))))); if (o.v === 1 && o.sk && typeof o.sk === 'object' && Array.isArray(o.rev) && Array.isArray(o.quest)) n = { ...VIDE(), ...o, sess: null }; } catch (e) { /* code illisible */ }
   if (!n) { m.textContent = 'Ce code n’est pas lisible.'; return; }
   if (sur !== v) { sur = v; m.textContent = 'La progression de cet appareil sera remplacée.'; b.textContent = 'Confirmer'; return; }
-  sur = ''; st = n; garde(); actions.parent();
+  sur = ''; st = n; migre(); garde(); actions.parent();
 };
 
 /* ---------- Démarrage : on reprend la question en cours, si elle existe ---------- */
-window.__jeu = { get st() { return st; }, get q() { return Q0; }, get sess() { return sess; } };
-if (st.sess?.cour && SK[st.sess.cour.s]) { sess = st.sess; try { question(); } catch (e) { accueil(); } } else accueil();
+JX = JEUX({ $, vue, btn, montre, dit, actions, pl, st: () => st, garde, depart, graine, note: noteJeu, alea: Math.random, badges, releve, crocs, accueil: () => accueil(), indice: c => SK[c].indice, titre: c => SK[c].titre, moi: () => BQ.moi() });
+BQ = BOUTIQUE({ $, vue, btn, montre, dit, actions, st: () => st, garde, occupe, calme: () => JX.stop(), accueil: () => accueil() });
+window.__jeu = { get partie() { return JX.partie; }, get st() { return st; }, get q() { return Q0; }, get sess() { return sess; } };
+if (st.sess?.mode === 'test') { st.testEn = st.sess.cour ? st.sess : null; st.sess = null; accueil(); } // le test n'est plus un passage obligé : on le garde de côté
+else if (st.sess?.cour && SK[st.sess.cour.s]) { sess = st.sess; try { question(); } catch (e) { accueil(); } } else accueil();
 }

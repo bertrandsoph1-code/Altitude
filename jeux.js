@@ -1,0 +1,241 @@
+'use strict';
+/* Mini-jeux : la notion sert à agir (viser, construire, traquer). Parties d'environ 5 minutes.
+   A = outils prêtés par moteur.js. Rien ici n'écrit directement la maîtrise : tout passe par A.note(). */
+const MINI = {
+  tir: { nom: 'Tirs au but', mat: 'maths', verbe: 'Vise juste', txt: 'Place ton tir sur la ligne, puis arrête celui d’en face.' },
+  pont: { nom: 'Le pont de glace', mat: 'maths', verbe: 'Construis', txt: 'Assemble les bonnes planches, puis traverse le ravin.' },
+  pirate: { nom: 'Message piraté', mat: 'francais', verbe: 'Traque', txt: 'Un pirate a glissé des erreurs dans les messages. Trouve-les.' }
+};
+const RIVAUX = [['Zou', 'zou'], ['Bako', 'bako'], ['Maude', 'maude'], ['Sana', 'sana'], ['M. Bidault', 'bidault']];
+const ROUTE = [1, 2, 4, 7, 10, 14]; // parties sérieuses qui ouvrent les épisodes de l'histoire
+
+/* ---------- Énigmes, séparées de l'affichage pour pouvoir les contrôler ---------- */
+function enigmeTir(d, fraction, h) { // v = place exacte, [a, b] = bords de la ligne, g = graduations par unité (0 : aucune)
+  const F = (n, q, a, b, g, exp) => ({ s: 'maths.fractions', d, t: frac(n, q), v: n / q, a, b, g, exp });
+  const N = (v, a, b, g, exp, t, s) => ({ s: 'maths.' + (s || 'decimaux'), d, t: t || fr(v), v: propre(v), a, b, g, exp });
+  const pas = n => `${n} petit${n > 1 ? 's' : ''} pas`;
+  if (fraction) {
+    if (d === 1) { const q = h.n(3, 6), n = h.n(1, q - 1); return F(n, q, 0, 1, q, `L’unité est coupée en ${q}. On avance de ${pas(n)} depuis 0.`); }
+    if (d === 2) { const q = h.n(2, 4), n = h.parmi([...Array(3 * q - 1).keys()].filter(x => x > q && x % q)); return F(n, q, 0, 3, q, `Une unité, c’est ${q} petits pas. ${frac(n, q)} = ${Math.floor(n / q)} + ${frac(n % q, q)}.`); }
+    if (d === 3) { const [n, q] = h.parmi([[1, 4], [3, 4], [5, 4], [7, 4], [1, 3], [2, 3], [4, 3], [5, 3]]); return F(n, q, 0, 2, 2, n < q ? `${frac(n, q)} est plus petit que 1. ${q === 4 ? 'Un quart, c’est la moitié d’un demi.' : 'Un demi, c’est 0,5 ; un tiers, c’est un peu plus de 0,33.'}` : `${frac(n, q)} = 1 + ${frac(n - q, q)} : on passe 1, puis on avance encore.`); }
+    const [n, q, x] = h.parmi([[12, 8, '1 et demi'], [7, 5, '1,4'], [9, 6, '1 et demi'], [5, 3, 'environ 1,67'], [13, 10, '1,3'], [6, 8, 'trois quarts'], [8, 5, '1,6'], [10, 6, 'environ 1,67']]);
+    return F(n, q, 0, 2, 0, `${frac(n, q)} vaut ${x}.`);
+  }
+  if (d === 1) { const n = h.n(1, 9); return N(n / 10, 0, 1, 10, `L’unité est coupée en 10. ${fr(n / 10)}, c’est ${n} dixième${n > 1 ? 's' : ''}.`); }
+  if (d === 2) { const e = h.n(1, 8), n = h.parmi([1, 2, 3, 4, 6, 7, 8, 9]), u = h.n(0, 1); return N(e + u + n / 10, e, e + 2, 10, `On part de ${e + u}, puis on avance de ${n} dixième${n > 1 ? 's' : ''}.`); }
+  if (d === 3) { const e = h.n(0, 4), z = h.n(0, 2) === 0, c = z ? h.n(3, 8) : h.n(1, 9) * 10 + h.n(3, 7), x = e + c / 100; return N(x, e, e + 1, 10, z ? `${fr(x)}, c’est ${c} centièmes après ${e}, même pas un dixième. Ne confonds pas avec ${fr(e + c / 10)} !` : `${fr(x)} est entre ${fr(e + Math.floor(c / 10) / 10)} et ${fr(e + Math.floor(c / 10 + 1) / 10)}.`); }
+  const k = h.n(0, 2);
+  if (k === 0) { const a = h.n(3, 9) * 5, b = h.n(6, 9) * 10, v = (a + b) / 100; return N(v, 0, 2, 0, `${a} centièmes + ${b} centièmes = ${a + b} centièmes, donc ${fr(v)}.`, `${fr(a / 100)} + ${fr(b / 100)}`, 'calcul'); }
+  if (k === 1) { const b = h.n(3, 9) * 5, v = 2 - b / 100; return N(v, 0, 2, 0, `On enlève ${b} centièmes à 200 centièmes : ${fr(v)}.`, `2 − ${fr(b / 100)}`, 'calcul'); }
+  const a = h.parmi([3, 5, 7, 9, 11, 13, 15, 17]), v = a / 20; return N(v, 0, 1, 0, `${fr(a / 10)} = ${fr(a / 10)}0. La moitié de ${a * 10} centièmes, c’est ${a * 5} centièmes : ${fr(v)}.`, `la moitié de ${fr(a / 10)}`, 'calcul');
+}
+const tolerance = q => (q.b - q.a) * (q.g === 0 ? .05 : Math.abs(q.v * q.g - Math.round(q.v * q.g)) < 1e-6 ? Math.min(.055, .4 / q.g / (q.b - q.a)) : .035);
+
+function enigmePont(d, h) { // longueurs en centièmes ; p = [[texte, valeur]], sol = indices d'une solution
+  const k = [0, 2, h.n(2, 3), 3, 3][d], n = [0, 4, 5, 6, 6][d], val = () => d === 1 ? h.n(4, 24) * 10 : h.n(0, 1) ? h.n(3, 19) * 10 : h.n(6, 39) * 5;
+  for (;;) {
+    const v = []; while (v.length < k) { const x = val(); if (!v.includes(x)) v.push(x); }
+    const L = v.reduce((a, b) => a + b, 0), W = v.slice();
+    for (let i = 0; W.length < n && i < 200; i++) { const x = i < 60 ? h.parmi(v) + h.parmi(d === 1 ? [10, -10, 20, -20, 30] : [5, -5, 10, -10, 25, -25]) : val(); if (x >= 15 && x !== L && !W.includes(x)) W.push(x); }
+    if (W.length < n || d > 1 && !v.some(x => x % 10)) continue;
+    const ecrit = (x, i) => d >= 3 && x === 50 ? frac(1, 2) : d >= 3 && x === 25 ? frac(1, 4) : d >= 3 && x === 75 ? frac(3, 4) : d === 4 && x % 3 === 0 && i % 2 === 0 ? `3 × ${fr(x / 300)}` : d === 4 && x % 2 === 0 && i % 2 ? `2 × ${fr(x / 200)}` : fr(x / 100);
+    const o = h.melange(W.map((x, i) => [ecrit(x, i) + ' m', x, i < k]));
+    return { s: 'maths.calcul', d, L, t: d === 4 ? `${fr(L)} cm` : `${fr(L / 100)} m`, p: o, sol: o.map((x, i) => x[2] ? i : -1).filter(i => i >= 0) };
+  }
+}
+function lireMessage(m) { // découpe en mots : { t, faute?, juste, s, exp, fin }
+  return [...m.matchAll(/\[([^|\]]+)\|([^|]+)\|([^|]+)\|([^\]]+)\](\S*)|(\S+)/g)].map(x => x[6] ? { t: x[6], mot: /[\p{L}\d]/u.test(x[6]) } : { t: x[1], mot: true, faute: true, juste: x[2], s: 'francais.' + x[3], exp: x[4], fin: x[5] || '' });
+}
+
+function JEUX(A) {
+  const { $, vue, btn, montre, dit, actions, pl } = A;
+  let J = null; // partie en cours
+  const S = () => A.st(), R = id => { S().jeux = S().jeux || {}; return S().jeux[id] || (S().jeux[id] = { niv: A.depart(id), rec: 0, riv: 0, nb: 0, le: 0 }); };
+  const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const gagneCrocs = n => { J.cr += A.crocs(n); };
+  const attends = (ms, f) => { const p = J; setTimeout(() => { if (J === p && p) f(); }, calme ? Math.min(ms, 900) : ms); };
+  const anime = (ms, f, fin) => { const p = J, t0 = performance.now(); ms = calme ? 1 : ms; const pas = t => { if (J !== p) return; const k = Math.min(1, Math.max(0, (t - t0) / ms)); f(k); k < 1 ? requestAnimationFrame(pas) : fin && fin(); }; requestAnimationFrame(pas); };
+  /* sons courts, fabriqués sur place */
+  let ac = null;
+  const son = (...n) => { if (S().son === false) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); let t = ac.currentTime; n.forEach(([f, d, type]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d); t += d * .7; }); } catch (e) { /* pas de son ici */ } };
+  const SON = { bien: () => son([523, .12], [659, .12], [880, .25]), mal: () => son([220, .18, 'sawtooth'], [150, .3, 'sawtooth']), pose: () => son([330, .08, 'triangle']), tir: () => son([140, .12, 'triangle']), fin: () => son([523, .12], [659, .12], [784, .12], [1046, .4]) };
+  const boum = (t, bien) => { const s = $('.scene'); if (!s) return; s.querySelector('.boum')?.remove(); s.insertAdjacentHTML('beforeend', `<div class="boum ${bien ? 'oui' : ''}"><span>${t}</span></div>`); const b = s.lastElementChild; setTimeout(() => b.remove(), 1300); };
+  const tete = (qui, x, y, w) => qui === 'moi' ? `<svg x="${x - w * .42}" y="${y}" width="${w * .84}" height="${w * 1.34}" viewBox="0 0 200 320">${A.moi()}</svg>` : qui === 'leo' ? `<svg x="${x - w / 2}" y="${y}" width="${w}" height="${w}" viewBox="0 0 200 204">${LEO_DESSIN(J?.mine || 'malin')}</svg>` : qui === 'zou' ? `<svg x="${x - w / 2}" y="${y}" width="${w}" height="${w}" viewBox="0 0 200 204">${ZOU_DESSIN()}</svg>` : `<g transform="translate(${x} ${y + w * .42}) scale(${w / 130})" stroke="${ENCRE}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${PERSO[qui]}</g>`;
+
+  function commence(id) {
+    const r = R(id); r.le = Date.now();
+    J = { id, r, tour: 0, moi: 0, lui: 0, essais: 0, hasard: 0, suite: [], rates: {}, pts: 0, rival: RIVAUX[r.riv % RIVAUX.length], vus: [], cr: 0 };
+    S().sess = null; A.garde(); ({ tir: tourTir, pont: tourPont, pirate: tourPirate })[id]();
+  }
+  const d = () => Math.max(1, Math.min(4, Math.round(J.r.niv)));
+  /* La difficulté bouge vite : deux réussites d'affilée font monter d'un cran, une erreur redescend d'un demi-cran. */
+  function bilan(q, juste, o = {}) {
+    const ms = Date.now() - J.t0, alea = !juste && !!o.alea; J.essais++; if (alea) J.hasard++;
+    if (!alea && !o.aide) J.r.niv = Math.max(1, Math.min(4, J.r.niv + (juste ? (J.suite[J.suite.length - 1] === true ? .6 : .4) : -.5)));
+    J.suite.push(alea ? null : juste); if (!juste) J.rates[q.s] = (J.rates[q.s] || 0) + 1;
+    J.pts += A.note(q.s, q.d, juste, { alea, aide: o.aide, ms }); A.garde();
+    return alea && J.suite.slice(-3).filter(x => x === null).length >= 2;
+  }
+  function souffle(b, f) { // pause de 8 secondes après deux réponses au hasard
+    J.suite.push(undefined); let n = 8; b.disabled = true; b.textContent = `On souffle… ${n}`; const p = J; S().muet = false;
+    dit('<b>Là, tu joues au hasard, et ça ne rapporte rien.</b> Prends une seconde pour viser : tu peux vraiment gagner.', '', 'calme');
+    const k = setInterval(() => { if (J !== p || !b.isConnected) return clearInterval(k); if (--n > 0) b.textContent = `On souffle… ${n}`; else { clearInterval(k); b.disabled = false; b.textContent = 'Je reprends'; } }, 1000);
+  }
+  const tableau = (total, unite) => `<div class="score"><span><b>Toi</b><i>${J.moi}</i></span><em>${unite} ${Math.min(J.tour + 1, total)} / ${total}</em><span><i>${J.lui}</i><b>${J.id === 'pirate' ? 'Le pirate' : J.rival[0]}</b></span></div>`;
+  const bas = (b, retour = '') => `<div id="verdict" role="status">${retour}</div><div class="rang" id="bas">${b}${btn('Quitter', 'quitte', 'lien')}</div>`;
+  const ecran = h => montre(`<div class="jeu">${h}</div>`, J.tour === 0);
+  function verdict(html, bien) { $('#verdict').innerHTML = `<div class="retour ${bien ? 'oui' : ''}">${html}</div>`; }
+  function suite(f, pause) { $('#bas').innerHTML = btn('Continuer', 'jsuite', 'gros') + btn('Quitter', 'quitte', 'lien'); J.apres = f; const b = $('#bas .gros'); if (pause) return souffle(b); b.disabled = true; attends(1500, () => { b.disabled = false; }); $('#bas').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  actions.jsuite = () => { const f = J?.apres; if (f) { J.apres = null; f(); } };
+  actions.quitte = () => { J = null; A.accueil(); };
+  actions.son = (_, b) => { S().son = S().son === false; A.garde(); b.textContent = S().son === false ? 'Son coupé' : 'Son activé'; SON.pose(); };
+
+  /* ===== 1. Tirs au but : placer un nombre sur la ligne, c'est viser ===== */
+  const X0 = 70, LG = 460, GY = 236;
+  function tourTir() {
+    if (J.tour >= 10) return termine();
+    const attaque = J.tour % 2 === 0, h = hasard(A.graine()); let q;
+    for (let i = 0; i < 20; i++) { q = enigmeTir(d(), (J.tour >> 1) % 2 === (attaque ? 0 : 1), h); if (!J.vus.includes(q.t)) break; }
+    J.vus.push(q.t); Object.assign(J, { q, attaque, x: .5, bouge: false, fini: false, t0: Date.now(), mine: 'malin' });
+    const g = q.g ? [...Array(Math.round((q.b - q.a) * q.g) + 1).keys()].map(i => q.a + i / q.g) : [q.a, q.b], X = v => X0 + (v - q.a) / (q.b - q.a) * LG;
+    const entiers = new Set([...g.filter(v => Math.abs(v - Math.round(v)) < 1e-6), q.a, q.b]);
+    ecran(`${tableau(10, 'Tir')}<p class="ordre">${attaque ? 'À toi de tirer. Vise' : `${J.rival[0]} tire ! Plonge à`} <b>${q.t}</b></p>
+    <div class="scene" id="terrain"><svg viewBox="0 0 600 350" role="img" aria-label="But avec une ligne graduée de ${q.a} à ${q.b}">${TRAME}<path d="M0 0H600V350H0z" fill="#17204d"/><path d="M0 120L90 40 170 100 280 20 400 96 500 36 600 110V210H0z" fill="#33406b"/><path d="M280 20l34 24-22 4-14 12-20-14z" fill="#fff"/><g fill="#ffd21f" opacity=".22"><path d="M20 0L180 230H-60zM580 0L420 230H660z"/></g><path d="M0 205H600V350H0z" fill="#0b8f5a"/><path d="M0 205H600V350H0z" fill="url(#trame)"/>
+    <path d="M${X0 - 20} ${GY}V70H${X0 + LG + 20}V${GY}" fill="#ffffff14" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><path d="${[...Array(15).keys()].map(i => `M${X0 - 12 + i * 33} 76V${GY}`).join('')}${[0, 1, 2, 3, 4].map(i => `M${X0 - 14} ${104 + i * 30}H${X0 + LG + 14}`).join('')}" stroke="#ffffff44" stroke-width="2"/>
+    <g id="gardien">${attaque ? tete(J.rival[1], 0, 118, 120) : tete('moi', 0, 108, 104)}</g>
+    <path d="M${X0} ${GY + 20}H${X0 + LG}" stroke="#fff" stroke-width="5"/>${g.map(v => `<path d="M${X(v)} ${GY + (entiers.has(v) ? 6 : 12)}V${GY + (entiers.has(v) ? 34 : 28)}" stroke="#fff" stroke-width="${entiers.has(v) ? 5 : 3}"/>`).join('')}${[...entiers].map(v => `<text x="${X(v)}" y="${GY + 64}" text-anchor="middle" font-size="26" font-weight="600" fill="#fff">${fr(v)}</text>`).join('')}
+    <g id="vrai" opacity="0"><path d="M0 ${GY + 20}V84" stroke="#ffd21f" stroke-width="5" stroke-dasharray="9 7"/><path d="M0 ${GY + 20}l-10 18h20z" fill="#ffd21f"/></g>
+    <g id="mire"><path d="M0 ${GY + 20}V176" stroke="#ff4d67" stroke-width="4"/><circle cy="${GY + 20}" r="11" fill="#ff4d67" stroke="#fff" stroke-width="3"/><circle cy="150" r="24" fill="none" stroke="#ff4d67" stroke-width="6"/><path d="M-36 150h20M16 150h20M0 114v20M0 166v10" stroke="#ff4d67" stroke-width="6"/></g>
+    <g id="balle" transform="translate(300 322)"><circle r="20" fill="#fff" stroke="${ENCRE}" stroke-width="4"/><path d="M0-9l9 6-3 10H-6L-9-3z" fill="${ENCRE}"/><path d="M0-9V-19M9-3l9-4M6 7l6 9M-6 7l-6 9M-9-3l-9-4" stroke="${ENCRE}" stroke-width="3"/></g></svg></div>
+    <div class="reglage">${btn('◀', 'vise:-1', 'doux')}<input type="range" id="curseur" min="0" max="1000" value="500" aria-label="Viser">${btn('▶', 'vise:1', 'doux')}</div>${bas(btn(attaque ? 'Tirer' : 'Plonger', 'tirer', 'gros'))}`);
+    $('[data-a=tirer]').disabled = true; $('#gardien').setAttribute('transform', `translate(${attaque ? 300 : 300} 0)`); place();
+    const t = $('#terrain'), depl = e => { const r = t.firstElementChild.getBoundingClientRect(); if (!J || J.fini) return; J.x = Math.max(0, Math.min(1, ((e.clientX - r.left) / r.width * 600 - X0) / LG)); touche(); };
+    t.onpointerdown = e => { t.setPointerCapture?.(e.pointerId); depl(e); }; t.onpointermove = e => { if (e.buttons || e.pressure > 0) depl(e); };
+    $('#curseur').oninput = e => { if (!J.fini) { J.x = e.target.value / 1000; touche(); } };
+    if (attaque) balance();
+    if (J.tour < 2) dit(attaque ? 'Glisse la cible au bon endroit de la ligne, puis tire. Le gardien ne couvre pas la bonne place !' : 'Cette fois, tu es dans les buts. Place-toi là où le ballon va arriver.');
+    else dit(['Prends ton temps pour viser.', 'Compte les graduations.', 'Commence par repérer le nombre entier le plus proche.', 'Allez, on reste concentrés.'][J.tour % 4], btn('Un indice', `jindice:${q.s}`));
+  }
+  const balance = () => { const p = J, q = J.q; if (calme) return; const pas = t => { if (J !== p || J.q !== q || J.fini) return; $('#gardien')?.setAttribute('transform', `translate(${300 + Math.sin(t / 420) * 46} 0)`); requestAnimationFrame(pas); }; requestAnimationFrame(pas); };
+  const place = () => { $('#mire').setAttribute('transform', `translate(${X0 + J.x * LG} 0)`); $('#curseur').value = Math.round(J.x * 1000); };
+  const touche = () => { J.bouge = true; $('[data-a=tirer]').disabled = false; place(); };
+  actions.vise = s => { if (!J || J.fini) return; J.x = Math.max(0, Math.min(1, J.x + s * .01)); touche(); };
+  actions.jindice = c => { J.aide = true; dit(SK_INDICE(c), '', 'pensif'); };
+  const SK_INDICE = c => A.indice(c);
+  actions.tirer = () => {
+    if (!J || J.fini || !J.bouge) return; J.fini = true; const { q, attaque } = J, v = q.a + J.x * (q.b - q.a), juste = Math.abs(v - q.v) <= tolerance(q) + 1e-9;
+    const xj = X0 + J.x * LG, xv = X0 + (q.v - q.a) / (q.b - q.a) * LG, but = attaque ? xj : xv, g0 = +($('#gardien').getAttribute('transform').match(/-?[\d.]+/) || [300])[0], g1 = attaque ? (juste ? xj + (xj > 300 ? -190 : 190) : xj) : xj;
+    const pause = bilan(q, juste, { alea: Date.now() - J.t0 < 1800, aide: J.aide }); J.aide = false; $('#bas .gros').disabled = true; $('#mire').setAttribute('opacity', '.35'); SON.tir();
+    anime(520, k => { const e = 1 - (1 - k) ** 2; $('#balle').setAttribute('transform', `translate(${300 + (but - 300) * e} ${322 - 172 * e - Math.sin(k * Math.PI) * 30}) scale(${1 - .3 * k}) rotate(${k * 540})`); $('#gardien').setAttribute('transform', `translate(${g0 + (g1 - g0) * e} 0)`); }, () => {
+      $('#vrai').setAttribute('transform', `translate(${xv} 0)`); $('#vrai').setAttribute('opacity', '1');
+      if (juste) gagneCrocs(3); if (attaque && juste) J.moi++; if (!attaque && !juste) J.lui++;
+      (juste ? SON.bien : SON.mal)(); boum(attaque ? (juste ? 'BUT !' : 'ARRÊT !') : juste ? 'ARRÊT !' : 'BUT…', juste); $('.score').outerHTML = tableau(10, 'Tir'); J.tour++;
+      if (juste) { verdict(`<b>${attaque ? 'En pleine lucarne.' : 'Quel plongeon !'}</b> ${q.exp}`, true); dit('Bien visé !', '', 'content'); attends(1900, tourTir); }
+      else { verdict(`<b>${q.t} était au repère jaune.</b> ${q.exp}`); if (!pause) dit(attaque ? 'Le gardien était dessus. Regarde le repère jaune, c’était là.' : 'Parti du mauvais côté. Regarde où est le repère jaune.', '', 'surpris'); suite(tourTir, pause); }
+    });
+  };
+
+  /* ===== 2. Le pont de glace : assembler des longueurs, c'est construire ===== */
+  function tourPont() {
+    if (J.tour >= 6) return termine();
+    const h = hasard(A.graine()), q = enigmePont(d(), h); Object.assign(J, { q, pose: [], fini: false, coup: 1, t0: Date.now(), fin: h.n(370, 500), mine: 'malin' }); dessinePont();
+    dit(J.tour ? ['La brume cache l’autre bord. Fais confiance à ton calcul.', 'Commence par la plus longue planche, pour voir.', 'Regarde d’abord les chiffres après la virgule.'][J.tour % 3] : 'Il faut traverser, mais la brume cache l’autre côté ! Au-dessus, tu as la longueur exacte. Trop court, tu tombes. Trop long, ça bascule.', btn('Un indice', 'pindice'));
+  }
+  actions.pindice = () => { J.aide = true; const x = J.q.p[J.q.sol[0]]; dit(`La planche de <b>${x[0]}</b> est dans le bon pont. Combien reste-t-il à construire ?`, '', 'pensif'); };
+  function dessinePont() {
+    const q = J.q, e = (J.fin - 110) / q.L; let x = 110;
+    const pl2 = J.pose.map(i => { const w = q.p[i][1] * e, r = `<rect x="${x}" y="196" width="${w}" height="20" fill="#c98a4b" stroke="${ENCRE}" stroke-width="4"/>`; x += w; return r; }).join('');
+    ecran(`${tableau(6, 'Pont')}<p class="ordre">Le ravin mesure exactement <b>${q.t}</b></p>
+    <div class="scene ravin"><svg viewBox="0 0 600 320" role="img" aria-label="Un ravin dans la brume">${TRAME}<path d="M0 0H600V320H0z" fill="#5a2a6b"/><path d="M0 90Q300 30 600 100V320H0z" fill="#c2325a"/><path d="M0 200L120 90 210 170 330 60 460 170 540 110 600 160V320H0z" fill="#7a3a78"/><path d="M330 60l36 32-20 2-18 14-22-16z" fill="#fff"/><path d="M0 286Q300 262 600 290V320H0z" fill="#e6f4ff"/>
+    <path d="M0 196H110L96 236 108 268 92 320H0z" fill="#8fd3ee" stroke="${ENCRE}" stroke-width="5"/><path d="M0 196H110L104 210H0z" fill="#fff"/><path d="M${J.fin} 196H640V320H${J.fin + 16}L${J.fin + 4} 268 ${J.fin + 14} 236z" fill="#8fd3ee" stroke="${ENCRE}" stroke-width="5"/><path d="M${J.fin} 196H640V210H${J.fin + 6}z" fill="#fff"/><path d="M${J.fin + 60} 196V120l34 12-34 12" fill="#e0233f" stroke="${ENCRE}" stroke-width="4"/>
+    <g id="brume"><path d="M300 0H600V320H300q40-50 0-90 44-40 4-84 40-46-4-84 30-30 0-62z" fill="#dfe6fa"/><path d="M340 60q40-30 80 0t80 0M330 150q40-30 80 0t80 0 80 0M350 240q40-30 80 0t80 0" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/></g><g id="pont">${pl2}</g><g id="leo">${tete('moi', 58, 90, 82)}</g></svg></div>
+    <div class="etabli" aria-label="Ton pont">${J.pose.length ? J.pose.map(i => `<button class="mise" data-a="ote:${i}">${q.p[i][0]}</button>`).join('<span>+</span>') : '<span>Touche des planches pour construire le pont.</span>'}</div>
+    <div class="planches">${q.p.map((p, i) => `<button data-a="planche:${i}" ${J.pose.includes(i) ? 'disabled' : ''}>${p[0]}</button>`).join('')}</div>${bas(btn('Traverser', 'traverse', 'gros'))}`);
+    $('[data-a=traverse]').disabled = !J.pose.length; J.x1 = x;
+  }
+  actions.planche = i => { if (!J || J.fini) return; J.pose.push(+i); SON.pose(); dessinePont(); };
+  actions.ote = i => { if (!J || J.fini) return; J.pose = J.pose.filter(x => x !== +i); dessinePont(); };
+  actions.traverse = () => {
+    if (!J || J.fini || !J.pose.length) return; J.fini = true; const q = J.q, tot = J.pose.reduce((a, i) => a + q.p[i][1], 0), juste = tot === q.L, m = v => fr(v / 100) + ' m', somme = J.pose.map(i => q.p[i][0]).join(' + ') + ` = ${m(tot)}`;
+    const premier = J.coup === 1, pause = bilan(q, juste, { alea: Date.now() - J.t0 < 3000, aide: J.aide || !premier }); J.aide = false; vue.querySelectorAll('.planches button,.etabli button,#bas .gros').forEach(b => b.disabled = true);
+    const L = $('#leo'), fin = J.x1, court = tot < q.L;
+    anime(700, k => $('#brume').setAttribute('opacity', 1 - k), () => {
+      const but = juste ? J.fin + 20 - 58 : Math.min(fin, J.fin) - 70;
+      anime(juste ? 1300 : 900, k => L.setAttribute('transform', `translate(${but * k} ${-Math.abs(Math.sin(k * 18)) * 10})`), () => {
+        const clos = () => {
+          (juste ? SON.bien : SON.mal)(); boum(juste ? 'TRAVERSÉ !' : court ? 'PLOUF !' : 'CRAC !', juste);
+          if (juste) gagneCrocs(premier ? 5 : 3); if (juste || !premier) { J.tour++; if (juste && premier) J.moi++; if (A.alea() < .45 + .09 * (J.r.riv % RIVAUX.length)) J.lui++; $('.score').outerHTML = tableau(6, 'Pont'); }
+          if (juste) { verdict(`<b>${premier ? 'Du premier coup !' : 'Cette fois, ça tient.'}</b> ${somme}.`, true); dit('Solide, ce pont !', '', 'content'); attends(2200, tourPont); }
+          else if (premier) { verdict(`<b>${court ? 'Trop court' : 'Trop long'} de ${m(Math.abs(q.L - tot))}.</b> Ton pont : ${somme}.`); if (!pause) dit('Brrr, elle est froide ! Répare-le : tu sais maintenant de combien tu t’es trompé.', '', 'surpris'); suite(() => { J.coup = 2; J.fini = false; J.t0 = Date.now(); dessinePont(); }, pause); $('#bas .gros').textContent = pause ? $('#bas .gros').textContent : 'Réparer le pont'; }
+          else { verdict(`<b>Il fallait :</b> ${q.sol.map(i => q.p[i][0]).join(' + ')} = ${q.t}.<br>Ton pont : ${somme}.`); if (!pause) dit('On passe par le téléphérique. Le prochain sera le bon !', '', 'pensif'); suite(tourPont, pause); }
+        };
+        if (juste) return clos();
+        if (court) anime(600, k => L.setAttribute('transform', `translate(${but + 40 * k} ${190 * k * k}) rotate(${k * 60} 58 150)`), clos);
+        else anime(600, k => { $('#pont').setAttribute('transform', `rotate(${-9 * Math.sin(k * Math.PI)} 110 206)`); L.setAttribute('transform', `translate(${but * (1 - k)} ${-60 * Math.sin(k * Math.PI)})`); }, clos);
+      });
+    });
+  };
+
+  /* ===== 3. Message piraté : trouver les erreurs, sans fausse alerte ===== */
+  function tourPirate() {
+    if (J.tour >= 5) return termine();
+    const n = d(), r = J.r; r.vus = r.vus || {}; let L = PIRATE[n].map((_, i) => i).filter(i => !(r.vus[n] || []).includes(i) && !J.vus.includes(n + '.' + i));
+    if (!L.length) { r.vus[n] = []; L = PIRATE[n].map((_, i) => i).filter(i => !J.vus.includes(n + '.' + i)); }
+    const i = L[Math.floor(A.alea() * L.length)]; (r.vus[n] = r.vus[n] || []).push(i); J.vus.push(n + '.' + i);
+    const M = lireMessage(PIRATE[n][i]); Object.assign(J, { n, M, trouve: [], alertes: 0, rapides: 0, fini: false, t0: Date.now(), tap: Date.now() });
+    const tot = M.filter(w => w.faute).length;
+    ecran(`${tableau(5, 'Message')}<p class="ordre">${n < 3 ? `Le pirate a changé <b>${tot} mots</b>. Touche-les.` : 'Combien de mots a-t-il changés ? <b>À toi de voir.</b> Touche-les.'}</p>
+    <div class="scene message"><div class="pile" id="pile"></div><p>${M.map((w, k) => w.mot ? `<button data-a="mot:${k}">${w.t}${w.fin || ''}</button>` : `<span>${w.t}</span>`).join(' ')}</p></div>${bas(btn('Envoyer le message', 'envoie', 'gros'))}`);
+    pile(); dit(J.tour ? 'Lis tout le message une fois avant de toucher.' : 'Un pirate modifie les messages de Céleste. Touche chaque mot mal écrit : il se répare. Mais attention, 3 fausses alertes et la radio coupe !', '', J.tour ? 'malin' : 'surpris');
+  }
+  const pile = () => { const n = J.M.filter(w => w.faute).length; $('#pile').innerHTML = `<span>Radio ${[0, 1, 2].map(i => `<i class="${i < 3 - J.alertes ? '' : 'vide'}"></i>`).join('')}</span><span>${pl(J.trouve.length, 'mot réparé', 'mots réparés')}${J.n < 3 ? ` sur ${n}` : ''}</span>`; };
+  actions.mot = (k, b) => {
+    if (!J || J.fini || b.classList.contains('repare') || b.classList.contains('sain')) return; const w = J.M[k], t = Date.now(), vite = t - J.tap < 1100; J.tap = t;
+    if (w.faute) { J.trouve.push(+k); b.classList.add('repare'); b.textContent = w.juste + w.fin; SON.bien(); verdict(`<b><s>${w.t}</s> ${w.juste}</b> : ${w.exp}`, true); pile(); if (J.n < 3 && J.trouve.length === J.M.filter(x => x.faute).length) { J.fini = true; attends(1800, clore); } }
+    else { J.alertes++; if (vite) J.rapides++; b.classList.add('sain'); SON.mal(); verdict(`<b>Fausse alerte.</b> « ${w.t.replace(/[.,!?:]+$/, '')} » était bien écrit.`); pile(); if (J.alertes >= 3) { J.fini = true; attends(1200, clore); } }
+  };
+  actions.envoie = () => { if (!J || J.fini) return; if (!J.trouve.length && Date.now() - J.t0 < 4000) return dit('Attends, tu n’as pas eu le temps de lire ! Il y a au moins 3 erreurs.', '', 'surpris'); J.fini = true; clore(); };
+  function clore() {
+    const M = J.M, rate = M.map((w, k) => k).filter(k => M[k].faute && !J.trouve.includes(k)), alea = J.rapides >= 2, gagne = !rate.length; let pause = false; const part = (Date.now() - J.t0) / Math.max(1, J.trouve.length + rate.length);
+    const r0 = J.r.niv; J.trouve.forEach(k => { J.t0 = Date.now() - part; bilan({ s: M[k].s, d: J.n }, true, { aide: alea }); }); rate.forEach(k => { J.t0 = Date.now() - part; pause = bilan({ s: M[k].s, d: J.n }, false, { alea }) || pause; });
+    J.r.niv = alea ? r0 : Math.max(1, Math.min(4, r0 + (gagne ? (J.alertes ? .4 : .7) : rate.length > 1 ? -.6 : -.2))); // un message compte pour un tour
+    if (!alea) gagneCrocs(J.trouve.length + (gagne ? 5 : 0)); if (gagne) J.moi++; else J.lui++; J.tour++; $('.score').outerHTML = tableau(5, 'Message');
+    vue.querySelectorAll('.message button').forEach(b => { const k = +b.dataset.a.split(':')[1]; b.disabled = true; if (rate.includes(k)) { b.classList.add('manque'); b.textContent = M[k].juste + M[k].fin; } });
+    boum(gagne ? 'RÉPARÉ !' : 'PIRATÉ !', gagne); (gagne ? SON.fin : SON.mal)();
+    if (gagne) { verdict('<b>Message sauvé.</b> Tu as trouvé toutes les erreurs.', true); dit(J.alertes ? 'Reçu cinq sur cinq !' : 'Aucune fausse alerte. Le pirate est vert de rage.', '', 'content'); }
+    else { verdict(`<b>Il en restait ${rate.length} :</b><ul>${rate.map(k => `<li><s>${M[k].t}</s> <b>${M[k].juste}</b> : ${M[k].exp}</li>`).join('')}</ul>`); if (!pause) dit('Le pirate en a caché, le malin. Regarde lesquelles.', '', 'pensif'); }
+    suite(tourPirate, pause);
+  }
+
+  /* ===== Fin de partie : toujours une vraie fin, et une surprise si la partie est sérieuse ===== */
+  function termine() {
+    const { id, r, moi, lui } = J, serieux = J.essais - J.hasard >= J.essais * .6, gagne = moi > lui, rec = moi > r.rec, st = S(); let surprise = '', s2 = '';
+    if (serieux) {
+      gagneCrocs(gagne ? 20 : 10);
+      r.nb++; st.parties = (st.parties || 0) + 1; r.rec = Math.max(r.rec, moi); const e = ROUTE.indexOf(st.parties);
+      if (e >= 0 && !st.lu?.[e]) { surprise = btn('Ouvrir le nouvel épisode', `episode:${e}`, 'gros'); s2 = '<p><b>Un nouvel épisode de l’histoire est ouvert.</b></p>'; }
+      else if ((st.dossier || 0) < DOSSIER.length) { st.dossier = (st.dossier || 0) + 1; surprise = btn('Voir la page trouvée', `page:${st.dossier - 1}`, 'gros'); s2 = '<p><b>Léo a trouvé une page du dossier secret.</b></p>'; }
+      if (gagne && id !== 'pirate') r.riv++;
+    }
+    const pire = Object.entries(J.rates).sort((a, b) => b[1] - a[1])[0], nb = A.badges(), suivant = RIVAUX[r.riv % RIVAUX.length][0]; A.releve(); const cr = J.cr; J = null; A.garde(); SON.fin();
+    const R1 = id === 'tir' ? 'buts' : id === 'pont' ? 'ponts du premier coup' : 'messages sauvés';
+    montre(`<div class="page"><section class="carte fin"><h1>${gagne ? 'Victoire !' : moi === lui ? 'Match nul' : 'Battu de peu'}</h1><p class="final">${moi} <small>à</small> ${lui}</p>
+    ${serieux ? `<p>${rec && moi ? `<b>Nouveau record : ${moi} ${R1}.</b> ` : r.rec ? `Ton record : ${r.rec} ${R1}. ` : ''}</p><p class="gain">${CROC}+${cr} Crocs</p><p>${gagne && id !== 'pirate' ? ` Prochain adversaire : <b>${suivant}</b>.` : ''}</p>${s2}` : '<p>Trop de coups au hasard : cette partie ne compte pas et n’ouvre pas de surprise. La prochaine, tu la joues pour de vrai ?</p>'}
+    ${nb.length ? `<p><b>Nouveau badge :</b> ${nb.join(', ')}</p>` : ''}${pire && pire[1] > 1 ? `<p>Le piège de cette partie : <b>${A.titre(pire[0])}</b>. ${btn('Voir l’astuce', `skill:${pire[0]}`, 'lien')}</p>` : ''}
+    <div class="rang">${surprise}${btn('Dépenser mes Crocs', 'perso:tenues', 'doux')}${btn('Rejouer', `jeu:${id}`, surprise ? 'doux' : 'gros')}${btn('Changer de mission', 'accueil', 'doux')}</div></section></div>`);
+    dit(gagne ? 'Quelle partie ! Tu peux t’arrêter là, ou remettre ton titre en jeu.' : 'Bien tenté. Tu peux t’arrêter là, ou demander la revanche.', '', gagne ? 'content' : 'malin');
+  }
+  actions.page = n => { const [t, dec, q, x] = DOSSIER[+n]; if (+n >= (S().dossier || 0)) return A.accueil(); montre(`<div class="page"><section class="carte"><h1>Page ${+n + 1} : ${t}</h1><div class="bd" style="grid-template-columns:minmax(0,560px)">${caseBD([dec, [q], [['', x]]])}</div><div class="rang">${btn('Retour', 'accueil', 'gros')}</div></section></div>`); dit('Garde ça pour toi. Enfin, pour nous.', '', 'surpris'); };
+  actions.jeu = id => MINI[id] && commence(id);
+
+  const ART = {
+    tir: () => `<path d="M0 0H300V150H0z" fill="#17204d"/><path d="M0 92H300V150H0z" fill="#0b8f5a"/><path d="M50 104V26H250V104" fill="#ffffff18" stroke="#fff" stroke-width="7"/>${tete(RIVAUX[R('tir').riv % RIVAUX.length][1], 116, 34, 74)}<path d="M222 58l-60 76" stroke="#ffd21f" stroke-width="5" stroke-dasharray="8 7"/><circle cx="222" cy="54" r="15" fill="#fff" stroke="${ENCRE}" stroke-width="4"/><path d="M222 47l7 5-3 8h-8l-3-8z" fill="${ENCRE}"/>`,
+    pont: () => `<path d="M0 0H300V150H0z" fill="#c2325a"/><path d="M0 110L70 40 130 96 210 20 300 100V150H0z" fill="#7a3a78"/><path d="M210 20l24 24-20 2-16 10z" fill="#fff"/><path d="M0 92H84L76 150H0zM226 92H300V150H234z" fill="#8fd3ee" stroke="${ENCRE}" stroke-width="5"/><path d="M84 92h56v13H84zM140 92h44v13h-44z" fill="#c98a4b" stroke="${ENCRE}" stroke-width="4"/>${tete('moi', 120, 14, 60)}`,
+    pirate: () => `<path d="M0 0H300V150H0z" fill="#076563"/><path d="M0 0H300V150H0z" fill="url(#trame)"/><path d="M96 22h180v100H96z" fill="#120d24" stroke="#19c58a" stroke-width="5"/><path d="M114 48h60M188 48h66M114 72h40M214 72h40M114 96h90" stroke="#19c58a" stroke-width="8"/><path d="M166 72h34" stroke="#ff4d67" stroke-width="12"/><circle cx="183" cy="72" r="25" fill="none" stroke="#ffd21f" stroke-width="6"/><path d="M200 91l18 22" stroke="#ffd21f" stroke-width="9"/>${tete('sana', 52, 46, 104)}`
+  };
+  return { stop: () => { J = null; }, get partie() { return J; },
+    cartes() {
+      const L = Object.keys(MINI), prop = L.slice().sort((a, b) => R(a).le - R(b).le)[0];
+      return `<div class="missions">${L.map(id => { const m = MINI[id], r = R(id); return `<button data-a="jeu:${id}"><svg viewBox="0 0 300 150" aria-hidden="true">${TRAME}${ART[id]()}</svg>${id === prop ? '<em>Léo propose</em>' : ''}<b>${m.nom}</b><span>${m.txt}</span><small>${id === 'pirate' ? 'Contre le pirate' : `Contre ${RIVAUX[r.riv % RIVAUX.length][0]}`}${r.rec ? `, record ${r.rec}` : ''}</small></button>`; }).join('')}</div>`;
+    } };
+}
