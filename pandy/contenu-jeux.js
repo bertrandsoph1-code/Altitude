@@ -81,7 +81,7 @@ const PLUS = {
   'francais.mots': ['Le mot « robot » vient du tchèque et apparaît dans une pièce de théâtre de 1920.', 'Invente un mot avec un préfixe et un suffixe, puis écris sa définition. Par exemple : « dépandage, action de faire partir un panda ».'],
   'francais.lecture': ['Un bon auteur ne dit pas tout : il te laisse des indices, comme dans une enquête.', 'Écris deux phrases qui montrent qu’un personnage est fatigué, sans utiliser le mot « fatigué ».'],
   'histoire.reperes': ['<b>Enquête ouverte.</b> Pas de vidéo, pas de témoin : juste des indices.', 'Le 21e siècle a commencé le 1er janvier 2001, pas en 2000.'],
-  'histoire.moyenage': ['<b>Alerte au château !</b> Un escalier en colonne tourne dans chaque tour.', 'Les bâtisseurs de Notre-Dame n’ont presque jamais vu leur cathédrale finie : le chantier a duré près de deux siècles.'],
+  'histoire.moyenage': ['<b>Alerte au château !</b> Un escalier en colimaçon tourne dans chaque tour.', 'Les bâtisseurs de Notre-Dame n’ont presque jamais vu leur cathédrale finie : le chantier a duré près de deux siècles.'],
   'histoire.rois': ['<b>Trois rois, trois caractères.</b> Lequel aurais-tu suivi ?', 'À Versailles, des nobles se battaient presque pour assister au lever du roi. Tenir son bougeoir était un honneur.'],
   'histoire.explorations': ['<b>Cap à l’ouest !</b> Personne à bord ne sait ce qui attend derrière l’horizon.', 'L’expédition de Magellan est partie avec cinq navires et plus de 200 hommes. Un seul navire est revenu avec 18 hommes.'],
   'histoire.revolution': ['<b>Six mois qui changent tout.</b> Suis les événements de 1789.', 'Olympe de Gouges écrit en 1791 une Déclaration des droits de la femme. Il faudra attendre 1944 pour que les Françaises obtiennent le droit de vote.'],

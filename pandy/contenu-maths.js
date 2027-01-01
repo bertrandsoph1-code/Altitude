@@ -134,7 +134,7 @@ const MATHS = [
     h => { const e = h.n(2, 9), d = h.n(3, 8); return ordre(h, CROIS, [e + d / 10, e + (d * 10 - 5) / 100, e + d / 100, e + (d * 10 + 5) / 100].map(v => [fr(v), v]), 'Ajoute un zéro pour avoir deux chiffres après la virgule partout, puis compare.'); }
   ], 3: [
     h => { const x = h.n(1, 30), d = h.n(0, 9), c = h.parmi([1, 2, 3, 6, 7, 8, 9]), v = x + d / 10 + c / 100; return num(`Arrondis ${fr(v)} à l’<b>entier</b> le plus proche.`, x + (d > 4 ? 1 : 0), `Le chiffre des dixièmes est ${d}. ${d > 4 ? `Il vaut 5 ou plus : on monte à ${x + 1}.` : `Il est plus petit que 5 : on reste à ${x}.`}`); },
-    h => { const a = h.n(112, 987) / 100, k = h.parmi([10, 100]); return num(`${fr(a)} × ${k} = ?`, a * k, `Chaque chiffre devient ${k} fois plus grand. 1 centième devient ${k === 10 ? '1 dixième' : '1 unité'} : ${fr(a * k)}.`); },
+    h => { const a = h.n(112, 987) / 100, k = h.parmi([10, 100]); return num(`${fr(a)} × ${k} = ?`, a * k, `Chaque chiffre prend une valeur ${k} fois plus grande. 1 centième devient ${k === 10 ? '1 dixième' : '1 unité'} : ${fr(a * k)}.`); },
     h => { const e = h.n(1, 8), d = h.n(1, 8); return qcm(h, `Quel nombre est <b>entre</b> ${fr(e + d / 10)} et ${fr(e + (d + 1) / 10)} ?`, fr(e + d / 10 + .05), [fr(e + d / 100), fr(e + (d + 1) / 10 + .05), fr(e + 1 + d / 10)], `${fr(e + d / 10)} = ${(e + d / 10).toFixed(2).replace('.', ',')}. Entre les deux, il y a encore 9 nombres avec deux chiffres après la virgule.`); }
   ], 4: [
     h => { const e = h.n(2, 9), d = h.n(2, 8); return ordre(h, 'Défi CM2. ' + CROIS, [e + d / 10, e + d / 100, e + (d * 100 + 5) / 1000, e + (d * 100 - 5) / 1000].map(v => [fr(v), v]), 'Avec trois chiffres après la virgule partout, la comparaison devient facile.'); }

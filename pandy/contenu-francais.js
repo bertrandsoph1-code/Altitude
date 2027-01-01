@@ -17,7 +17,7 @@ const FRANCAIS = [
     M('Touche le déterminant <b>possessif</b>.', 'Nina prête son vélo à un ami.', 2, '« Son vélo » : il dit à qui est le vélo.'),
     M('Touche le déterminant <b>démonstratif</b>.', 'Demain, nous visiterons cette grotte.', 3, '« Cette » montre de quelle grotte on parle.'),
     Q('Quel mot est une conjonction de coordination ?', 'mais', ['vite', 'dans', 'cette'], 'Mais, ou, et, donc, or, ni, car.'),
-    Q('Dans « Nous partons », quelle est la classe de « nous » ?', 'pronom personnel', ['déterminant', 'nom commun', 'adverbe'], 'Il remplace des personnes et fait l’action : pronom personnel sujet.')
+    Q('Dans « Nous partons », quelle est la classe de « nous » ?', 'pronom personnel', ['déterminant', 'nom commun', 'adverbe'], 'Il désigne des personnes et fait l’action : pronom personnel sujet.')
   ], 3: [
     Q('« Je <b>les</b> vois. » Quelle est la classe de « les » ?', 'pronom', ['déterminant', 'nom', 'adverbe'], 'Il remplace un nom : je vois les oiseaux, je les vois.'),
     Q('Dans quelle phrase « ferme » est-il un <b>verbe</b> ?', 'Elle ferme la porte.', ['La ferme est au bout du chemin.', 'Ce matelas est ferme.', 'Les vaches rentrent à la ferme.'], 'On peut dire « elle fermait » : il se conjugue.'),
@@ -117,7 +117,7 @@ const FRANCAIS = [
     ['Les rebelles', 'vous <b>faites</b>, vous <b>dites</b>, ils <b>font</b>, ils <b>vont</b>, je <b>peux</b>, tu <b>veux</b>, ils <b>viennent</b>, ils <b>prennent</b>.', ''],
     ['Garder le même son', 'Nous man<b>ge</b>ons et nous lan<b>ç</b>ons : le e et la cédille gardent le son du verbe.', '']
   ],
-  autre: ['Pense à des chaussures', 'Chaque sujet a ses chaussures : tu porte un s, ils porte nt, nous porte ons. Le bon verbe a les chaussures de son sujet.', ''],
+  autre: ['Pense à des chaussures', 'Chaque sujet a ses chaussures. Avec tu, des chaussures en <b>s</b>. Avec ils, en <b>nt</b>. Avec nous, en <b>ons</b>. Le bon verbe a les chaussures de son sujet.', ''],
   q: { 1: [
     h => qConj(h, ['chanter'], 'pr', undefined, 'Verbes en er : e, es, e, ons, ez, ent.'),
     h => qConj(h, ['être', 'avoir'], 'pr', undefined, 'À savoir par cœur.'),
@@ -219,7 +219,7 @@ const FRANCAIS = [
   ],
   autre: ['Pense à des briques', 'in + croy + able : ce qu’on ne peut pas croire. Chaque brique a un sens, et tu en connais déjà beaucoup.', ''],
   q: { 1: [
-    Q('Quel mot est de la même famille que « terre » ?', 'terrain', ['terrible', 'terminer', 'terminus'], 'Terrain vient de terre. Terrible vient de terreur.'),
+    Q('Quel mot est de la même famille que « terre » ?', 'terrain', ['terrible', 'terminer', 'terminus'], 'Terrain vient de terre. Terrible est de la famille de terreur.'),
     Q('Quel est le contraire de « rapide » ?', 'lent', ['vite', 'pressé', 'fort'], 'Rapide et lent sont des antonymes.'),
     Q('Que veut dire « relire » ?', 'lire encore une fois', ['lire mal', 'ne pas lire', 'lire avant'], 'Le préfixe re- veut dire « encore ».')
   ], 2: [
@@ -243,7 +243,7 @@ const FRANCAIS = [
   autre: ['Pense à une enquête', 'Un bon détective ne dit pas « je crois ». Il montre la preuve. Pour chaque réponse, trouve le mot du texte qui te donne raison.', ''],
   q: { 1: [
     Q('<q>Maya secoua la neige de ses bottes avant d’entrer.</q> En quelle saison sommes-nous ?', 'en hiver', ['en été', 'en automne', 'on ne peut pas savoir'], 'L’indice est la neige sur les bottes.'),
-    Q('<q>Le chien de Karim a mangé ses devoirs. Il est furieux.</q> Qui est furieux, d’après le sens ?', 'Karim', ['le chien', 'le maître', 'les devoirs'], 'Ce sont les devoirs de Karim qui ont disparu : il a une raison d’être furieux.')
+    Q('<q>Le chien de Karim a mangé ses devoirs. Il est furieux.</q> Qui est furieux, d’après le sens ?', 'Karim', ['le chien', 'la voisine', 'les devoirs'], 'Ce sont les devoirs de Karim qui ont disparu : il a une raison d’être furieux.')
   ], 2: [
     Q('<q>Tom regarda sa montre pour la dixième fois. Il tapait du pied. Toujours aucun bus à l’horizon.</q> Que ressent Tom ?', 'de l’impatience', ['de la peur', 'de la joie', 'de la fatigue'], 'La montre, le pied qui tape et le bus qui n’arrive pas : trois indices.'),
     Q('<q>La salle s’éteignit. Le rideau rouge s’ouvrit, et tout le monde se tut.</q> Où se passe la scène ?', 'dans un théâtre', ['dans une gare', 'dans une forêt', 'dans une piscine'], 'Le rideau rouge et le silence du public sont les indices.'),

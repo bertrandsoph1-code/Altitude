@@ -31,7 +31,7 @@ const SCIENCES_CM1 = [
     Q('Que mesure-t-on avec une balance ?', 'une masse', ['une durée', 'une longueur', 'une température'], 'En grammes ou en kilogrammes.'),
     Q('Une balance penche à gauche. Où est l’objet le plus lourd ?', 'à gauche', ['à droite', 'au milieu', 'on ne peut pas savoir'], 'Le plateau le plus chargé descend.')
   ], 2: [
-    h => { const a = h.n(2, 7) * 100, b = h.n(1, 9) * 50; return num(`La balance est en équilibre. À gauche : une poire et un poids de ${b} g. À droite : un poids de ${a + b} g. Combien pèse la poire, en grammes ?`, a, `${a + b} − ${b} = ${a} g.`); },
+    h => { const a = h.n(2, 7) * 100, b = h.n(1, 9) * 50; return num(`La balance est en équilibre. À gauche : une poire et une masse marquée de ${b} g. À droite : une masse marquée de ${a + b} g. Combien pèse la poire, en grammes ?`, a, `${a + b} − ${b} = ${a} g.`); },
     Q('Un robot parcourt 10 m en 5 secondes, un autre en 8 secondes. Lequel est le plus rapide ?', 'celui de 5 secondes', ['celui de 8 secondes', 'ils vont à la même vitesse', 'on ne peut pas savoir'], 'Même distance, moins de temps : il va plus vite.'),
     Q('Une boule de pâte pèse 200 g. On l’aplatit en galette. Combien pèse-t-elle ?', '200 g', ['moins de 200 g', 'plus de 200 g', '0 g'], 'Changer la forme ne change pas la masse.')
   ], 3: [
@@ -98,7 +98,7 @@ const SCIENCES_CM1 = [
   lecon: [
     ['Un besoin, un objet', 'Un objet technique répond à un <b>besoin</b>. Chaque morceau a un rôle : sur un vélo, les freins servent à ralentir, la chaîne entraîne la roue arrière.', ''],
     ['Les objets changent', 'Le train à vapeur, puis le train électrique, puis le train à grande vitesse : le besoin reste le même, la technique change.', D.temps([['vapeur', '19e siècle'], ['électrique', '20e siècle'], ['grande vitesse', 'aujourd’hui', 1]])],
-    ['Un programme', 'Un <b>programme</b> est une suite d’ordres, lus dans l’ordre. « Répéter 4 fois : avancer, tourner à droite » fait dessiner un carré au robot.', CARREAUX(3, 3)]
+    ['Un programme', 'Un <b>programme</b> est une suite d’ordres, lus dans l’ordre. « Répéter 4 fois : avancer, tourner d’un quart de tour à droite » fait dessiner un carré au robot.', CARREAUX(3, 3)]
   ],
   autre: ['Pense à une recette', 'Une recette, c’est un programme pour cuisinier. Si tu inverses deux étapes, le gâteau est raté. Un robot suit les ordres exactement, sans deviner ce que tu voulais.', ''],
   q: { 1: [
@@ -106,11 +106,11 @@ const SCIENCES_CM1 = [
     Q('Qu’est-ce qu’un programme ?', 'une suite d’ordres pour une machine', ['un écran', 'un fil électrique', 'une pile'], 'La machine suit les ordres un par un.')
   ], 2: [
     h => { const a = h.n(2, 5), b = h.n(2, 6); return num(`Programme : « Répéter ${a} fois : avancer de ${b} cases ». De combien de cases le robot avance-t-il en tout ?`, a * b, `${a} fois ${b} cases : ${a * b}.`); },
-    Q('Le robot regarde vers le haut. Il tourne à droite. Où regarde-t-il ?', 'vers la droite', ['vers la gauche', 'vers le bas', 'vers le haut'], 'Un quart de tour à droite : haut devient droite.'),
+    Q('Le robot regarde vers le haut. Il tourne d’un quart de tour à droite. Où regarde-t-il ?', 'vers la droite', ['vers la gauche', 'vers le bas', 'vers le haut'], 'Un quart de tour à droite : haut devient droite.'),
     Q('Quel morceau du vélo entraîne la roue arrière ?', 'la chaîne', ['la selle', 'le guidon', 'la sonnette'], 'Les pédales tirent la chaîne, qui fait tourner la roue.')
   ], 3: [
-    Q('« Répéter 4 fois : avancer de 3, tourner à droite. » Quelle figure le robot dessine-t-il ?', 'un carré', ['un triangle', 'un trait droit', 'un cercle'], '4 côtés égaux et 4 angles droits.'),
-    Q('Le robot regarde vers le haut. Il tourne à droite, puis encore à droite. Où regarde-t-il ?', 'vers le bas', ['vers la droite', 'vers la gauche', 'vers le haut'], 'Deux quarts de tour font un demi-tour.'),
+    Q('« Répéter 4 fois : avancer de 3, tourner d’un quart de tour à droite. » Quelle figure le robot dessine-t-il ?', 'un carré', ['un triangle', 'un trait droit', 'un cercle'], '4 côtés égaux et 4 angles droits.'),
+    Q('Le robot regarde vers le haut. Il tourne d’un quart de tour à droite, puis encore d’un quart de tour à droite. Où regarde-t-il ?', 'vers le bas', ['vers la droite', 'vers la gauche', 'vers le haut'], 'Deux quarts de tour font un demi-tour.'),
     Q('Deux programmes amènent le robot au même endroit. Le premier a 9 ordres, le second 3. Que peut-on dire ?', 'Les deux marchent, le second est plus court.', ['Le premier est faux.', 'Le second est faux.', 'Le robot va à deux endroits.'], 'Il existe souvent plusieurs solutions. « Répéter » raccourcit un programme.')
   ] } }
 ];

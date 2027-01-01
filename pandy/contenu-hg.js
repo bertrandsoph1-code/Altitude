@@ -130,7 +130,7 @@ const GEO_CM1 = [
   ] } },
 { id: 'inegalites', titre: 'Les inégalités dans le monde', indice: 'Compare deux pays : l’eau, l’école, les médecins. Tout le monde y a-t-il accès de la même façon ?',
   lecon: [
-    ['Le tour du monde', 'On partage le monde en grandes régions : Afrique du Nord, ou Maghreb, et Afrique <b>subsaharienne</b> ; Amérique du Nord et du Sud ; Asie de l’Est et du Sud-Est ; Europe ; Océanie.', ''],
+    ['Le tour du monde', 'On partage le monde en grandes régions : Afrique du Nord, dont le Maghreb, et Afrique <b>subsaharienne</b> ; Moyen-Orient ; Asie du Sud, de l’Est et du Sud-Est ; Amérique du Nord et du Sud ; Europe ; Océanie.', ''],
     ['L’eau', 'Dans certains pays, on ouvre le robinet. Ailleurs, il faut marcher longtemps jusqu’à un puits. Ce sont souvent les femmes et les enfants qui portent l’eau.', ''],
     ['L’école et la santé', 'Quand un enfant va chercher l’eau ou doit travailler, il manque l’école. Les <b>inégalités</b> s’additionnent. Il y en a aussi à l’intérieur d’un même pays.', '']
   ],

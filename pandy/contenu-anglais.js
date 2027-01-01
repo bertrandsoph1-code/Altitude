@@ -198,10 +198,10 @@ const ANGLAIS_CM1 = [
 /* The newsroom : 3 ou 4 erreurs par article. [faux|juste|notion|explication] */
 const REDAC = { 1: [
   'LOST CAT! Her name is Plum. She [have|has|be|She has : avec she, have devient has.] green eyes and a long tail. She [like|likes|present|She likes : il faut un s.] fish and warm beds. [Its|It’s|spelling|It is a very clever cat : it’s.] a very clever cat. Please call us!',
-  'Our school has a new garden. There [is|are|be|Plusieurs arbres : there are.] ten trees and a pond. The [childrens|children|nouns|Children est déjà au pluriel.] water the plants every morning. Yesterday, a frog [jump|jumped|past|Yesterday : au passé, jumped.] on the teacher.',
+  'Our school has a new garden. There [is|are|be|Plusieurs arbres : there are.] ten trees and a pond. The [childrens|children|nouns|Children est déjà au pluriel.] water the plants every morning. A frog [live|lives|present|A frog, it : lives.] in the pond. It is the teacher’s favourite!',
   'Meet Oscar, a very big dog. He [are|is|be|He is.] six years old. He [sleep|sleeps|present|He sleeps : il faut un s.] on the sofa all day. He has [to|two|spelling|Le nombre 2 : two.] best friends, a duck and a pony.',
-  'The cook at school [make|makes|present|The cook, he ou she : makes.] soup every Monday. This week, the soup [were|was|past|The soup, it : was.] blue! The cook says it is delicious, but nobody wants [a|an|nouns|Devant une voyelle : an.] extra bowl.',
-  'Big snow in our town! All the [bus|buses|nouns|All the buses : pluriel, es après s.] are late. Two boys [play|played|past|Yesterday : played.] in the park yesterday. They made a snowman. He [have|has|be|He has.] a banana for a nose.',
+  'The cook at school [make|makes|present|The cook, he ou she : makes.] soup every Monday. Today, the soup [are|is|be|The soup, it : is.] blue! The cook says it is delicious, but nobody wants [a|an|nouns|Devant une voyelle : an.] extra bowl.',
+  'Big snow in our town! All the [bus|buses|nouns|All the buses : pluriel, es après s.] are late. A tall boy [play|plays|present|A tall boy, he : plays.] in the park with a snowman. The snowman [have|has|be|He has.] a banana for a nose.',
   'A new book is in the library. [Their|There|spelling|Il y a : there are.] are dragons in it, but they are afraid of mice. My brother [read|reads|present|My brother, he : reads.] it every night. He [am|is|be|He is.] very happy.'
  ], 2: [
   'A monkey [goed|went|past|Go est un verbe rebelle : went.] into a supermarket on Friday. It didn’t [took|take|past|Après didn’t, le verbe reste simple : take.] any bananas. It opened three [boxs|boxes|nouns|Après x, on ajoute es : boxes.] of biscuits and sat on a chair to eat.',
