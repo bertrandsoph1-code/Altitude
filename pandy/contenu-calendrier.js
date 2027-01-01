@@ -7,7 +7,6 @@ const SERIE = { jokers: 2, coffres: { 3: 30, 7: 60, 14: 120, 30: 250 } };
 const NIVEAUX = { defaut: [['CE2', 0], ['CM1', 55]], maths: [['CE2', 0], ['CM1', 55], ['CM2', 'sup', 7]] };
 const ASSEZ = { reponses: 12, part: .5 }; // en dessous : « à découvrir »
 const NOTE_NIVEAUX = { anglais: 'Comparé au programme d’anglais de l’école primaire, pas à une section internationale.' };
-const SOCLE = (c = '#33406b') => `<path d="M-38 0h76l-8-16h-60z" fill="${c}"/>`;
 /* Cadeaux du calendrier, un par mois (janvier d'abord), et objets exclusifs des coffres de série. Même repère que les trophées. */
 const CADEAU_MOIS = [
   ['Le bonhomme de neige', '<circle cy="-32" r="32" fill="#fff"/><circle cy="-82" r="23" fill="#fff"/><path d="M-20-100h40v-26h-40z" fill="#33406b"/><path d="M-30-100h60" stroke-width="8"/><path d="M0-82l20 5-20 4z" fill="#f26a1b"/><path d="M-8-90v1M8-90v1M0-44v1M0-28v1" stroke-width="7"/><path d="M-24-64q24 12 48 0" fill="none" stroke="#e0233f" stroke-width="9"/>'],
