@@ -320,3 +320,8 @@ main{padding-bottom:240px}
 .dom{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr;gap:10px;align-items:center;font-size:15px;margin:7px 0}.dom .jauge{height:13px;margin:0}.domaine h2 em,.niveaux .fort>em{font-style:normal}.domaine h2 em{font:600 14px Lexend,sans-serif;background:var(--soleil);border:2px solid var(--nuit);border-radius:20px;padding:3px 10px;letter-spacing:0;vertical-align:middle}
 .etat-notion{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.livret{width:100%;border-collapse:collapse;font-size:15px}.livret td{padding:7px 8px;border-top:1px solid #d5daee}.livret td:nth-child(2){font-weight:600}.livret .p0{color:#a3122c}.livret .p1{color:#8a5300}.livret .p2{color:#0a7049}.livret .p3{color:#1d46ab}.livret .px{color:#5c6585;font-weight:400}
 @media(max-width:620px){.l-notion{flex-wrap:wrap}.l-notion>span:first-child{flex-basis:100%}.g-nom small{display:block}}
+
+/* « Valider » est seul : les autres boutons sont loin, et un appui juste à côté ne fait rien d'autre. */
+#bas{margin-top:30px;gap:26px 32px}#bas .gros{position:relative;margin-right:auto;min-width:200px;min-height:60px}#bas .gros::after{content:"";position:absolute;inset:-14px -30px -22px -14px}#sortie .rang{gap:26px}
+#bas .gros[data-a=suite],#bas .gros[data-a=jsuite]{animation:attend .4s step-end}@keyframes attend{from{pointer-events:none}}
+@media(max-width:620px){#bas .gros{flex:1 0 100%}#bas .gros::after{inset:-14px -14px -12px}}

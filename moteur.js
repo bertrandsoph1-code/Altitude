@@ -403,7 +403,13 @@ actions.valider = () => {
   if (j === 'accent' && !essai) { essai = 1; $('#retour').innerHTML = '<div class="retour" role="status"><h3>Presque !</h3>Les lettres sont bonnes. Vérifie les accents, puis valide à nouveau.</div>'; return; }
   corrige(j === true, false);
 };
-actions.sais = () => { if (!verrou && Q0) corrige(false, true); };
+/* « Je ne sais pas » alors qu'une réponse est déjà là : sûrement un appui à côté de « Valider ». On demande un deuxième appui. */
+const repondu = () => { const r = $('#rep'); return r ? r.value.trim() !== '' : !!vue.querySelector('.sel,#pose button'); };
+actions.sais = (_, b) => {
+  if (verrou || !Q0) return;
+  if (repondu() && b && !b.dataset.sur) { const t = b.textContent; b.dataset.sur = 1; b.textContent = 'Oui, je passe'; dit('<b>Tu as déjà mis une réponse.</b><p>Pour l’envoyer, touche « Valider ». Sinon, touche « Oui, je passe ».</p>'); setTimeout(() => { if (b.isConnected && !verrou) { delete b.dataset.sur; b.textContent = t; } }, 5000); return; }
+  corrige(false, true);
+};
 function corrige(juste, avoue) {
   verrou = true; const S = sess, q = Q0, t = Date.now() - debutQ, alea = !juste && !avoue && !essai && t < tempsMin(q), e = etat(q.s);
   if (juste && q.d === 4) e.sup = true; st.temps += Math.min(t, 120000) / 1000; if (!st.debut) st.debut = jour(); S.i++; S.hasards.push(alea); if (alea) e.h++;
@@ -440,7 +446,7 @@ function corrige(juste, avoue) {
   $('#retour').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 actions.suite = () => sess ? suivante() : accueil();
-actions.arreter = () => { if (sess?.mode === 'monstre' && !MO.fini(sess)) return actions.logo(); if (sess?.mode === 'test') st.testEn = { ...sess }; accueil(); };
+actions.arreter = () => actions.logo(); // un appui par erreur ne ferme jamais une activité
 
 /* ---------- Fin d'un test ---------- */
 function noteTest(juste, alea) {

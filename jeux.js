@@ -101,7 +101,7 @@ function JEUX(A) {
   function verdict(html, bien) { $('#verdict').innerHTML = `<div class="retour ${bien ? 'oui' : ''}">${html}</div>`; }
   function suite(f, pause) { $('#bas').innerHTML = btn('Continuer', 'jsuite', 'gros') + (J.M ? '' : btn('Explique-moi', 'explique', 'doux')) + btn('Quitter', 'quitte', 'lien'); J.apres = f; const b = $('#bas .gros'); if (pause) return souffle(b); b.disabled = true; attends(1500, () => { b.disabled = false; }); $('#bas').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   actions.jsuite = () => { const f = J?.apres; if (f) { J.apres = null; f(); } };
-  actions.quitte = () => { J = null; A.accueil(); };
+  actions.quitte = (_, b) => { if (b?.closest('#bas') && J) return actions.logo(); J = null; A.accueil(); }; // pendant la partie, on demande avant de sortir
   actions.son = () => { S().son = S().son === false; A.garde(); A.entete(); SON.pose(); };
 
   /* ===== 1. Tirs au but : placer un nombre sur la ligne, c'est viser ===== */
