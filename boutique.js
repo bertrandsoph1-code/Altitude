@@ -58,7 +58,7 @@ function BOUTIQUE(A) {
   function entree() { // premier lancement : avatars gratuits
     const R = S().neuf3d, rendu = R?.n ? `<p><b>${R.n} Crocs te sont rendus</b> pour les articles qui n’existent plus. Tout le reste est gardé.</p>` : '';
     montre(`<div class="page large entree"><section class="carte"><h1>${R ? 'Choisis ton nouveau perso' : 'Choisis ton perso'}</h1><p>${R ? `Les personnages passent en 3D ! ${R.ancien} n’existe pas en 3D, alors choisis-en un autre, c’est gratuit. Ta progression, tes trophées et ta maison n’ont pas bougé.` : 'Tu commences avec la tenue de base. Ensuite, tu l’équipes avec les Crocs que tu gagnes. Tu pourras en changer quand tu veux.'}</p>${rendu}
-    <div class="rayon grand">${Object.keys(PERSOS).filter(i => aMoi('a:' + i)).map(i => `<button data-a="avatar:${i}">${img(fixe(i))}<b>${PERSOS[i][0]}</b></button>`).join('')}</div>${tons()}<span>Teinte pour les personnages humains</span></div></section></div>`);
+    <div class="rayon grand">${Object.keys(PERSOS).filter(i => aMoi('a:' + i)).map(i => `<button data-a="avatar:${i}">${img(fixe(i))}<b>${PERSOS[i][0]}</b></button>`).join('')}</div>${tons()}<span>Teinte pour les personnages humains</span></div>${R ? '' : A.transfert()}</section></div>`);
     dit('Moi, je reste ton guide. Mais dans les matchs, c’est toi qui joues. Tu prends qui ?', '', 'content');
   }
   actions.avatar = i => { if (!PERSOS[i] || !aMoi('a:' + i)) return; S().av = i; delete S().neuf3d; A.garde(); A.accueil(); };
