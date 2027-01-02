@@ -58,7 +58,7 @@ ajoute(MATHS, 'proportion', 2, h => { const n = h.n(3, 6), d = h.n(2, 5) * n, b 
 ajoute(MATHS, 'aires', 1, h => { const L = h.n(9, 11) * 10, l = h.n(6, 7) * 10; return num(`Un terrain de foot mesure ${L} m sur ${l} m. Combien de mètres parcourt-on en faisant <b>un tour complet</b> du terrain ?`, 2 * (L + l), `Le tour, c’est le périmètre : 2 × (${L} + ${l}) = ${2 * (L + l)} m.`); });
 ajoute(MATHS, 'mystere', 2, h => { const v = h.n(4, 9), n = h.n(2, 6); return num(`Au foot, une victoire rapporte 3 points, un match nul 1 point, une défaite 0. Une équipe a ${3 * v + n} points, dont ${n} matchs nuls. Combien a-t-elle de <b>victoires</b> ?`, v, `On enlève les points des nuls : ${3 * v + n} − ${n} = ${3 * v}. Puis ${3 * v} ÷ 3 = ${v} victoires.`); });
 
-/* Niveau 4, facultatif : au-delà de la 6e. Le test n'y monte que si le niveau 3 est réussi. */
+/* Niveau 4 : les questions les plus difficiles (voir aussi la fin de contenu-complements.js). Le test n'y monte que si le niveau 3 est réussi. */
 const sup = (id, ...g) => { MATHS.find(s => s.id === id).q[4] = g; };
 sup('grands', h => { const n = h.n(4, 7); return num(`10<sup>3</sup> veut dire 10 × 10 × 10 = 1\u202f000. Écris 10<sup>${n}</sup> en chiffres.`, 10 ** n, `On multiplie ${n} fois 10 : un 1 suivi de ${n} zéros, soit ${fr(10 ** n)}.`); });
 sup('fractions', h => { const [a, b] = h.parmi([[3, 4], [2, 3], [5, 6], [3, 5], [4, 7]]), k = h.n(4, 9); return num(`Simplifie au maximum : ${frac(a * k, b * k)} = ${frac('?', b)}`, a, `On divise en haut et en bas par ${k} : ${frac(a * k, b * k)} = ${frac(a, b)}.`); });
