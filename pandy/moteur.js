@@ -90,7 +90,7 @@ const $ = s => document.querySelector(s), vue = $('#vue');
 const actions = {}; // data-a="nom:argument"
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [n, ...r] = b.dataset.a.split(':'); actions[n]?.(r.join(':'), b); });
 function montre(html, haut = true) { MD?.ferme(); window.PERSO3D?.arrete(); vue.innerHTML = typo(html); if (haut) { scrollTo(0, 0); vue.focus({ preventScroll: true }); } entete(); }
-let JX = null, BQ = null, AR = null, SE = null, DF = null, GR = null, QT = null, ET = null, MO = null, BM = null, MD = null;
+let JX = null, BQ = null, AR = null, SE = null, DF = null, GR = null, QT = null, ET = null, MO = null, BM = null, MD, TR = null;
 const HP = o => `<svg viewBox="0 0 36 30" aria-hidden="true"><path d="M3 10h7l9-8v26l-9-8H3z" fill="#fff"/><path d="${o ? 'M24 9q5 6 0 12M29 5q9 10 0 20' : 'M24 10l9 10M33 10l-9 10'}" fill="none" stroke="${o ? '#ffd21f' : '#ff8a98'}" stroke-width="3.5" stroke-linecap="round"/></svg>`;
 const occupe = () => !!(sess || JX?.partie || AR?.partie);
 function entete() {
@@ -155,6 +155,7 @@ function accueil() {
   const rep = st.quest.find(k => k.rep && !k.vu), f = SE.fete();
   if (f) { confettis(); dit(`<b>Journée validée : +${f.crocs} Crocs.</b>${f.semaine ? ` 5 jours cette semaine : +${f.semaine} Crocs !` : ''}${f.mois ? ` 20 jours ce mois-ci : « ${EXCLUS[f.mois][0]} » est à toi !` : ''}${f.double ? ` 20 jours ce mois-ci : +${f.double} Crocs !` : ''} ${f.coffre ? `${f.n} jours d’affilée : ton coffre est là.` : `Série : ${pl(f.n, 'jour')}. Coffre à ${SE.prochain(f.n)} jours.`}`, f.coffre ? btn('Ouvrir le coffre', 'coffre') : BM.pret() ? btn('Ouvrir ma boîte mystère', 'boite') : '', 'content'); }
   else if (QT.dispo()) dit('<b>Ta quête papier est validée !</b><p>Tu peux choisir un effet animé pour ton perso.</p>', btn('Choisir mon effet', 'perso:effets'), 'content');
+  else if (st.guide && TR.bulle()) { /* Safari ou icône : partie à emmener */ }
   else if (rep) dit(`<b>Un parent a répondu à ta question !</b><p>${esc(rep.t)}</p><p>${esc(rep.rep)}</p>`, btn('Compris', `vu:${st.quest.indexOf(rep)}`));
   else if (cadeau) { dit(`<b>Tes étapes déjà faites te rapportent ${cadeau} Crocs !</b><p>J’ai tout changé : plus besoin de finir le test. Joue, et équipe ton perso.</p>`, btn('Voir mon perso', 'perso:tenues'), 'content'); cadeau = 0; }
   else if (troph) dit(troph[0], troph[1], 'content');
@@ -537,13 +538,16 @@ actions.cops = (_, b) => copie(encode(), b);
 actions.rep = (i, b) => { const r = $('#rp' + i).value.trim(); st.quest[i].rep = r; st.quest[i].vu = false; garde(); b.textContent = r ? 'Enregistrée' : 'Réponse vide'; };
 actions.supq = i => { st.quest.splice(+i, 1); garde(); actions.parent(); };
 let sur = '';
+const remplace = n => { st = n; migre(); garde(); };
+function lisCode(brut) { // rend la partie, ou null si le code n'est pas lisible
+  const v = (brut.match(/ALTCM1\.[A-Za-z0-9+/=]+/) || [brut.trim()])[0];
+  try { const o = JSON.parse(decodeURIComponent(escape(atob(v.replace(/^ALTCM1\./, ''))))); return o.v === 1 && o.sk && typeof o.sk === 'object' && Array.isArray(o.rev) && Array.isArray(o.quest) ? { ...VIDE(), ...o, sess: null } : null; } catch (e) { return null; }
+}
 actions.charge = (_, b) => {
-  const brut = $('#code').value.trim(), v = (brut.match(/ALTCM1\.[A-Za-z0-9+/=]+/) || [brut])[0], m = $('#mes'); let n = null;
-  if (v === 'EFFACER') n = VIDE();
-  else try { const o = JSON.parse(decodeURIComponent(escape(atob(v.replace(/^ALTCM1\./, ''))))); if (o.v === 1 && o.sk && typeof o.sk === 'object' && Array.isArray(o.rev) && Array.isArray(o.quest)) n = { ...VIDE(), ...o, sess: null }; } catch (e) { /* code illisible */ }
+  const brut = $('#code').value.trim(), v = (brut.match(/ALTCM1\.[A-Za-z0-9+/=]+/) || [brut])[0], m = $('#mes'), n = v === 'EFFACER' ? VIDE() : lisCode(v);
   if (!n) { m.textContent = 'Ce code n’est pas lisible.'; return; }
   if (sur !== v) { sur = v; m.textContent = 'La progression de cet appareil sera remplacée.'; b.textContent = 'Confirmer'; return; }
-  sur = ''; st = n; migre(); garde(); actions.parent();
+  sur = ''; remplace(n); actions.parent();
 };
 
 /* ---------- Démarrage : on reprend la question en cours, si elle existe ---------- */
@@ -556,7 +560,8 @@ ET = ETOILES({ jour, st: () => st, btn, pl, montre, dit, actions, garde, crocs, 
 MO = MONSTRE({ $, btn, pl, montre, dit, actions, st: () => st, garde, jour, crocs, fond, lance: s => lance(s), existe: c => !!SK[c] && !calme(c), titre: c => SK[c].titre, matiere: c => MAT(c.split('.')[0]).nom, melange: l => hasard(graine()).melange(l), avatar: () => BQ.svg(), annonce: () => DF.annonce() + GR.ligne() });
 BM = BOITE({ btn, pl, montre, dit, actions, st: () => st, garde, jour, crocs, fond, tetiere, fait: () => SE.fait(jour()), minutes: () => Math.max(1, Math.ceil((SE.but() - SE.sec()) / 60)), objet: id => DESSIN(id), melange: l => hasard(graine()).melange(l) });
 JX = JEUX({ trophees: () => DF.annonce() + GR.ligne(), entete, $, vue, btn, montre, dit, actions, pl, st: () => st, garde, depart, graine, note: noteJeu, permis, difficile, alea: Math.random, badges, releve, crocs, mission: (...a) => AR.mission(...a), jauge: () => AR.jauge(), accueil: () => accueil(), indice: c => SK[c].indice, titre: c => SK[c].titre, moi: () => BQ.moi(), visage: () => BQ.visage() });
-BQ = BOUTIQUE({ stade: () => GR.stade(), quete: () => QT, etape: (...a) => GR.etape(...a), cle: CLE, $, vue, btn, montre, dit, actions, st: () => st, garde, occupe, calme: () => { JX.stop(); AR.stop(); }, accueil: () => accueil() });
+TR = TRANSFERT({ $, btn, montre, dit, actions, pl, fr, st: () => st, copie, encode, lisCode, charge: remplace, accueil: () => accueil() });
+BQ = BOUTIQUE({ transfert: () => TR.premier(), stade: () => GR.stade(), quete: () => QT, etape: (...a) => GR.etape(...a), cle: CLE, $, vue, btn, montre, dit, actions, st: () => st, garde, occupe, calme: () => { JX.stop(); AR.stop(); }, accueil: () => accueil() });
 AR = ARCADE({ moi: () => BQ.moi(), compte: s => SE.ajoute(s), $, vue, btn, montre, dit, actions, pl, st: () => st, garde, occupe, accueil: () => accueil(), matieres: () => P().matieres, travaille: () => !AR?.partie && (occupe() || !!$('[data-a^="lecon"],[data-a^="finlecon"],.py')) });
 MD = MODULES({ $, btn, montre, dit, actions, tetiere, st: () => st, garde, jour, crocs, entete, niveau: NIVEAU_JEU, ocr: DOSSIER_OCR, calme: () => { JX.stop(); AR.stop(); sess = null; fond(''); }, accueil: () => accueil(), mission: (...a) => AR.mission(...a), travail: ok => AR.travail(ok), temps: s => AR.temps(s), jauge: () => AR.jauge(), permis: a => options().some(o => o[0] === a) });
 window.__jeu = { joue: id => JX.commence(id), get arcade() { return AR.partie; }, get partie() { return JX.partie; }, get st() { return st; }, get q() { return Q0; }, get sess() { return sess; } };
