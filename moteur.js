@@ -91,7 +91,7 @@ const $ = s => document.querySelector(s), vue = $('#vue');
 const actions = {}; // data-a="nom:argument"
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const [n, ...r] = b.dataset.a.split(':'); actions[n]?.(r.join(':'), b); });
 function montre(html, haut = true) { MD?.ferme(); window.PERSO3D?.arrete(); vue.innerHTML = typo(html); if (haut) { scrollTo(0, 0); vue.focus({ preventScroll: true }); } entete(); }
-let JX = null, BQ = null, AR = null, SE = null, DF = null, GR = null, QT = null, ET = null, MO = null, BM = null, MD, TR = null;
+let JX = null, BQ = null, AR = null, SE = null, DF = null, GR = null, QT = null, ET = null, MO = null, BM = null, MD, TR = null, RT = null;
 const HP = o => `<svg viewBox="0 0 36 30" aria-hidden="true"><path d="M3 10h7l9-8v26l-9-8H3z" fill="#fff"/><path d="${o ? 'M24 9q5 6 0 12M29 5q9 10 0 20' : 'M24 10l9 10M33 10l-9 10'}" fill="none" stroke="${o ? '#ffd21f' : '#ff8a98'}" stroke-width="3.5" stroke-linecap="round"/></svg>`;
 const occupe = () => !!(sess || JX?.partie || AR?.partie);
 function entete() {
@@ -143,7 +143,7 @@ function accueil() {
   montre(`<div class="camp"><div class="decor"></div>
   <button class="semaine" data-a="calendrier" aria-label="Calendrier, série de ${pl(n, 'jour')}"><span class="serie">${FLAMME(n > 0)}<b>${n}</b><small>${n > 1 ? 'jours<br>d’affilée' : 'jour<br>d’affilée'}</small></span><span class="jours">${SE.semaine().map((d, i) => `<i class="${SE.fait(d) ? 'ok' : SE.protege(d) ? 'jok' : ''} ${d === j ? 'auj' : ''}">${SE.fait(d) ? COCHE : 'LMMJVSD'[i]}</i>`).join('')}</span><span class="dujour">${SE.fait(j) ? 'Journée validée' : `${Math.floor(SE.sec() / 60)} / ${SE.but() / 60} min`}<span class="jauge"><i style="width:${Math.min(100, SE.sec() / SE.but() * 100)}%"></i></span></span></button>
   ${GR.camp()}
-  <div class="affiche"><p>${m < AR.nb() ? `Mission ${m + 1} sur ${AR.nb()}` : 'Mission bonus'}</p><h1>${MAT(mat).nom}</h1><button class="gros jouer" data-a="jouer">Jouer</button><div class="extras">${MO.camp()}${cof ? `<button class="coffre-pret" data-a="coffre">${COFFRE(0)}<b>Un coffre t’attend !</b></button>` : BM.camp()}${DF.appel()}</div></div>
+  <div class="affiche"><p>${m < AR.nb() ? `Mission ${m + 1} sur ${AR.nb()}` : 'Mission bonus'}</p><h1>${MAT(mat).nom}</h1><button class="gros jouer" data-a="jouer">Jouer</button><div class="extras">${MO.camp()}${cof ? `<button class="coffre-pret" data-a="coffre">${COFFRE(0)}<b>Un coffre t’attend !</b></button>` : BM.camp()}${RT.camp()}${DF.appel()}</div></div>
   <div class="scene-bas"><div id="leo"></div>${GR.silhouette()}<button class="moi" data-a="perso:tenues" aria-label="Mon perso">${BQ.svg()}</button></div>
   <nav class="quai">${tuile('devoirs', '<path d="M12 6h30l8 8v40H12z" fill="#fff"/><path d="M20 20h20M20 30h22M20 40h12"/><path d="M36 50l4-12 12-14 7 6-12 14z" fill="#ffd21f"/>', 'Mes devoirs', MD.faire() ? pl(MD.faire(), 'à faire', 'à faire') : 'Dictée, poésie', MD.faire() ? 'neuf' : '')}
   ${tuile('histoire', '<path d="M8 12q12-6 22 2 10-8 22-2v36q-12-5-22 2-10-7-22-2z" fill="#fff"/><path d="M30 14v36"/>', 'Histoire', neufs ? pl(neufs, 'nouvel épisode', 'nouveaux épisodes') : 'À suivre', neufs ? 'neuf' : '')}
@@ -398,8 +398,18 @@ function juge(q) { // true, false ou 'accent'
 }
 /* Réponse au hasard = fausse ET donnée plus vite que le temps de lire. Une réponse rapide et juste n'est jamais suspecte. */
 const tempsMin = q => Math.min(6000, Math.max(1800, 900 + q.q.replace(/<[^>]+>/g, '').length * 32 + (q.mots || q.choix || []).join('').replace(/<[^>]+>/g, '').length * 12));
+/* Frein : une réponse donnée plus vite que la lecture demande de relire, une fois par question. La pause ne compte pas dans le temps de réponse.
+   Une bonne réponse après relecture rapporte un petit bonus, quelques fois par jour seulement : aller vite exprès ne sert à rien. */
+const FREIN = { part: .7, pause: 1500, bonus: 2, parJour: 5 };
+function freine() {
+  const q = Q0; if (q.relu) return Date.now() - q.relu < FREIN.pause; if (sess?.mode === 'test' || Date.now() - debutQ >= tempsMin(q) * FREIN.part || Date.now() < debutQ) return false;
+  q.relu = Date.now(); debutQ += FREIN.pause; $('#retour').innerHTML = '<div class="retour relis" role="status"><h3>Tu es sûr ? Relis.</h3>Tu as répondu plus vite que la lecture. Relis la question, vérifie ta réponse, puis valide.</div>';
+  const b = $('[data-a=valider]'), e = $('.enonce'); e?.classList.add('relis'); if (b) { b.disabled = true; b.textContent = 'Je relis…'; }
+  setTimeout(() => { if (Q0 === q && !verrou && b?.isConnected) { b.disabled = !repondu(); b.textContent = 'Valider'; } }, FREIN.pause); return true;
+}
+function bonusRelu(q) { const j = jour(); if (!q.relu) return 0; if (st.relu?.j !== j) st.relu = { j, n: 0 }; return st.relu.n++ < FREIN.parJour ? FREIN.bonus : 0; }
 actions.valider = () => {
-  if (verrou || !Q0) return; const j = juge(Q0);
+  if (verrou || !Q0 || freine()) return; const j = juge(Q0);
   if (j === 'accent' && !essai) { essai = 1; $('#retour').innerHTML = '<div class="retour" role="status"><h3>Presque !</h3>Les lettres sont bonnes. Vérifie les accents, puis valide à nouveau.</div>'; return; }
   corrige(j === true, false);
 };
@@ -416,6 +426,7 @@ function corrige(juste, avoue) {
   if (S.mode === 'test') { noteTest(juste, alea); releve(); return suivante(); }
   if (S.mode === 'parc') { if (alea) S.hz++; else if (!(juste && t < tempsMin(q) * .6)) S.rep.push(juste && !S.aide); if (!juste) S.rates[q.s] = (S.rates[q.s] || 0) + 1; if (Math.random() < .55) S.lui++; }
   let p = 0;
+  if (juste && S.sem && q.due) RT.corrige(q.due); if (!juste && !calme(q.s)) RT.rate(q.due || q);
   if (juste) {
     S.bon++; const g = (S.mode === 'parc' || S.mode === 'boss') && t < tempsMin(q) * .6 ? 0 : monte(q.s, q.d, true, S.aide); p = g * 2; S.gain[q.s] = (S.gain[q.s] || 0) + g;
     if (q.reprise || q.due) { st.corr++; semaine().corr++; p += 10; }
@@ -427,7 +438,7 @@ function corrige(juste, avoue) {
     const o = q.due || q, k = st.rev.find(r => r.s === o.s && r.d === o.d && r.t === o.t); if (k) { k.b = 0; k.due = dans(1); } else if (!calme(o.s)) st.rev.push({ s: o.s, d: o.d, t: o.t, g: o.g, b: 0, due: dans(1) });
   }
   if (q.reprise) S.i--; // une reprise ne compte pas comme une question de plus
-  points(p); if (!juste) S.ko = (S.ko || 0) + 1; p = juste ? crocs(S.mode === 'monstre' ? 0 : ET.paie(q.s, S.mode, (q.type === 'qcm' || q.type === 'mot') && t < tempsMin(q) * .6 || S.hasards.filter(Boolean).length > 1, S.ko || 0) + (q.due ? PAIE.correction : 0)) : 0; if (juste && S.mode !== 'boss') { const x = ET.releve(q.s); if (x) { S.releve = x; S.pts += x; } } S.pts += p; releve(); S.cour = null; st.sess = null; garde();
+  points(p); if (!juste) S.ko = (S.ko || 0) + 1; p = juste ? crocs(S.mode === 'monstre' ? 0 : ET.paie(q.s, S.mode, (q.type === 'qcm' || q.type === 'mot') && t < tempsMin(q) * .6 || S.hasards.filter(Boolean).length > 1, S.ko || 0) + (q.due ? PAIE.correction : 0) + (S.mode === 'monstre' || S.mode === 'boss' ? 0 : bonusRelu(q))) : 0; if (juste && S.mode !== 'boss') { const x = ET.releve(q.s); if (x) { S.releve = x; S.pts += x; } } S.pts += p; releve(); S.cour = null; st.sess = null; garde();
   vue.querySelectorAll('.choix button,.puces button,.pave button,#rep').forEach(b => b.disabled = true);
   if (q.type === 'qcm') vue.querySelectorAll('.choix button').forEach((b, i) => b.classList.add(q.choix[i] === q.rep ? 'bon' : i === q.val ? 'faux' : '_'));
   if (q.type === 'mot') vue.querySelectorAll('.puces button').forEach((b, i) => b.classList.add(i === q.i ? 'bon' : i === q.val ? 'faux' : '_'));
@@ -470,19 +481,19 @@ function finTest() {
 const finBoss = () => { const S = sess; AR.travail(S.bon >= S.i / 2); releve(); st.sess = null; sess = null; badges(); DF.fin(S); };
 /* ---------- Fin d'un entraînement ---------- */
 function fin() {
-  const S = sess, s = S.s, W = semaine(); let titre = 'Étape terminée', txt = '';
+  const S = sess, s = S.s, W = semaine(); let titre = 'Étape terminée', txt = '', suiteErr = '';
   if (S.mode === 'conf') {
     const e = etat(s), ok = S.bon >= 4; W.rev++;
     if (ok) { prouve(s); points(50); S.pts += crocs(40); titre = 'Notion confirmée !'; txt = '<p>Tu savais encore le faire plusieurs jours après. C’est ça, vraiment apprendre.</p>'; }
     else { e.m = Math.min(e.m, 69); e.pret = null; if (e.ok) e.rv = dans(7); titre = 'Presque'; txt = '<p>Il en fallait 4 sur 5. Relis la leçon et entraîne-toi : tu pourras réessayer dans quelques jours.</p>'; }
-  } else if (S.mode === 'rev') { W.rev++; titre = 'Révision terminée'; }
+  } else if (S.mode === 'rev') { W.rev++; titre = 'Révision terminée'; if (S.sem) { const r = RT.fin(S); titre = r.titre; txt = r.txt; suiteErr = r.bouton; } }
   else { if (W.lecEnCours === s) { W.lec++; delete W.lecEnCours; } const e = lis(s); if (e.pret && !e.ok) txt = `<p>Cette notion est bien partie. Reviens à partir du <b>${dateFr(e.pret)}</b> pour la confirmer.</p>`; }
   if (S.releve) txt += `<p class="gain">Défi relevé : ${CROC}+${S.releve} Crocs</p>`;
   AR.travail(S.bon >= S.i / 2);
   const b = badges(); releve(); st.sess = null; sess = null; garde();
   montre(`<div class="page"><section class="carte"><h1>${titre}</h1><p><b>${pl(S.bon, 'bonne réponse', 'bonnes réponses')}</b>, ${fr(S.pts)} Crocs gagnés.</p>${txt}${DF.annonce()}${s && calme(s) ? '' : GR.ligne()}${b.length ? `<p><b>Nouveau badge :</b> ${b.join(', ')}</p>` : ''}
   ${s && SK[s].pied ? `<p><b>${SK[s].pied}</b></p>` : ''}${s ? `<details><summary style="cursor:pointer;min-height:44px;font-weight:600">Pour aller plus loin (facultatif)</summary><p>${PLUS[s][1]}</p></details>` : ''}
-  <div class="rang">${btn('Retour', 'accueil', 'gros')}${s && S.mode === 'pratique' ? btn('Encore une série', `pratique:${s}`, 'doux') : ''}</div></section></div>`);
+  <div class="rang">${btn('Retour', 'accueil', 'gros')}${suiteErr}${s && S.mode === 'pratique' ? btn('Encore une série', `pratique:${s}`, 'doux') : ''}</div></section></div>`);
   vue.querySelector('details')?.addEventListener('toggle', () => { st.plus[s] = 1; badges(); garde(); }, { once: true });
   dit(s ? 'Tu veux une histoire en plus sur cette notion ? Ouvre « Pour aller plus loin ».' : 'Revoir ses erreurs, c’est le meilleur entraînement.');
 }
@@ -524,6 +535,7 @@ actions.parent = () => {
   <p>${Math.round(st.temps / 60)} min d’exercice sur ${pl(st.jours.length, 'jour')}. ${pl(n, 'réponse')} en entraînement. ${h ? `<b>${pl(h, 'réponse')} au hasard</b>, non ${h > 1 ? 'comptées' : 'comptée'} dans le niveau (fausse et plus rapide que le temps de lecture).` : 'Aucune réponse au hasard repérée.'}</p><p>${pl(st.parties || 0, 'partie sérieuse', 'parties sérieuses')} de mini-jeux. Les notions marquées « estimation » viennent du test seul : elles se corrigent pendant le jeu.</p>${memoire ? '' : '<p><b>Attention :</b> cet appareil bloque la mémoire du navigateur. La progression sera perdue à la fermeture. Copiez la sauvegarde ci-dessous.</p>'}
   <div class="rang">${btn('Retour au jeu', 'retour', 'gros')}${btn('Copier le bilan', 'copb', 'doux')}</div></section>
   ${ET.parent()}
+  ${RT.parent()}
   <section class="carte"><h2>Questions en attente</h2>${st.quest.length ? st.quest.map((k, i) => `<div style="border-top:1px solid #ddd3f0;padding:12px 0"><p><b>${esc(SK[k.s]?.titre || '')}</b>, ${dateFr(k.j)}<br>${esc(k.t)}${k.q ? `<br><small>Exercice : ${esc(k.q)}</small>` : ''}</p><textarea id="rp${i}" aria-label="Votre réponse" placeholder="Votre réponse, affichée ensuite par Léo">${esc(k.rep || '')}</textarea><div class="rang" style="margin-top:8px">${btn('Enregistrer la réponse', `rep:${i}`, 'doux')}${btn('Copier la question', `copq:${i}`, 'doux')}${btn('Supprimer', `supq:${i}`, 'lien')}</div></div>`).join('') : '<p>Aucune question pour le moment.</p>'}</section>
   ${Object.values(st.textes || {}).some(Boolean) ? `<section class="carte"><h2>Ses textes</h2>${Object.entries(st.textes).filter(x => x[1]).map(([i, t]) => `<p><b>Épisode ${+i + 1}.</b> <span style="white-space:pre-wrap">${esc(t)}</span></p>`).join('')}</section>` : ''}
   <section class="carte"><h2>Objectif de mi-année</h2><p>Notions visées pour un élève de 6e à la fin du premier semestre. C’est une proposition : les programmes sont annuels et chaque professeur choisit son ordre.</p>${P().matieres.map(m => { const L = vise(m.id), n = L.filter(acquis).length, dur = m.skills.filter(s => lis(m.id + '.' + s.id).dur).map(s => s.titre); return `<div class="ligne"><span>${m.nom}</span><span class="barre" role="img" aria-label="${n} sur ${L.length}"><i style="width:${n / L.length * 100}%"></i></span><span>${n} sur ${L.length}${dur.length ? ` · a bloqué sur : ${dur.join(', ')}` : ''}</span></div>`; }).join('')}<div class="rang">${P().matieres.filter(m => !testFait(m.id)).map(m => btn(`Test complet de ${m.nom.toLowerCase()} (facultatif)`, `test:${m.id}`, 'doux')).join('')}</div></section>
@@ -564,6 +576,7 @@ ET = ETOILES({ jour, st: () => st, btn, pl, montre, dit, actions, garde, crocs, 
 MO = MONSTRE({ $, btn, pl, montre, dit, actions, st: () => st, garde, jour, crocs, fond, lance: s => lance(s), existe: c => !!SK[c] && !calme(c), titre: c => SK[c].titre, matiere: c => MAT(c.split('.')[0]).nom, melange: l => hasard(graine()).melange(l), avatar: () => BQ.svg(), annonce: () => DF.annonce() + GR.ligne() });
 BM = BOITE({ btn, pl, montre, dit, actions, st: () => st, garde, jour, crocs, fond, tetiere, fait: () => SE.fait(jour()), minutes: () => Math.max(1, Math.ceil((SE.but() - SE.sec()) / 60)), objet: id => DESSIN(id), melange: l => hasard(graine()).melange(l) });
 JX = JEUX({ trophees: () => DF.annonce() + GR.ligne(), entete, $, vue, btn, montre, dit, actions, pl, st: () => st, garde, depart, graine, note: noteJeu, permis, difficile, alea: Math.random, badges, releve, crocs, mission: (...a) => AR.mission(...a), jauge: () => AR.jauge(), accueil: () => accueil(), indice: c => SK[c].indice, titre: c => SK[c].titre, moi: () => BQ.moi(), visage: () => BQ.visage() });
+RT = RATTRAPAGE({ btn, montre, dit, actions, pl, st: () => st, lundi, crocs, weekend: () => DF.weekend(), existe: c => !!SK[c] && !calme(c), titre: c => SK[c].titre, matiere: c => MAT(c.split('.')[0]).nom, lecon: c => !!SK[c].lecon, lance: s => lance(s), calme: () => { JX.stop(); AR.stop(); sess = null; fond(''); }, accueil: () => accueil() });
 TR = TRANSFERT({ $, btn, montre, dit, actions, pl, fr, st: () => st, copie, encode, lisCode, charge: remplace, accueil: () => accueil() });
 BQ = BOUTIQUE({ transfert: () => TR.premier(), stade: () => GR.stade(), quete: () => QT, etape: (...a) => GR.etape(...a), cle: CLE, $, vue, btn, montre, dit, actions, st: () => st, garde, occupe, calme: () => { JX.stop(); AR.stop(); }, accueil: () => accueil() });
 AR = ARCADE({ moi: () => BQ.moi(), compte: s => SE.ajoute(s), $, vue, btn, montre, dit, actions, pl, st: () => st, garde, occupe, accueil: () => accueil(), matieres: () => P().matieres, travaille: () => !AR?.partie && (occupe() || !!$('[data-a^="lecon"],[data-a^="finlecon"],.py')) });
