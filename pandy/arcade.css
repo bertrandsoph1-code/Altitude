@@ -31,3 +31,6 @@
 @media(max-width:480px){.arc-choix{grid-template-columns:1fr}.arc .arc-choix button{display:grid;grid-template-columns:64px 1fr;text-align:left;gap:0 12px}.arc-choix svg{grid-row:1/3;width:64px}}
 /* Salle : 4 jeux sur une ligne en paysage, 2 par ligne en portrait */
 .missions.salle{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:900px){.missions.salle{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Reprise d'une partie gardée */
+.arc-ou{display:inline-block;padding:6px 14px;background:#ffd21f;border:3px solid #120d24;font-weight:600}
+.missions small.suite{color:#0a7a4c;font-weight:600}

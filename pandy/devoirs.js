@@ -24,7 +24,19 @@ const DEVOIRS = (() => {
   function date(d) { if (!d.pour) { d.etapes.forEach(e => { delete e.j; }); return; } const L = d.etapes.filter(e => !e.fait), n = Math.max(0, ecart(jour(), d.pour) - 1); L.forEach((e, i) => { e.j = plus(jour(), L.length < 2 ? 0 : L.length > n ? Math.floor(i * (n + 1) / L.length) : Math.round(i * n / (L.length - 1))); }); }
   const NOME = (d, e) => ({ prepare: 'Lire et repérer les pièges', dicte: e.n ? 'Refaire la dictée, pour de bon' : 'Première dictée', decouvre: 'Écouter et comprendre', strophe: `Apprendre la strophe ${e.n + 1}`, relie: `Enchaîner les strophes 1 à ${e.n + 1}`, recite: e.n ? 'Répétition générale, avec le ton' : 'Réciter devant un adulte' })[e.k];
   const DUREE = { prepare: 5, dicte: 12, decouvre: 7, strophe: 9, relie: 8, recite: 5 }, suivante = d => d.etapes.find(e => !e.fait), retard = e => e.j && e.j < jour(), dujour = e => !e.j || e.j <= jour();
-  function fini(d, e) { e.fait = jour(); d.etapes.filter(x => !x.fait && x.j && x.j < jour()).forEach(() => {}); garde(); }
+  /* Bonus du plan tenu : toutes les étapes faites avant la date, sur deux jours au moins. Une seule fois par texte (les premiers mots suffisent à le reconnaître) et un seul par jour : supprimer puis recréer un devoir ne rapporte rien. */
+  const PRIME = { crocs: 100, mots: 25, jours: 2 }, cleTexte = d => DVL.tokens(d.texte).filter(x => x.mot).slice(0, 12).map(x => x.t.toLowerCase().replace(/[^a-zà-ÿœæ]/g, '')).join(' ');
+  function primable(d) { // ce bonus est-il encore possible ?
+    if (!d.pour || d.prime || jour() >= d.pour || P.primes?.[cleTexte(d)] || DVL.mots(d.texte) < PRIME.mots) return false;
+    const faits = new Set(d.etapes.filter(x => x.fait).map(x => x.fait)); return faits.size + (suivante(d) ? ecart(jour(), d.pour) - (faits.has(jour()) ? 1 : 0) : 0) >= PRIME.jours;
+  }
+  let bonus = 0;
+  function fini(d, e) {
+    const neuf = !e.fait; e.fait = jour(); bonus = 0; P.primes ||= {};
+    if (neuf && !suivante(d) && primable(d) && !Object.values(P.primes).includes(jour())) { d.prime = P.primes[cleTexte(d)] = jour(); bonus = O.prime?.(PRIME.crocs) || 0; }
+    garde(); if (neuf) O.etape?.(d);
+  }
+  const ditBonus = () => bonus ? `<p class="dv-gain dv-prime">Plan tenu : +${bonus} Crocs de bonus !</p>` : '';
 
   /* ---------- Accueil ---------- */
   const aRevoir = () => Object.values(P.mots).filter(m => m.due && m.due <= jour());
@@ -72,7 +84,7 @@ const DEVOIRS = (() => {
   function devoir(id, sup) {
     const d = D(id); if (!d) return accueil(); const e = suivante(d), x = pret(d), der = d.essais.slice(-4);
     page(esc(d.titre), `<section class="carte"><p class="dv-type">${d.type === 'poesie' ? 'Poésie' : 'Dictée'}${d.pour ? `<b>Pour ${quand(d.pour)}</b>` : ''}</p>${d.auteur ? `<p class="note">${esc(d.auteur)}</p>` : ''}
-    <ol class="dv-plan">${d.etapes.map(y => `<li class="${y.fait ? 'ok' : y === e ? 'ici' : ''}"><i>${y.fait ? '✓' : ''}</i><b>${NOME(d, y)}</b><span>${y.fait ? 'fait' : y.j ? (retard(y) ? 'à rattraper' : quand(y.j)) : ''}</span></li>`).join('')}</ol>
+    <ol class="dv-plan">${d.etapes.map(y => `<li class="${y.fait ? 'ok' : y === e ? 'ici' : ''}"><i>${y.fait ? '✓' : ''}</i><b>${NOME(d, y)}</b><span>${y.fait ? 'fait' : y.j ? (retard(y) ? 'à rattraper' : quand(y.j)) : ''}</span></li>`).join('')}</ol>${d.prime ? '<p class="note"><b>Plan tenu, bonus gagné.</b></p>' : e && primable(d) ? `<p class="note dv-promis"><b>${PRIME.crocs} Crocs de bonus</b> si toutes les étapes sont faites avant ${ecart(jour(), d.pour) > 1 ? 'le ' : ''}${quand(d.pour)}, sur deux jours au moins.</p>` : e && !d.pour && !d.pret ? '<p class="note">Ajoute la date : tu auras un plan jour par jour, et un bonus à gagner.</p>' : ''}
     <div class="rang">${e ? btn(P.cours?.id === id ? 'Reprendre ma dictée' : NOME(d, e), (P.cours?.id === id ? 'reprend:' : 'etape:') + id, 'gros') : ''}${d.type === 'poesie' ? btn('L’écrire de mémoire', 'parcoeur:' + id) : btn('Refaire la dictée', 'refaire:' + id)}</div></section>
     ${der.length ? `<section class="carte"><h2>Mes progrès</h2><div class="dv-barres">${der.map(y => `<div><span>${de(y.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</span><i style="width:${Math.max(4, y.ok / y.tot * 100)}%"></i><b>${y.ok} mots justes sur ${y.tot}</b></div>`).join('')}</div></section>` : ''}
     <section class="carte"><div class="rang dv-petit">${btn('Corriger le texte ou la date', 'modifie:' + id, 'lien')}${sup ? btn('Oui, supprimer ce devoir', 'supok:' + id) : btn('Supprimer', 'sup:' + id, 'lien')}</div></section>`);
@@ -82,7 +94,7 @@ const DEVOIRS = (() => {
   const enchaine = (L, fin) => { F = { L, i: -1, fin }; suite(); }, suite = () => { if (!F) return accueil(); F.i++; F.i < F.L.length ? F.L[F.i]() : F.fin(); };
   const barre = () => F ? `<div class="jauge dv-j"><i style="width:${Math.round((F.i + 1) / (F.L.length + 1) * 100)}%"></i></div>` : '';
   const ecran = (d, t, h) => page(t, `<section class="carte">${barre()}${h}</section>`, 'devoir:' + d.id);
-  const bravo = (d, e, t, cr) => { const neuf = !e.fait; fini(d, e); const s = suivante(d); page('Étape terminée', `<section class="carte">${bulle(t, 'content')}${neuf && cr ? `<p class="dv-gain">+${O.gagne(cr, NOME(d, e))} Crocs</p>` : ''}<p>${s ? `La suite : <b>${NOME(d, s)}</b>${s.j ? ', ' + quand(s.j) : ''}.` : 'Tu as fait toutes les étapes. Tu es prêt !'}</p><div class="rang">${btn('Mes devoirs', 'accueil', 'gros')}${s && dujour(s) ? btn('Continuer', 'etape:' + d.id) : ''}</div></section>`); };
+  const bravo = (d, e, t, cr) => { const neuf = !e.fait; fini(d, e); const s = suivante(d); page('Étape terminée', `<section class="carte">${bulle(t, 'content')}${neuf && cr ? `<p class="dv-gain">+${O.gagne(cr, NOME(d, e))} Crocs</p>` : ''}<p>${s ? `La suite : <b>${NOME(d, s)}</b>${s.j ? ', ' + quand(s.j) : ''}.` : 'Tu as fait toutes les étapes. Tu es prêt !'}</p>${ditBonus()}<div class="rang">${btn('Mes devoirs', 'accueil', 'gros')}${s && dujour(s) ? btn('Continuer', 'etape:' + d.id) : ''}</div></section>`); };
   const sansVoix = 'Je n’arrive pas à parler sur cet appareil. Monte le son et touche encore le haut-parleur. Si ça ne marche toujours pas, un adulte peut ajouter une voix française : Réglages, Accessibilité, Contenu énoncé, Voix, Français.';
   const parle = (L, o = {}) => VOIX.dis(L, { ...o, fin: ok => { if (!ok) { const z = $('.dv-dit div'); if (z) z.innerHTML = sansVoix; } o.fin?.(ok); } });
 
@@ -160,7 +172,7 @@ const DEVOIRS = (() => {
     d.essais.push({ d: jour(), ok: X.justes, tot: X.total, faux: X.nb, seul }); d.essais = d.essais.slice(-12); const refaire = DVL.aRefaire(X, p); refaire.forEach(m => { P.mots[DVL.bas(m.t)] = { ...m, n: 0, due: plus(jour(), 2) }; });
     const neuf = serieux && d.gain !== jour(), cr = neuf ? 15 + Math.min(5, seul) * 3 : 0; if (neuf) d.gain = jour(); if (e && serieux) { const pr = d.etapes.find(x => x.k === 'prepare' && !x.fait); if (pr) pr.fait = jour(); fini(d, e); } P.cours = null; garde(); let fin = 0; const h = X.ops.map(o => { const a = o.m.map((m, i) => (i && !/['’]$/.test(o.m[i - 1].t) ? ' ' : '') + m.t).join(''), b = o.e.map(x => x.t).join(' '), m0 = o.m[0], colle = !m0 || (m0.s === fin && fin), nl = m0 && /\n/.test(d.texte.slice(fin, m0.s)) && (c.pc || /\n\s*[–—-]/.test(d.texte.slice(fin, m0.s + 1))); if (m0) fin = o.m[o.m.length - 1].f; return (nl ? '<br>' : colle ? '' : ' ') + (o.k ? `<span class="dv-cor">${b ? `<s>${esc(b)}</s> ` : ''}${a ? `<b>${esc(a)}</b>` : ''}</span>` : esc(a)); }).join('');
     const dit = !X.nb ? '<b>Zéro faute !</b> Texte parfait.' : !serieux ? '<b>Ce texte est encore trop difficile, et c’est normal.</b> Regarde les pièges, apprends quelques mots, et recommence demain.' : av && av.tot === X.total && av.ok < X.justes ? `<b>${pl(X.justes - av.ok, 'mot juste', 'mots justes')} de plus que la dernière fois.</b> Ton travail se voit.` : seul > 0 ? `<b>Tu as corrigé ${pl(seul, 'faute')} toi-même.</b> C’est ça, savoir se relire.` : (c.pc ? '<b>Tu l’as écrit de mémoire.</b>' : '<b>Dictée terminée.</b>') + ' Regarde chaque erreur : c’est là que tu progresses.';
-    page('La correction', `<section class="carte">${bulle(dit, X.nb > X.total * .4 ? 'calme' : 'content')}<p class="dv-score"><b>${X.justes}</b> mots justes sur ${X.total}</p>${cr ? `<p class="dv-gain">+${O.gagne(cr, 'Dictée')} Crocs</p>` : ''}<p class="dv-texte">${h}</p></section>
+    page('La correction', `<section class="carte">${bulle(dit, X.nb > X.total * .4 ? 'calme' : 'content')}<p class="dv-score"><b>${X.justes}</b> mots justes sur ${X.total}</p>${cr ? `<p class="dv-gain">+${O.gagne(cr, 'Dictée')} Crocs</p>` : ''}${e && serieux ? ditBonus() : ''}<p class="dv-texte">${h}</p></section>
     ${X.nb ? `<section class="carte"><h2>Pourquoi ?</h2><ul class="dv-pq">${X.faux.slice(0, 30).map(o => `<li><small>${DVL.NOM[o.k]}</small><b>${esc(o.m.map(m => m.t).join(' ').replace(/’ /g, '’') || o.e[0].t)}</b><span>${esc(DVL.explique(o, X.M, p.notes))}</span></li>`).join('')}</ul></section>` : ''}<section class="carte"><div class="rang">${refaire.length ? btn(`Apprendre ${pl(Math.min(8, refaire.length), 'mot')}`, 'apprend', 'gros') : ''}${btn('Mes devoirs', 'accueil', refaire.length ? 'doux' : 'gros')}</div></section>`); F = { d, refaire: refaire.slice(0, 8) };
   }
   function surPapier(d) { const M = DVL.tokens(d.texte); let S = new Set(), fin = 0; page('Corrige ta feuille', `<section class="carte">${bulle('<b>Compare avec ta feuille, mot par mot.</b> Touche ici chaque mot que tu as mal écrit. Un adulte vérifie avec toi.')}<p class="dv-texte dv-tap">${M.map((m, i) => { const a = esc(d.texte.slice(fin, m.s)).replace(/\n/g, '<br>'); fin = m.f; return a + (m.mot ? `<button type="button" data-d="rate:${i}">${esc(m.t)}</button>` : esc(m.t)); }).join('')}</p><div class="rang">${btn('Adulte : c’est vérifié', 'papok', 'gros')}</div></section>`, 'pause'); F = { d, rate: (i, b) => { S.has(i) ? S.delete(i) : S.add(i); b.classList.toggle('dv-hes', S.has(i)); }, papok: () => { let t = '', f = 0; M.forEach((m, i) => { t += d.texte.slice(f, m.s) + (S.has(i) ? '' : m.t); f = m.f; }); const c = P.cours; c.v = t; c.avant = 0; corrige(); } }; }
@@ -189,11 +201,13 @@ const DEVOIRS = (() => {
   };
   function clic(e) { const b = e.target.closest('[data-d]'); if (!b || b.disabled || !R.contains(b)) return; const s = b.dataset.d, i = s.indexOf(':'), a = i < 0 ? s : s.slice(0, i), x = i < 0 ? [''] : a === 'pret' ? s.slice(i + 1).split(':') : [s.slice(i + 1)]; A[a]?.(...x, b); if (champ) $('.dv-zone')?.focus({ preventScroll: true }); }
   function ouvre(racine, o) {
-    if (R) { R.removeEventListener('click', clic); R.removeEventListener('change', change); } R = racine; O = { gagne: n => n, garde() {}, dessin: () => '', base: 'ocr/', ...o }; P = O.prog; P.devoirs ||= []; P.mots ||= {}; P.reg ||= { vit: .8, nom: '' }; P.cours ||= null; VOIX.regle({ nom: P.reg.nom }); R.addEventListener('click', clic); R.addEventListener('change', change); t0 = Date.now(); accueil();
+    if (R) { R.removeEventListener('click', clic); R.removeEventListener('change', change); } R = racine; O = { gagne: n => n, garde() {}, dessin: () => '', base: 'ocr/', ...o }; P = O.prog; P.devoirs ||= []; P.mots ||= {}; P.reg ||= { vit: .8, nom: '' }; P.cours ||= null; VOIX.regle({ nom: P.reg.nom }); R.addEventListener('click', clic); R.addEventListener('change', change); t0 = Date.now(); accueil(); if (O.aller && D(O.aller)) P.cours?.id === O.aller ? A.reprend() : A.etape(O.aller);
   }
   function change(e) { if (e.target.id === 'dv-cam' || e.target.id === 'dv-alb') photo(e.target.files[0]); if (e.target.id === 'dv-nom') { P.reg.nom = e.target.value; VOIX.regle({ nom: P.reg.nom }); garde(); } }
   /* Pour l'accueil du jeu : ce qu'il y a à faire aujourd'hui. */
   const aFaire = p => (p?.devoirs || []).filter(d => { const e = suivante(d); return e && dujour(e) && !(d.pour && d.pour < jour()); }).length;
+  /* Le devoir daté qui a une étape prévue aujourd'hui, le plus pressé d'abord : le jeu le propose en première mission. */
+  const premier = p => { const d = (p?.devoirs || []).filter(x => { const e = suivante(x); return e && e.j && e.j <= jour() && x.pour >= jour(); }).sort((a, b) => a.pour < b.pour ? -1 : 1)[0]; if (!d) return null; const e = suivante(d); return { id: d.id, type: d.type === 'poesie' ? 'Poésie' : 'Dictée', nom: p.cours?.id === d.id ? 'Finir ma dictée' : NOME(d, e), min: DUREE[e.k] }; };
   const cree = b => { const d = { ...b, id: 'd' + Date.now().toString(36), cree: jour(), essais: [], dur: {} }; d.etapes = etapes(d); date(d); return d; };
-  return { ouvre, cree, ferme: () => { if (R) quitteTout(); }, aFaire };
+  return { ouvre, cree, ferme: () => { if (R) quitteTout(); }, aFaire, premier, essai: fini };
 })();

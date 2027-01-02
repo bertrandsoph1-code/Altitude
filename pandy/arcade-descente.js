@@ -16,7 +16,8 @@ ARC.jeu('descente', {
     [['Descends # mètres sans tomber', 'sansChute', 900], ['Réussis # doubles saltos', 'double', 3, 1], ['Franchis # crevasses', 'crevasses', 8, 1]],
     [['Marque # points', 'points', 12000], ['Descends # mètres', 'metres', 1500], ['Atteins le multiplicateur ×#', 'multi', 8]]
   ],
-  cree(E) {
+  resume: g => `${Math.floor(Math.max(0, g.J.x / 10))} mètres`,
+  cree(E, garde) {
     const { x, al, borne, mel, ENCRE, SON } = E, PAS = 12, G = 1500, SAUT = 700;
     const CIELS = [['#3aa0e8', '#c8efff', '#fff3b8', '#8fb6e0', '#6f97cc', '#ffffff', '#cfe6fb', '#9cc4ea', '#0b8f5a'], ['#5a2d82', '#ff9a56', '#ffe08a', '#8a4a86', '#6a3674', '#ffe9dc', '#f5b7a6', '#c77b8e', '#3c5a4a'], ['#0b1236', '#2b5a86', '#e8f4ff', '#2b3a7a', '#1d2a60', '#c9dcff', '#8ca8e6', '#5a76c0', '#1b5a5c'], ['#2a0f2e', '#e0502f', '#ffd21f', '#5a2338', '#3d1730', '#e9dbe0', '#b894a4', '#7f5a72', '#4a2436'], ['#0a5a7a', '#8ff0e6', '#ffffff', '#3fa0b8', '#2a7f9e', '#f2ffff', '#a8eef0', '#5cc8dc', '#5cc8ee']];
     const dispo = CIELS.slice(0, Math.min(5, 1 + Math.floor((E.d.niv - 1) / 2))); // un décor de plus tous les deux niveaux
@@ -116,7 +117,7 @@ ARC.jeu('descente', {
       /* Écharpe, planche, personnage */
       const ca = Math.cos(J.a), sa = Math.sin(J.a), cou = [J.x - 4 * ca + 56 * sa, J.y - 4 * sa - 56 * ca]; if (dt) { echarpe[0] = cou; for (let i = 1; i < echarpe.length; i++) { const p = echarpe[i], a = echarpe[i - 1]; p[0] -= (60 + J.vx * .1) * dt; p[1] += (30 * Math.sin(E.t * 12 - i) + 20) * dt; const dx = p[0] - a[0], dy = p[1] - a[1], l = Math.hypot(dx, dy) || 1, M = 8 + Math.min(4, multi * .5); p[0] = a[0] + dx / l * M; p[1] = a[1] + dy / l * M; } }
       for (const [w, col] of [[16, ENCRE], [9, J.turbo > 0 ? '#ffd21f' : multi > 2 ? '#ff8b3d' : '#e0233f']]) { x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); echarpe.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.stroke(); }
-      if (!(J.abri > 0 && !J.chute && Math.floor(E.t * 14) % 2) && !(J.mort && J.y > sol(J.x) + 300)) {
+      if (!(J.abri > 0 && !J.chute && E.vivant() && Math.floor(E.t * 14) % 2) && !(J.mort && J.y > sol(J.x) + 300)) {
         x.save(); x.translate(J.x, J.y); x.rotate(J.a + (J.chute > 0 ? Math.sin(E.t * 30) * .35 : 0)); if (J.turbo > 0) { const q = 1 + .12 * Math.sin(E.t * 30); x.fillStyle = '#ff8b3d88'; x.beginPath(); x.moveTo(46 * q, -38); x.quadraticCurveTo(10, -104 * q, -120 * q, -36); x.quadraticCurveTo(10, 26 * q, 46 * q, -38); x.fill(); x.fillStyle = '#ffd21f99'; x.beginPath(); x.moveTo(38, -38); x.quadraticCurveTo(6, -84, -74 * q, -38); x.quadraticCurveTo(6, 8, 38, -38); x.fill(); }
         x.scale(1 + J.squash * .5, 1 - J.squash); x.strokeStyle = ENCRE; x.lineWidth = 17; x.beginPath(); x.moveTo(-36, -10); x.quadraticCurveTo(-30, -4, -24, -4); x.lineTo(26, -4); x.quadraticCurveTo(34, -4, 42, -13); x.stroke(); x.strokeStyle = J.turbo > 0 ? '#ffd21f' : '#19c58a'; x.lineWidth = 9; x.stroke(); const im = E.h.image; if (im && (im.complete ?? true) && (im.naturalWidth ?? im.width)) { const h = 92, w = h * (im.naturalWidth || im.width) / (im.naturalHeight || im.height); x.drawImage(im, -w / 2, -h - 2, w, h); } x.restore(); }
       for (const a of arbres) if (a.d && a.x > g0 && a.x < g1 && !trou(a.x) && Math.abs(a.x - J.x) > 160) { /* rien devant le joueur */ sapinD({ ...a, s: a.s * .6 }, c(8)); }
@@ -129,6 +130,9 @@ ARC.jeu('descente', {
       const jw = Math.min(220, W * .36), v = J.turbo > 0 ? J.turbo / 4 : jauge / 30; x.fillStyle = ENCRE; x.fillRect(14, by - 14, jw + 8, 26); x.fillStyle = '#33406b'; x.fillRect(18, by - 10, jw, 18); x.fillStyle = J.turbo > 0 ? '#ff8b3d' : '#8fe3ff'; x.fillRect(18, by - 10, jw * v, 18); ecr('Turbo', 26, by + 6, 'left', '#fff', 17);
       if (ecart < 330) { x.globalAlpha = borne((330 - ecart) / 90, 0, 1) * (.75 + .25 * Math.sin(E.t * 10)); ecr('Avalanche !', W / 2, H * .3, 'center', '#ff6b7f', 34); x.globalAlpha = 1; }
     }
-    return { J, pas, peins, bas: () => { J.tenu = true; saute(); }, haut: () => { J.tenu = false; }, relache: () => { J.tenu = false; }, touche: (k, b) => { if (k !== ' ' && k !== 'ArrowUp') return; J.tenu = b; if (b) saute(); }, bilan: d => { d.dist = Math.max(d.dist || 0, Math.floor(J.x / 10)); }, etat: () => ({ ecart, multi, roches, trous, cordes, sol, pente, jauge }) };
+    /* Partie gardée : la piste, les objets et le glisseur. À la reprise, 2 s d'abri et un peu d'avance sur l'avalanche. */
+    const photo = () => ({ J: { ...J, corde: J.corde ? cordes.indexOf(J.corde) : -1, tenu: false }, T, trous, roches, cristaux: cristaux.filter(c => !c.p), cordes, arbres, v: { T0, fin, yf, phases, ecart, multi, tMulti, serie, tSerie, jauge, zoom, camX, camY, vMoy, der } });
+    if (garde) { ({ T, trous, roches, cristaux, cordes, arbres } = garde); ({ T0, fin, yf, phases, ecart, multi, tMulti, serie, tSerie, jauge, zoom, camX, camY, vMoy, der } = garde.v); Object.assign(J, garde.J, { corde: cordes[garde.J.corde] || null, tenu: false }); J.abri = Math.max(2, J.abri); ecart = Math.max(ecart, 260); echarpe = echarpe.map((_, i) => [J.x - i * 7, J.y - 60]); }
+    return { J, pas, peins, photo, bas: () => { J.tenu = true; saute(); }, haut: () => { J.tenu = false; }, relache: () => { J.tenu = false; }, touche: (k, b) => { if (k !== ' ' && k !== 'ArrowUp') return; J.tenu = b; if (b) saute(); }, bilan: d => { d.dist = Math.max(d.dist || 0, Math.floor(J.x / 10)); }, etat: () => ({ ecart, multi, roches, trous, cordes, sol, pente, jauge }) };
   }
 });

@@ -37,17 +37,29 @@ function ARCADE(A) {
     actif(); const s = attente; attente = 0; if (!serieux) return; A.compte(s); const e = exp(); e.m++; e.mat[mat] = (e.mat[mat] || 0) + 1; e.s += s; S().derMat = { ...S().derMat, [mat]: [Date.now(), nom] }; S().durees = [...S().durees || [], [nom, Math.round(s)]].slice(-30); A.garde(); credite();
   }
   function travail(ok) { actif(); const s = attente; attente = 0; if (ok) { A.compte(s); exp().s += s; A.garde(); credite(); } } // entraînement et révisions : du temps, pas une mission
+  function etape(mat) { const e = exp(); e.plan?.splice(e.m, 0, mat); e.m++; e.mat[mat] = (e.mat[mat] || 0) + 1; A.garde(); credite(); } // une étape de devoir vaut une mission, son temps est compté à part
   function temps2(s) { A.compte(s); exp().s += s; A.garde(); credite(); } // temps déjà mesuré ailleurs (devoirs)
   const jauge = () => { const r = reg(), e = exp(), L = manque(); if (!r.min) return ''; const p = Math.min(1, e.m / r.n), q = Math.min(1, e.s / (r.n * 240)), tot = Math.round(Math.min(p, q) * 100), rest = S().arcade || 0, neuf = nouveau; nouveau = 0;
     return `<div class="exped"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 6h40l4 22-4 30H10L6 28z" fill="#7b3fc4" stroke="${ENCRE}" stroke-width="4"/><path d="M16 14h28v18H16z" fill="#120d24"/><path d="M21 27h6v-6h6v-4h6" stroke="#19e0a0" stroke-width="4" fill="none"/><path d="M20 42h10M25 37v10" stroke="#fff" stroke-width="4"/><circle cx="41" cy="42" r="5" fill="#ffd21f"/></svg><div><b>${neuf > 0 ? `Expédition terminée : + ${duree(neuf)} d’arcade !` : neuf < 0 ? 'Expédition terminée ! Ta réserve est déjà pleine.' : 'Expédition vers l’arcade'}</b><div class="jauge"><i style="width:${neuf ? 100 : tot}%"></i></div><span>${neuf ? 'Une nouvelle expédition commence.' : `Encore : ${L.join(', ')}.`}${rest > 0 ? ` En réserve : ${duree(rest)}${rest >= plafond() ? ', c’est le maximum' : ''}. Joue quand tu veux.` : ''}</span></div>${rest > 0 ? btn('Entrer', 'arcade', 'gros') : ''}</div>`; };
   const duree = s => s >= 60 ? `${Math.floor(s / 60)} min ${String(Math.floor(s % 60)).padStart(2, '0')}` : `${Math.ceil(s)} s`;
 
+  /* Partie en cours, gardée sur l'appareil tant que l'enfant n'a pas perdu. Une clé par jeu, hors de la sauvegarde (le code resterait trop long). Le jeton évite de rendre une partie d'avant à un jeu effacé ou remplacé. */
+  const court = (k, v) => typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1e3) / 1e3 : v, cleP = id => A.cle + '.partie.' + id, jeton = () => { const a = S().arc = S().arc || {}; return a.jeton = a.jeton || Math.random().toString(36).slice(2, 10); };
+  const PARTIE = {
+    lit: id => { try { const p = JSON.parse(localStorage.getItem(cleP(id))); return p && p.jeton === S().arc?.jeton ? p : null; } catch { return null; } },
+    ecrit: (id, o) => { localStorage.setItem(cleP(id), JSON.stringify({ ...o, jeton: jeton() }, court)); },
+    efface: id => { try { localStorage.removeItem(cleP(id)); } catch { /* pas de mémoire */ } }
+  };
+  const score = id => { const p = PARTIE.lit(id); return p ? `<small class="suite">Partie gardée : ${ARC.nb(Math.floor(ARC.JEUX[id] ? p.e.score : p.score))} points</small>` : ''; };
+  const sauve = () => { if (G?.photo && !G.fin && !G.perdu) try { PARTIE.ecrit(G.id, { v: 1, score: G.score, g: G.photo() }); } catch { /* mémoire pleine : la partie continue sans être gardée */ } };
+  const quitteApp = () => { if (G) { sauve(); A.garde(); } }; document.addEventListener('visibilitychange', () => { if (document.hidden) quitteApp(); }); addEventListener('pagehide', quitteApp);
+
   actions.arcade = () => {
     const s = S(); if (A.occupe()) return; stop(); credite(); if (!(s.arcade > 0) || !reg().min) { A.accueil(); return dit(`La salle d’arcade s’ouvre après ton expédition. Encore : ${manque().join(', ')}.`); }
     const rec = s.recArc || {};
-    montre(`<div class="cap"><div><h1>Salle d’arcade</h1><p>Il te reste <b>${duree(s.arcade)}</b>. Le temps ne descend que pendant une partie.</p></div></div><div class="missions salle">${Object.entries(ARC.JEUX).map(([id, J]) => { const d = s.arc?.[id]; return `<button data-a="borne:${id}">${J.art(A.moi())}<b>${J.nom}</b><span>${J.court}</span><small>Niveau ${d?.niv || 1}${d?.rec ? `, record ${ARC.nb(d.rec)}` : ''}</small></button>`; }).join('')}
-    <button data-a="borne:serpent"><svg viewBox="0 0 300 150" aria-hidden="true"><path d="M0 0H300V150H0z" fill="#17204d"/>${[...Array(24).keys()].reverse().map(i => { const K = SERPENTS[s.serpent] || SERPENTS.vert; return `<circle cx="${226 - i * 8}" cy="${78 + Math.sin(i * .5) * 30}" r="${i ? 15 : 19}" fill="${i ? K[2][i % K[2].length] : K[3]}" stroke="${ENCRE}" stroke-width="4"/>`; }).join('')}<circle cx="232" cy="72" r="6" fill="#fff"/><circle cx="234" cy="86" r="6" fill="#fff"/><circle cx="270" cy="70" r="9" fill="#ffd21f"/><circle cx="60" cy="26" r="7" fill="#e0233f"/></svg><b>Serpents des neiges</b><span>Mange, grandis, et fais trébucher les autres serpents contre toi.</span><small>${rec.serpent ? `Record ${rec.serpent}` : 'Contre 6 serpents'}</small></button>
-    <button data-a="borne:blocs"><svg viewBox="0 0 300 150" aria-hidden="true"><path d="M0 0H300V150H0z" fill="#33406b"/>${[[2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [2, 2], [3, 2], [6, 2], [6, 1], [4, 0], [4, 1]].map(([x, y], i) => `<rect x="${x * 34 + 2}" y="${y * 34 + 8}" width="33" height="33" fill="${(BLOCS[s.bloc] || BLOCS.pierre)[2][i % 5]}" stroke="${ENCRE}" stroke-width="4"/>`).join('')}</svg><b>Murs de glacier</b><span>Pose les blocs. Une ligne ou une colonne pleine disparaît.</span><small>${rec.blocs ? `Record ${rec.blocs}` : 'Réflexion et sang-froid'}</small></button></div>
+    montre(`<div class="cap"><div><h1>Salle d’arcade</h1><p>Il te reste <b>${duree(s.arcade)}</b>. Le temps ne descend que pendant une partie.</p></div></div><div class="missions salle">${Object.entries(ARC.JEUX).map(([id, J]) => { const d = s.arc?.[id]; return `<button data-a="borne:${id}">${J.art(A.moi())}<b>${J.nom}</b><span>${J.court}</span><small>Niveau ${d?.niv || 1}${d?.rec ? `, record ${ARC.nb(d.rec)}` : ''}</small>${score(id)}</button>`; }).join('')}
+    <button data-a="borne:serpent"><svg viewBox="0 0 300 150" aria-hidden="true"><path d="M0 0H300V150H0z" fill="#17204d"/>${[...Array(24).keys()].reverse().map(i => { const K = SERPENTS[s.serpent] || SERPENTS.vert; return `<circle cx="${226 - i * 8}" cy="${78 + Math.sin(i * .5) * 30}" r="${i ? 15 : 19}" fill="${i ? K[2][i % K[2].length] : K[3]}" stroke="${ENCRE}" stroke-width="4"/>`; }).join('')}<circle cx="232" cy="72" r="6" fill="#fff"/><circle cx="234" cy="86" r="6" fill="#fff"/><circle cx="270" cy="70" r="9" fill="#ffd21f"/><circle cx="60" cy="26" r="7" fill="#e0233f"/></svg><b>Serpents des neiges</b><span>Mange, grandis, et fais trébucher les autres serpents contre toi.</span><small>${rec.serpent ? `Record ${rec.serpent}` : 'Contre 6 serpents'}</small>${score('serpent')}</button>
+    <button data-a="borne:blocs"><svg viewBox="0 0 300 150" aria-hidden="true"><path d="M0 0H300V150H0z" fill="#33406b"/>${[[2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [2, 2], [3, 2], [6, 2], [6, 1], [4, 0], [4, 1]].map(([x, y], i) => `<rect x="${x * 34 + 2}" y="${y * 34 + 8}" width="33" height="33" fill="${(BLOCS[s.bloc] || BLOCS.pierre)[2][i % 5]}" stroke="${ENCRE}" stroke-width="4"/>`).join('')}</svg><b>Murs de glacier</b><span>Pose les blocs. Une ligne ou une colonne pleine disparaît.</span><small>${rec.blocs ? `Record ${rec.blocs}` : 'Réflexion et sang-froid'}</small>${score('blocs')}</button></div>
     <div class="cap">${btn('Changer d’apparence', 'perso:arcade')}${btn('Garder le reste pour plus tard', 'accueil')}</div>`);
     dit('Tu l’as bien mérité. Ici, rien à gagner, juste du plaisir.', '', 'content');
   };
@@ -59,34 +71,40 @@ function ARCADE(A) {
   }
   function grand(id) {
     const s = S(); let depuis = 0; s.arc = s.arc || {};
-    ARC.lance(id, { prog: s.arc, garde: () => A.garde(), son: s.son !== false, image: silhouette(), chrono: () => duree(s.arcade),
+    ARC.lance(id, { partie: PARTIE, prog: s.arc, garde: () => A.garde(), son: s.son !== false, image: silhouette(), chrono: () => duree(s.arcade),
       temps: ms => { s.arcade = Math.max(0, s.arcade - ms / 1000); depuis += ms; if (depuis > 3000) { depuis = 0; A.garde(); } return s.arcade > 0; },
       encore: () => { if (s.arcade > 15) return true; s.arcade = 0; A.garde(); return false; }, quitte: () => { A.garde(); A.accueil(); }, change: () => { A.garde(); if (s.arcade > 0) actions.arcade(); else A.accueil(); } });
   }
-  actions.borne = id => { if (!(S().arcade > 0) || !reg().min) return A.accueil(); stop(); if (ARC.JEUX[id]) return grand(id); G = { id, score: 0, t: performance.now(), sauve: 0 }; (id === 'serpent' ? serpent : blocs)(); };
+  actions.borne = id => { if (!(S().arcade > 0) || !reg().min) return A.accueil(); stop(); if (ARC.JEUX[id]) return grand(id); const p = PARTIE.lit(id); if (!p) return petit(id);
+    montre(`<div class="page"><section class="carte fin"><h1>Ta partie t’attend !</h1><p class="final">${p.score}</p><p>Elle reprend là où tu l’as laissée.</p><div class="rang">${btn('Reprendre ma partie', `reprise:${id}`, 'gros') + btn('Recommencer à zéro', `neuve:${id}`, 'doux') + btn('Changer de jeu', 'arcade', 'doux')}</div></section></div>`); dit('', '', 'content'); $('#pic').innerHTML = ''; };
+  function petit(id, p) { if (!(S().arcade > 0) || !reg().min) return A.accueil(); stop(); if (!p) PARTIE.efface(id); G = { id, score: p?.score || 0, t: performance.now(), sauve: 0, attend: p ? 2.4 : 0 }; try { (id === 'serpent' ? serpent : blocs)(p?.g); } catch (e) { if (!p) throw e; G.perdu = 1; petit(id); /* partie illisible : on repart à zéro */ } }
+  actions.reprise = id => petit(id, PARTIE.lit(id)); actions.neuve = id => { const p = PARTIE.lit(id), r = S().recArc = S().recArc || {}; if (p?.score > (r[id] || 0)) { r[id] = p.score; A.garde(); } petit(id); };
+  function trois(x, W, H, ms) { // 3, 2, 1 à la reprise : ni jeu ni temps
+    G.attend -= Math.min(ms, 50) / 1000; $('#sc').textContent = G.score; const t = Math.max(1, Math.ceil(G.attend / .8)), s = Math.min(W, H) * .32; x.font = `${s}px Bangers, Impact, sans-serif`; x.textAlign = 'center'; x.lineJoin = 'round'; x.lineWidth = s * .14; x.strokeStyle = '#120d24'; x.strokeText(t, W / 2, H * .34); x.fillStyle = '#ffd21f'; x.fillText(t, W / 2, H * .34);
+  }
   const cadre = (h, aide) => { montre(`<div class="jeu arcade"><div class="score"><span><b>Score</b><i id="sc">0</i></span><em id="chrono" role="timer"></em><span>${btn('Arrêter', 'finarcade', 'lien')}</span></div><div class="ecran">${h}</div><p class="note" style="color:#fff">${aide}</p></div>`); $('#pic').innerHTML = ''; };
   function temps(ms) { // faux quand le temps est écoulé
-    const s = S(); if (document.hidden) return true; s.arcade = Math.max(0, s.arcade - Math.min(ms, 500) / 1000); G.sauve += ms; if (G.sauve > 3000) { G.sauve = 0; A.garde(); }
+    const s = S(); if (document.hidden) return true; s.arcade = Math.max(0, s.arcade - Math.min(ms, 500) / 1000); G.sauve += ms; if (G.sauve > 2000) { G.sauve = 0; sauve(); A.garde(); }
     const c = $('#chrono'); if (c) { const t = duree(s.arcade) + (s.arcade <= 30 ? ', dernier effort !' : ''); if (c.textContent !== t) c.textContent = t; c.className = s.arcade <= 30 ? 'vite30' : ''; } return s.arcade > 0;
   }
   const pause = () => !!document.querySelector('#sortie[open]'); // question « Retour à l'accueil ? » affichée : le jeu et le temps s'arrêtent
-  function stop() { if (ARC.partie) { ARC.partie.ferme(); A.garde(); } if (G) { G.fin = true; G = null; A.garde(); } }
-  function fini(pourquoi) {
-    const { id, score } = G, s = S(), r = s.recArc = s.recArc || {}, rec = score > (r[id] || 0); if (rec) r[id] = score; stop(); const encore = s.arcade > 15; if (!encore) s.arcade = 0; A.garde();
-    montre(`<div class="page"><section class="carte fin"><h1>${encore ? pourquoi : 'Fin de l’arcade'}</h1><p class="final">${score}</p><p>${rec ? '<b>Nouveau record !</b>' : `Record à battre : ${r[id] || 0}.`}${encore ? ` Il te reste ${duree(s.arcade)}.` : ' La prochaine expédition rouvrira la salle.'}</p><div class="rang">${encore ? btn('Rejouer', `borne:${id}`, 'gros') + btn('Changer de jeu', 'arcade', 'doux') : ''}${btn('Retour', 'accueil', encore ? 'doux' : 'gros')}</div></section></div>`);
+  function stop() { if (ARC.partie) { ARC.partie.ferme(); A.garde(); } if (G) { sauve(); G.fin = true; G = null; A.garde(); } }
+  function fini(pourquoi, garde) {
+    if (!garde) { G.perdu = 1; PARTIE.efface(G.id); } const { id, score } = G, s = S(), r = s.recArc = s.recArc || {}, rec = score > (r[id] || 0); if (rec) r[id] = score; stop(); const encore = s.arcade > 15; if (!encore) s.arcade = 0; A.garde();
+    montre(`<div class="page"><section class="carte fin"><h1>${encore ? pourquoi : 'Fin de l’arcade'}</h1><p class="final">${score}</p><p>${rec ? '<b>Nouveau record !</b>' : `Record à battre : ${r[id] || 0}.`}${encore ? ` Il te reste ${duree(s.arcade)}.` : ` La prochaine expédition rouvrira la salle.${garde ? ' <b>Ta partie est gardée : tu la reprendras là où tu l’as laissée.</b>' : ''}`}${garde && encore ? ' <b>Ta partie est gardée.</b>' : ''}</p><div class="rang">${encore ? btn(garde ? 'Reprendre ma partie' : 'Rejouer', garde ? `reprise:${id}` : `borne:${id}`, 'gros') + btn('Changer de jeu', 'arcade', 'doux') : ''}${btn('Retour', 'accueil', encore ? 'doux' : 'gros')}</div></section></div>`);
     dit(encore ? 'Encore une ?' : 'Terminé pour cette fois. C’était une belle partie.', '', encore ? 'malin' : 'content');
   }
-  actions.finarcade = () => { if (G) fini('Partie arrêtée'); };
+  actions.finarcade = () => { if (G) fini('Partie gardée', true); };
   const toile = (w, h) => { const c = $('#toile'), k = Math.min(2, devicePixelRatio || 1); c.width = w * k; c.height = h * k; c.style.aspectRatio = `${w}/${h}`; const x = c.getContext('2d'); x.scale(k, k); return [c, x]; };
 
   /* ========== Serpents des neiges ========== */
-  function serpent() {
+  function serpent(garde) {
     cadre('<canvas id="toile" aria-label="Terrain des serpents"></canvas>', 'Glisse le doigt ou la souris pour guider ton serpent, ou utilise les flèches. Ta tête ne doit pas toucher un autre serpent.');
     const W = Math.min(820, $('.ecran').clientWidth), H = Math.max(300, Math.min(innerHeight * .62, W)), [c, x] = toile(W, H), M = 1250, g = G, al = Math.random, touches = {};
     const neuf = (moi, k) => { const sx = 150 + al() * (M - 300), sy = 150 + al() * (M - 300), a = al() * 6.28, n = moi ? 24 : 20 + Math.floor(al() * 40), K = Object.keys(SERPENTS); return { moi, x: sx, y: sy, a, but: a, n, p: Array.from({ length: n }, (_, i) => [sx - Math.cos(a) * i * 7, sy - Math.sin(a) * i * 7]), peau: SERPENTS[moi ? S().serpent : K[k % K.length]] || SERPENTS.vert, abri: 2, reste: 0, pense: 0 }; };
-    const L = [neuf(true)]; while (L.length < 7) L.push(neuf(false, L.length)); let moi = L[0]; L.slice(1).forEach(s => { while (Math.hypot(s.x - moi.x, s.y - moi.y) < 420) Object.assign(s, neuf(false, 1 + Math.floor(al() * 6))); });
-    const baies = []; const baie = (bx, by) => baies.push([bx ?? 20 + al() * (M - 40), by ?? 20 + al() * (M - 40), ['#ffd21f', '#ff4d67', '#8fe3ff', '#c9a4ff'][Math.floor(al() * 4)]]); while (baies.length < 190) baie();
-    g.moi = moi; g.L = L;
+    const L = garde ? garde.L.map(({ sk, ...s }) => ({ ...s, peau: SERPENTS[s.moi ? S().serpent : sk] || SERPENTS.vert })) : [neuf(true)]; while (L.length < 7) L.push(neuf(false, L.length)); let moi = L[0]; if (garde) moi.abri = 2; else L.slice(1).forEach(s => { while (Math.hypot(s.x - moi.x, s.y - moi.y) < 420) Object.assign(s, neuf(false, 1 + Math.floor(al() * 6))); });
+    const baies = []; const baie = (bx, by) => baies.push([bx ?? 20 + al() * (M - 40), by ?? 20 + al() * (M - 40), ['#ffd21f', '#ff4d67', '#8fe3ff', '#c9a4ff'][Math.floor(al() * 4)]]); if (garde) baies.push(...garde.baies); while (baies.length < 190) baie();
+    g.moi = moi; g.L = L; const nomPeau = p => Object.keys(SERPENTS).find(k => SERPENTS[k] === p); g.photo = () => ({ L: L.map(({ peau, ...s }) => ({ ...s, sk: nomPeau(peau) })), baies });
     const vise = e => { const r = c.getBoundingClientRect(); moi.but = Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); };
     c.onpointerdown = e => { c.setPointerCapture?.(e.pointerId); vise(e); e.preventDefault(); }; c.onpointermove = vise;
     const clavier = e => { if (g.fin) return removeEventListener('keydown', clavier); const k = { ArrowUp: -1.571, ArrowDown: 1.571, ArrowLeft: 3.1416, ArrowRight: 0 }[e.key]; if (k !== undefined) { moi.but = k; e.preventDefault(); } }; addEventListener('keydown', clavier);
@@ -110,17 +128,17 @@ function ARCADE(A) {
       for (const s of L) { x.globalAlpha = s.abri ? .55 : 1; x.strokeStyle = '#120d24'; x.lineWidth = 4; const P = s.p; for (let i = P.length - 1; i > 0; i--) if (vu(P[i][0], P[i][1]) && i % 2 === 0) { x.fillStyle = s.peau[2][(i >> 2) % s.peau[2].length]; x.beginPath(); x.arc(P[i][0], P[i][1], 12 - 4 * i / P.length, 0, 7); x.stroke(); x.fill(); }
         x.fillStyle = s.peau[3]; x.beginPath(); x.arc(s.x, s.y, 14, 0, 7); x.stroke(); x.fill(); for (const k of [-.6, .6]) { const u = s.x + Math.cos(s.a + k) * 8, v = s.y + Math.sin(s.a + k) * 8; x.fillStyle = '#fff'; x.beginPath(); x.arc(u, v, 5, 0, 7); x.fill(); x.fillStyle = '#120d24'; x.beginPath(); x.arc(u + Math.cos(s.a) * 2, v + Math.sin(s.a) * 2, 2.6, 0, 7); x.fill(); } } x.globalAlpha = 1; x.restore();
     }
-    const boucle = t => { if (g.fin) return; if (pause()) { g.t = t; return requestAnimationFrame(boucle); } const ms = Math.min(50, Math.max(0, t - g.t)), vrai = t - g.t; g.t = t; const ok = pas(ms / 1000); peins(); $('#sc').textContent = g.score; if (!temps(vrai)) return fini('Temps écoulé'); if (!ok) return fini('Aïe, touché !'); requestAnimationFrame(boucle); }; requestAnimationFrame(boucle);
+    const boucle = t => { if (g.fin) return; if (pause()) { g.t = t; return requestAnimationFrame(boucle); } const ms = Math.min(50, Math.max(0, t - g.t)), vrai = t - g.t; g.t = t; if (g.attend > 0) { peins(); trois(x, W, H, ms); return requestAnimationFrame(boucle); } const ok = pas(ms / 1000); peins(); $('#sc').textContent = g.score; if (!ok) return fini('Aïe, touché !'); if (!temps(vrai)) return fini('Temps écoulé', true); requestAnimationFrame(boucle); }; requestAnimationFrame(boucle);
   }
 
   /* ========== Murs de glacier ========== */
-  function blocs() {
+  function blocs(garde) {
     cadre('<canvas id="toile" aria-label="Grille de 8 sur 8"></canvas>', 'Glisse un bloc sur la grille. La partie s’arrête quand plus aucun bloc ne rentre.');
     const N = 8, W = Math.min(460, $('.ecran').clientWidth, Math.max(300, (innerHeight - 250) / 1.34)), T = W / N, H = W + T * 2.7, [c, x] = toile(W, H), g = G, al = Math.random; c.style.maxWidth = W + 'px';
-    const Gr = Array.from({ length: N }, () => Array(N).fill(null)); let main = [], prise = null, eclat = [];
+    const Gr = garde ? garde.Gr : Array.from({ length: N }, () => Array(N).fill(null)); let main = [], prise = null, eclat = [];
     const va = (f, u, v) => f.every(([a, b]) => Gr[v + b]?.[u + a] === null), rentre = f => { for (let v = 0; v < N; v++) for (let u = 0; u < N; u++) if (va(f, u, v)) return true; return false; };
     const distribue = () => { const ok = FORMES.filter(rentre); main = [0, 1, 2].map(i => ({ f: i === 0 && ok.length ? ok[Math.floor(al() * ok.length)] : FORMES[Math.floor(al() * FORMES.length)], n: Math.floor(al() * 5) })); };
-    distribue(); Object.assign(g, { Gr, T, W, va }); Object.defineProperty(g, 'main', { get: () => main });
+    if (garde) { main = garde.main; g.bloque = !main.some(q => q && rentre(q.f)); } else distribue(); Object.assign(g, { Gr, T, W, va, attend: 0, photo: () => ({ Gr, main }) }); Object.defineProperty(g, 'main', { get: () => main });
     const petit = T * .5, place = i => W / 3 * (i + .5), dims = f => [Math.max(...f.map(q => q[0])) + 1, Math.max(...f.map(q => q[1])) + 1];
     const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }, cible = () => { const [w, h] = dims(main[prise.i].f); return [Math.round((prise.x - w * T / 2) / T), Math.round((prise.y - T * 1.4 - h * T / 2) / T)]; };
     c.onpointerdown = e => { const [u, v] = pos(e), i = Math.floor(u / (W / 3)); if (v < W || !main[i]) return; c.setPointerCapture?.(e.pointerId); prise = { i, x: u, y: v }; e.preventDefault(); };
@@ -134,7 +152,7 @@ function ARCADE(A) {
       main.forEach((P, i) => { if (!P || prise?.i === i) return; const [w, h] = dims(P.f); x.globalAlpha = rentre(P.f) ? 1 : .35; bloc(P.f, P.n, place(i) - w * petit / 2, W + T * 1.4 - h * petit / 2, petit); x.globalAlpha = 1; });
       if (prise) { const P = main[prise.i], [w, h] = dims(P.f), [u, v] = cible(); if (va(P.f, u, v)) { x.fillStyle = '#ffd21f88'; P.f.forEach(([a, b]) => x.fillRect((u + a) * T, (v + b) * T, T, T)); } bloc(P.f, P.n, prise.x - w * T / 2, prise.y - T * 1.4 - h * T / 2, T); }
       eclat = eclat.filter(q => (q[2] -= ms / 350) > 0); eclat.forEach(([u, v, k]) => { x.fillStyle = `rgba(255,255,255,${k})`; x.fillRect(u * T + T * (1 - k) / 2, v * T + T * (1 - k) / 2, T * k, T * k); });
-      $('#sc').textContent = g.score; if (!temps(ms)) return fini('Temps écoulé'); if (g.bloque && !eclat.length) return fini('Plus de place !'); requestAnimationFrame(boucle); }; requestAnimationFrame(boucle);
+      $('#sc').textContent = g.score; if (g.bloque && !eclat.length) return fini('Plus de place !'); if (!temps(ms)) return g.bloque ? fini('Plus de place !') : fini('Temps écoulé', true); requestAnimationFrame(boucle); }; requestAnimationFrame(boucle);
   }
 
   /* ---------- Réglages, protégés par un code choisi par le parent ---------- */
@@ -142,5 +160,5 @@ function ARCADE(A) {
     return `<section class="carte"><h2>Arcade</h2><p>L’arcade s’ouvre après une expédition : des missions sérieuses dans des matières différentes, imposées par le jeu, et 4 minutes de vrai travail par mission demandée. Les pauses longues et les parties jouées au hasard ne comptent pas. Le temps gagné s’additionne dans une réserve, utilisable à tout moment, jusqu’au maximum choisi ici.</p><p>${D.length ? `Durée moyenne mesurée d’une mission : <b>${moy.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} min</b>, sur les ${D.length} dernières.` : 'La durée réelle des missions s’affichera ici.'}</p>
     <div class="regl">${ch('Missions à faire', 'n', [2, 3, 4, 5, 6], ' missions')}${ch('Temps gagné par expédition', 'min', [0, 3, 4, 5, 7, 10], ' minutes')}${ch('Réserve maximale', 'max', [5, 10, 15, 30], ' minutes')}${ch('Un jour compte à partir de', 'jour', [5, 8, 10, 12, 15, 20, 30], ' minutes de travail')}<label>${S().pin ? 'Code parent' : 'Choisissez un code parent (4 chiffres)'} <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label></div><div class="rang">${btn('Enregistrer', 'regle', 'doux')}<span id="mesr" role="status"></span></div></section>`; };
   actions.regle = () => { const p = $('#pin').value, m = $('#mesr'), s = S(); if (!/^\d{4}$/.test(p)) { m.textContent = 'Il faut 4 chiffres.'; return; } if (s.pin && s.pin !== p) { m.textContent = 'Ce n’est pas le bon code.'; return; } s.pin = p; s.reg = { n: +$('#n').value, min: +$('#min').value, max: +$('#max').value, jour: +$('#jour').value }; A.garde(); $('#pin').value = ''; m.textContent = 'Réglages enregistrés.'; };
-  return { manque, travail, temps: temps2, credite, bouton, reserve: () => plafond() / 60, effort: () => reg().n * 4, minutes: () => reg().min, nb: () => reg().n, exp, stop, jauge, mission, reglages, oublie: () => { attente = 0; }, get partie() { return G || ARC.partie; } };
+  return { manque, travail, temps: temps2, etape, credite, bouton, reserve: () => plafond() / 60, effort: () => reg().n * 4, minutes: () => reg().min, nb: () => reg().n, exp, stop, jauge, mission, reglages, oublie: () => { attente = 0; }, garde: ok => { actif(); if (ok && attente >= 5) travail(true); }, get partie() { return G || ARC.partie; } };
 }

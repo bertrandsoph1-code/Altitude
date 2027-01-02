@@ -10,9 +10,12 @@ function MODULES(A) {
     const i = ici; ici = null; if (!i) return null; if (i === 'dv') { DEVOIRS.ferme(); document.body.classList.remove('dv-plein'); return null; }
     PAYS.fin(); if (i.m && i.g) { const s = S(); s.parties = (s.parties || 0) + 1; i.cr += A.crocs(REGLE_MODULES.mission); A.mission('geo', true, 'pays'); } else A.travail(i.n > 0); A.garde(); return i;
   }
-  actions.devoirs = () => {
+  actions.devoirjour = () => actions.devoirs(DEVOIRS.premier(S().dv || {})?.id);
+  actions.devoirs = aller => {
     ecran('<div id="dv"></div>'); ici = 'dv'; const s = S(); s.dv = s.dv || {};
-    DEVOIRS.ouvre($('#dv'), { niveau: A.niveau, prog: s.dv, garde: () => A.garde(), dessin: m => LEO(m), base: A.ocr, quitte: () => A.accueil(),
+    DEVOIRS.ouvre($('#dv'), { niveau: A.niveau, prog: s.dv, garde: () => A.garde(), dessin: m => LEO(m), base: A.ocr, quitte: () => A.accueil(), aller,
+      prime: n => { A.crocs(n); A.entete(); return n; }, // hors du plafond du jour : une fois par devoir
+      etape: () => { const d = jourDv(); if (!d.m) { d.m = 1; A.etape('francais'); } }, // la première étape du jour compte comme une mission
       gagne: n => { const d = jourDv(), g = Math.max(0, Math.min(n, REGLE_MODULES.dvCrocs - d.c)); d.c += g; A.crocs(g); A.garde(); A.entete(); return g; },
       temps: t => { const d = jourDv(), k = Math.max(0, Math.min(t, REGLE_MODULES.dvEcran, REGLE_MODULES.dvJour - d.s)); d.s += k; A.temps(k); } });
   };
@@ -24,5 +27,5 @@ function MODULES(A) {
       retour: () => { const r = ferme(); if (!r?.g) return m ? actions.jouer() : A.accueil(); montre(`<div class="page"><section class="carte fin"><h1>${r.m ? 'Mission accomplie !' : 'Bien voyagé !'}</h1><p>${r.g > 1 ? `${r.g} nouvelles étoiles` : 'Une nouvelle étoile'} sur ta carte du monde.</p><p class="gain">${CROC}+${r.cr} Crocs</p><div class="rang">${btn('Mission suivante', 'jouer', 'gros')}${btn('Camp', 'accueil', 'doux')}</div></section>${A.jauge()}</div>`); confettis(); dit('Demain, retrouve ces pays sur un vrai globe ou un atlas.', '', 'content'); } });
   };
   const faire = () => DEVOIRS.aFaire(S().dv || {});
-  return { ferme, faire, get ici() { return ici; } };
+  return { ferme, faire, premier: () => DEVOIRS.premier(S().dv || {}), get ici() { return ici; } };
 }

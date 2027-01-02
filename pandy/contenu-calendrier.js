@@ -2,7 +2,7 @@
 /* Réglages CM1 du calendrier. Jour validé : 12 min de vrai travail (8 jusqu'à la v13). Expédition : 3 missions, 4 min d'arcade, réserve 10 min. */
 const RYTHME = { n: 3, min: 4, max: 10, jour: 12 };
 const NIVEAU_JEU = 'cm1', DOSSIER_OCR = '../ocr/';
-const CALENDRIER = { jour: 15, semaine: [5, 60], mois: 20 };
+const CALENDRIER = { jour: 15, semaine: [5, 60], mois: 20, debut: '2027-01-01', debutMin: 8, rendre: 14 };
 const SERIE = { jokers: 2, coffres: { 3: 30, 7: 60, 14: 120, 30: 250 } };
 const NOTE_MATIERES = { anglais: 'Comparé au programme d’anglais de l’école primaire, pas à une section internationale.' };
 /* Cadeaux du calendrier, un par mois (janvier d'abord), et objets exclusifs des coffres de série. Même repère que les trophées. */
