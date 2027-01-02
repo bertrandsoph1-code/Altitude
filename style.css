@@ -345,3 +345,5 @@ main{padding-bottom:240px}
 .duo.num.ouvert{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;align-items:start}.duo.num.ouvert .champ input{width:232px}.duo:not(.num).ouvert #br{margin-top:16px}.jeu .br-rang{margin:10px 0}
 @media(min-width:900px) and (orientation:landscape){.page:has(.duo.num.ouvert){max-width:1140px}.carte:has(.duo.num.ouvert){position:relative;padding-right:calc(54% + 24px)}.duo.num.ouvert{display:block}.duo.num.ouvert #br{position:absolute;top:20px;right:22px;width:calc(54% - 22px)}.duo.num.ouvert canvas{height:clamp(300px,calc(100vh - 430px),468px)}.carte:has(.duo.num.ouvert) #bas .gros{flex:1 0 100%}.carte:has(.duo.num.ouvert) .pave button{min-height:46px}.carte:has(.duo.num.ouvert) .br-ouvre{position:absolute;top:20px;right:24px;min-height:44px;padding:4px 14px}body:has(.duo.num.ouvert) #pic{left:45%;right:12px;margin:0}}
 @media(max-width:620px){.duo.num.ouvert{display:block}.duo.num.ouvert #br{margin-top:14px}.brouillon canvas{height:260px}}
+
+.affiche h1.accent{margin-top:.16em}@media(max-height:780px) and (min-width:900px){.affiche h1.accent{font-size:58px}}@media(max-width:620px){.affiche>p{font-size:14px}}

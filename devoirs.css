@@ -35,3 +35,5 @@
 .carte .dv-type+.note{margin:0 0 12px}.dv-dit+.note{text-align:left}
 
 .dv-cmd .gros,#dv .rang .gros{position:relative}#dv .carte .rang{gap:22px 34px}.dv-cmd{row-gap:22px}.dv-cmd .gros::after{content:"";position:absolute;inset:-10px -14px -14px -22px}
+
+.dv-prime{font-size:1.25em}.dv-promis{margin:12px 0 0}
