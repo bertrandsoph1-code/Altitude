@@ -16,7 +16,7 @@ function BOUTIQUE(A) {
   const corps = e => `<image href="${source(e)}" x="0" y="-10" width="200" height="330"/>`;
   const tons = () => `<div class="tons" role="group" aria-label="Couleur de peau">${TONS.map((c, i) => `<button data-a="ton:${i}" aria-label="Teinte ${i + 1}" aria-pressed="${i === (S().ton || 0)}" style="background:${c}"></button>`).join('')}`;
   const TRAIT = `stroke="${ENCRE}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
-  const fiche = { a: id => [PERSOS[id][0], PERSOS[id][1], img(fixe(id))], l: id => [LOOKS[id][0], LOOKS[id][1], img(`look-${id}`)], t: id => [TENUES[id][0], TENUES[id][2], img(`article-${id}`)], e: id => [EFFETS[id], null, img(`effet-${id}`)], o: id => [OBJ(id)[0], OBJ(id)[1], `<svg viewBox="-125 -178 250 186"><g ${TRAIT}>${OBJ(id)[2]}</g></svg>`], m: id => [MURS[id][0], MURS[id][1], `<svg viewBox="0 0 100 70"><path d="M0 0H100V70H0z" fill="${MURS[id][2]}"/><path d="M0 24H100M0 48H100" stroke="${MURS[id][3]}" stroke-width="5"/></svg>`], s: id => [SERPENTS[id][0], SERPENTS[id][1], APERCU.s(id)], b: id => [BLOCS[id][0], BLOCS[id][1], APERCU.b(id)] };
+  const fiche = { a: id => [PERSOS[id][0], PERSOS[id][1], img(fixe(id))], l: id => [LOOKS[id][0], LOOKS[id][1], img(`look-${id}`)], t: id => [TENUES[id][0], TENUES[id][2], img(`article-${id}`)], e: id => [EFFETS[id], null, img(`effet-${id}`)], o: id => [OBJ(id)[0], OBJ(id)[1], OBJETS[id] ? img(`objet-${id}`) : `<svg viewBox="-125 -178 250 186"><g ${TRAIT}>${OBJ(id)[2]}</g></svg>`], m: id => [MURS[id][0], MURS[id][1], `<svg viewBox="0 0 100 70"><path d="M0 0H100V70H0z" fill="${MURS[id][2]}"/><path d="M0 24H100M0 48H100" stroke="${MURS[id][3]}" stroke-width="5"/></svg>`], s: id => [SERPENTS[id][0], SERPENTS[id][1], APERCU.s(id)], b: id => [BLOCS[id][0], BLOCS[id][1], APERCU.b(id)] };
   const ferme = c => { const [t, id] = c.split(':'); return t === 'l' && !aMoi(c) && (LOOKS[id][2] || 0) > A.stade() ? LOOKS[id][2] : 0; }; // tenue qui attend un prestige
   const aMoi = c => { const [t, id] = c.split(':'); return fiche[t](id)[1] === 0 || (S().poss || []).includes(c); };
   const porte = c => { const [t, id] = c.split(':'), s = S(); return t === 'a' ? s.av === id : t === 't' ? etat().tenue[TENUES[id][1]] === id : t === 'l' ? etat().look === id : t === 'e' ? s.effet === id : t === 's' ? (s.serpent || 'vert') === id : t === 'b' ? (s.bloc || 'pierre') === id : t === 'o' ? !!s.maison?.pose?.[id] : (s.maison?.mur || 'bois') === id; };
@@ -37,10 +37,21 @@ function BOUTIQUE(A) {
     const s = S(), v = vus(), maison = onglet === 'maison', y = scrollY;
     montre(`<div class="page large"><section class="carte"><div class="titre"><h1>${maison ? 'Ma maison' : 'Mon perso'}</h1><span class="bourse">${CROC}${s.crocs}</span></div>
     <div class="onglets dedans">${[['tenues', 'Tenues'], ['persos', 'Personnages'], ['effets', 'Effets'], ['maison', 'Maison'], ['arcade', 'Arcade']].map(([i, n]) => `<button data-a="rayon:${i}" aria-pressed="${i === onglet}">${n}</button>`).join('')}</div>
-    <div class="vitrine ${maison ? 'piece' : ''}"><div class="modele">${maison ? `<svg id="piece" viewBox="0 0 600 380" role="img" aria-label="Ta maison">${TRAME}${PIECE(v.maison, corps(etat()))}</svg><p class="note">Fais glisser les objets, et toi aussi, pour tout placer.</p>` : `<div class="hote3d"><img src="${source(etat(v))}" alt="${PERSOS[etat(v).av][0]}"></div><p class="note">Fais glisser ton perso pour le tourner.</p>` + (PERSOS[etat(v).av][2] ? tons() + '</div>' : '')}<div class="achat" role="status">${achat()}</div></div>
+    <div class="vitrine ${maison ? 'piece' : ''}"><div class="modele">${maison ? `<div class="hote3d maison3d"><svg id="piece" viewBox="0 0 600 380" role="img" aria-label="Ta maison">${TRAME}${PIECE(v.maison, corps(etat()))}</svg></div><p class="note">Fais glisser les objets, et toi aussi, pour tout placer.</p>` : `<div class="hote3d"><img src="${source(etat(v))}" alt="${PERSOS[etat(v).av][0]}"></div><p class="note">Fais glisser ton perso pour le tourner.</p>` + (PERSOS[etat(v).av][2] ? tons() + '</div>' : '')}<div class="achat" role="status">${achat()}</div></div>
     <div>${maison ? rares() + '<h2>À acheter</h2>' + grille('o', OBJETS) + grille('m', MURS) : onglet === 'arcade' ? grille('s', SERPENTS) + grille('b', BLOCS) + '<p class="note">Ils changent l’apparence, pas les chances de gagner.</p>' : onglet === 'effets' ? A.quete().boutique() + grille('e', EFFETS) : onglet === 'persos' ? `<p>Chaque semaine de travail débloque un nouveau personnage. Touche une silhouette pour le voir en 3D.</p>${btn('Ma carte à montrer', 'carte', 'doux')}` + grille('a', Object.fromEntries([...Object.keys(PERSOS).filter(i => !DEBLOQUE.ordre.includes(i)), ...DEBLOQUE.ordre].map(i => [i, 1]))) : '<h2>Tenues complètes</h2>' + grille('l', LOOKS) + (ARTICLES3D.length ? '<h2>Accessoires</h2>' + grille('t', Object.fromEntries(ARTICLES3D.map(i => [i, 1]))) : '')}</div></div>
     <div class="rang">${btn('Retour au jeu', 'accueil', 'gros')}</div></section></div>`, false);
-    scrollTo(0, y); if (maison) glisse(); else if (onglet !== 'arcade') scene(v);
+    scrollTo(0, y); if (maison) { glisse(); piece3d(v.maison); } else if (onglet !== 'arcade') scene(v);
+  }
+  /* maison en 3D : mêmes positions que le dessin, gardées dans st.maison */
+  async function piece3d(m) {
+    const h = $('.maison3d'); if (!h) return; if (panne) return h.classList.add('fixe');
+    try {
+      const P = await charge(); P.surPanne = () => { panne = true; const q = $('.hote3d'); q?.classList.remove('pret'); q?.classList.add('fixe'); };
+      if (!h.isConnected) return;
+      P.bouge = (k, xy) => { const a = S().maison; if (k !== 'moi' && !a?.pose?.[k]) return; const n = S().maison = { pose: {}, ...a }; if (k === 'moi') n.moi = xy; else n.pose = { ...n.pose, [k]: xy }; };
+      P.pose = () => A.garde();
+      await P.maison(h, etat(), m, OBJ); if (!h.isConnected) return; h.classList.add('pret'); if (bravo) { bravo = false; P.salue(); }
+    } catch (e) { panne = true; h.classList.add('fixe'); }
   }
   function glisse() {
     const svg = $('#piece'); let o = null, dx, dy; const p = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 600, (e.clientY - r.top) / r.height * 380]; };
