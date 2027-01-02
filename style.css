@@ -334,3 +334,5 @@ main{padding-bottom:240px}
 /* maison en 3D */
 .hote3d.maison3d{aspect-ratio:600/400;max-height:min(70vh,620px);background:#3d4fae;touch-action:none}.maison3d>svg{display:none;width:100%;height:100%;touch-action:none}.maison3d.fixe>svg{display:block}
 @media(max-width:560px){.hote3d.maison3d{aspect-ratio:600/470}}
+
+.corr{border-top:2px solid #d8dcee;padding:14px 0}.corr .notion{margin:0 0 6px}.corr .doux{margin-top:12px}.annee{margin-bottom:14px}.annee~details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}.annee~details>summary::before{content:"+";width:24px}.annee~details[open]>summary::before{content:"−"}.annee~h3{margin:18px 0 6px}.annee th{text-align:left;font-size:14px;padding:6px 8px}.annee td{font-weight:600}.annee td:first-child{font-weight:400}
