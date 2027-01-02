@@ -4,7 +4,7 @@
 /* Rythme de départ, modifiable dans l'Espace parent : missions par expédition, minutes d'arcade gagnées, réserve maximum, minutes de travail pour valider un jour. */
 const RYTHME = { n: 4, min: 7, max: 15, jour: 20 };
 const NIVEAU_JEU = '6e', DOSSIER_OCR = 'ocr/'; // niveau des devoirs et du tour du monde ; dossier de lecture des photos
-const CALENDRIER = { jour: 15, semaine: [5, 60], mois: 20 };
+const CALENDRIER = { jour: 15, semaine: [5, 60], mois: 20, debut: '2027-01-01', debutMin: 15, rendre: 14 }; // debut : jour où le calendrier est arrivé, debutMin : minutes qui le validaient ; rendre : jours que le parent peut encore valider
 const CADEAU_MOIS = [
   ['Igloo lumineux', '<path d="M-64 0a64 62 0 0 1 128 0z" fill="#dff3ff"/><path d="M-62-16H62M-54-34H54M-34-52H34M-30-16V0M30-16V0M0-34v-18" stroke="#8fc6e6" stroke-width="4"/><path d="M-22 0v-16a22 20 0 0 1 44 0V0z" fill="#ffd21f"/>'],
   ['Traîneau de course', '<path d="M-76-34H52q20 0 24-24" fill="none" stroke-width="9"/><path d="M-70-34l10-34h74l20 34z" fill="#e0233f"/><path d="M-76-4H60q18 0 20-18" fill="none" stroke="#ffd21f" stroke-width="9"/><path d="M-50-34v28M30-34v28" stroke-width="7"/>'],

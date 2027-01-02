@@ -6,6 +6,7 @@ const BOITE_DESSIN = (ouverte, x = '') => `<svg viewBox="0 0 120 120" class="${x
 function BOITE(A) {
   const S = () => A.st(), R = REGLE_BOITE, { btn, pl, montre, dit, actions } = A, bm = () => { const s = S(); return s.bm = s.bm || { d: 0, o: [], an: [] }; };
   function valide(coffre) { const b = bm(), j = A.jour(); if (b.der === j) return; b.der = j; if (!coffre) b.d++; } // appelé quand la journée est validée
+  const plus = () => { bm().d++; }; // un jour validé après coup
   const pret = () => bm().d > 0;
   const camp = () => { const b = bm(), fait = A.fait(), m = A.minutes(); return pret() ? `<button class="du-jour pret" data-a="boite">${BOITE_DESSIN(0, 'bouge')}<span><b>Boîte mystère</b><small>Elle est à toi, ouvre-la !</small></span></button>` : `<button class="du-jour" data-a="boite">${BOITE_DESSIN(0)}<span><b>Boîte mystère</b><small>${fait ? 'La prochaine demain' : `Encore ${m} min de travail`}</small></span></button>`; };
   const mien = c => (S().poss || []).includes(c), cadeaux = () => ARTICLES3D.filter(i => TENUES[i] && TENUES[i][2] <= R.prixMax && !mien('t:' + i));
@@ -26,5 +27,5 @@ function BOITE(A) {
   };
   actions.collection = () => { A.fond(''); const an = bm().an, E = S().exclu || [], n = AUTOCOLLANTS.filter((_, i) => E.includes('s' + i)).length;
     montre(`${A.tetiere('Ma collection')}<div class="page large"><section class="carte"><h2>Anecdotes, ${an.length} sur ${ANECDOTES.length}</h2>${an.length ? `<div class="anecdotes">${an.map(i => `<div class="anecdote"><small>${ANECDOTES[i][0]}</small><b>${ANECDOTES[i][1]}</b><p>${ANECDOTES[i][2]}</p></div>`).join('')}</div>` : '<p>La première t’attend dans une boîte mystère.</p>'}</section><section class="carte"><h2>Autocollants, ${n} sur ${AUTOCOLLANTS.length}</h2><div class="vitrines">${AUTOCOLLANTS.map(([t], i) => E.includes('s' + i) ? `<button data-a="pose:s${i}">${A.objet('s' + i)}<b>${t}</b><small>Coller chez moi</small></button>` : `<div>${A.objet('s' + i).replace('<svg', '<svg class="ombre"')}<b>?</b></div>`).join('')}</div></section></div>`); dit(an.length ? 'Choisis une anecdote et pose la question à table, ce soir.' : 'Une boîte par jour de travail. Ta collection va vite grandir.'); };
-  return { valide, camp, pret };
+  return { valide, plus, camp, pret };
 }

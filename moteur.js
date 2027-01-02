@@ -93,6 +93,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-a]')
 function montre(html, haut = true) { MD?.ferme(); window.PERSO3D?.arrete(); vue.innerHTML = typo(html); if (haut) { scrollTo(0, 0); vue.focus({ preventScroll: true }); } entete(); }
 let JX = null, BQ = null, AR = null, SE = null, DF = null, GR = null, QT = null, ET = null, MO = null, BM = null, MD, TR = null, RT = null, BL = null;
 const HP = o => `<svg viewBox="0 0 36 30" aria-hidden="true"><path d="M3 10h7l9-8v26l-9-8H3z" fill="#fff"/><path d="${o ? 'M24 9q5 6 0 12M29 5q9 10 0 20' : 'M24 10l9 10M33 10l-9 10'}" fill="none" stroke="${o ? '#ffd21f' : '#ff8a98'}" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+const serieux = () => { const J = JX?.partie, h = (sess?.hasards || []).filter(Boolean).length; return J ? J.essais >= 2 && J.essais - J.hasard >= J.essais * .6 : sess ? sess.i >= 1 && h <= sess.i * .3 : false; }; // activité interrompue, mais vraiment travaillée : son temps compte
+document.addEventListener('visibilitychange', () => { if (document.hidden && occupe() && !AR?.partie) AR.garde(serieux()); });
 const occupe = () => !!(sess || JX?.partie || AR?.partie);
 function entete() {
   $('#haut').innerHTML = `<button class="logo" data-a="logo" aria-label="Altitude, retour à l’accueil">Altitude</button><button class="bourse" data-a="perso:tenues" ${occupe() ? 'disabled' : ''} aria-label="${st.crocs} Crocs, ouvrir mon perso">${CROC}${fr(st.crocs)}</button><button class="hp" data-a="son" aria-pressed="${st.son !== false}" aria-label="Son ${st.son === false ? 'coupé' : 'activé'}">${HP(st.son !== false)}</button><button class="mode" data-a="guide" ${AR?.partie ? 'disabled' : ''} aria-label="Mode d’emploi">?</button><button data-a="parent">Espace parent</button>`;
@@ -136,8 +138,8 @@ function guide() {
 actions.guide = () => guide(); actions.guideok = () => { st.guide = 1; garde(); $('#guide')?.close(); };
 /* ---------- Camp de base : un seul grand bouton, tout le reste dans le bandeau du bas ---------- */
 function accueil() {
-  MD?.ferme(); JX.stop(); AR.stop(); AR.oublie(); if (!st.av) { sess = null; fond(''); return BQ.entree(); }
-  sess = null; st.sess = null; semaine(); AR.credite(); SE.ajoute(0); garde(); fond('');
+  MD?.ferme(); AR.garde(serieux()); JX.stop(); AR.stop(); AR.oublie(); if (!st.av) { sess = null; fond(''); return BQ.entree(); }
+  sess = null; st.sess = null; semaine(); AR.credite(); SE.rattrape(); SE.ajoute(0); garde(); fond('');
   const mat = courante(), rev = aRevoir(), conf = P().matieres.flatMap(m => aConfirmer(m.id)), n = SE.suite(), j = jour(), m = AR.exp().m, neufs = HISTOIRE.filter((e, i) => i < ouverts() && !st.lu?.[i]).length + DF.aLire(), cof = (st.coffre || []).length, arc = st.arcade || 0, troph = DF.bulle(); if (st.guide) GR.fete();
   const tuile = (a, ic, t, d, x = '') => `<button data-a="${a}" class="${x}"><svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="${ENCRE}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${ic}</g></svg><span><b>${t}</b><small>${d}</small></span></button>`;
   montre(`<div class="camp"><div class="decor"></div>
@@ -155,13 +157,14 @@ function accueil() {
   if (!st.guide) guide();
   const rep = st.quest.find(k => k.rep && !k.vu), f = SE.fete();
   if (f) { confettis(); dit(`<b>Journée validée : +${f.crocs} Crocs.</b>${f.semaine ? ` 5 jours cette semaine : +${f.semaine} Crocs !` : ''}${f.mois ? ` 20 jours ce mois-ci : « ${EXCLUS[f.mois][0]} » est à toi !` : ''}${f.double ? ` 20 jours ce mois-ci : +${f.double} Crocs !` : ''} ${f.coffre ? `${f.n} jours d’affilée : ton coffre est là.` : `Série : ${pl(f.n, 'jour')}. Coffre à ${SE.prochain(f.n)} jours.`}`, f.coffre ? btn('Ouvrir le coffre', 'coffre') : BM.pret() ? btn('Ouvrir ma boîte mystère', 'boite') : '', 'content'); }
+  else if (st.rendu?.length) { const L = st.rendu; delete st.rendu; garde(); dit(`<b>${L.length > 1 ? `Ces jours comptent` : 'Ce jour compte'} maintenant : ${L.map(j => dateFr(j).slice(0, -5)).join(', ')}.</b><p>Tu avais bien travaillé. Crocs et points sont ajoutés. Série : ${pl(n, 'jour')}.</p>`, '', 'content'); }
   else if (QT.dispo()) dit('<b>Ta quête papier est validée !</b><p>Tu peux choisir un effet animé pour ton perso.</p>', btn('Choisir mon effet', 'perso:effets'), 'content');
   else if (st.guide && TR.bulle()) { /* Safari ou icône : partie à emmener */ }
   else if (rep) dit(`<b>Un parent a répondu à ta question !</b><p>${esc(rep.t)}</p><p>${esc(rep.rep)}</p>`, btn('Compris', `vu:${st.quest.indexOf(rep)}`));
   else if (cadeau) { dit(`<b>Tes étapes déjà faites te rapportent ${cadeau} Crocs !</b><p>J’ai tout changé : plus besoin de finir le test. Joue, et équipe ton perso.</p>`, btn('Voir mon perso', 'perso:tenues'), 'content'); cadeau = 0; }
   else if (troph) dit(troph[0], troph[1], 'content');
   else if (st.neuf3d) { const r = st.neuf3d.n; delete st.neuf3d; garde(); dit(`<b>Ton perso passe en 3D !</b><p>${r ? `Certains articles n’existent plus : ${r} Crocs te sont rendus. ` : ''}Va le voir, tu peux le faire tourner.</p>`, btn('Voir mon perso', 'perso:tenues'), 'content'); }
-  else if (conf.length) dit(`Tu savais « ${SK[conf[0]].titre} ». Et aujourd’hui ? 2 minutes, 40 Crocs.`, btn('Je le prouve', `conf:${conf[0]}`));
+  else if (conf.length) dit(`Tu as réussi « ${SK[conf[0]].titre} » il y a quelques jours. Tu sais encore ? <b>5 questions pour la confirmer</b>, 40 Crocs.`, btn('Je la confirme', `conf:${conf[0]}`));
   else if (rev.length) dit(`J’ai gardé ${pl(rev.length, 'erreur')} à corriger. Les corriger rapporte aussi des Crocs.`, btn('Je corrige', 'rev'));
   else if (SE.fait(j) && ET.plus()[0]) { const c = ET.plus()[0]; dit(`Journée validée. Envie de Crocs en plus ? <b>${SK[c].titre}</b> ${ET.pastille(c)}`, btn('J’y vais', ET.va(c)) + btn('Autre chose', 'niveaux')); }
   else dit(!st.parties ? 'Salut, moi c’est Léo ! Le jeu choisit la matière, toi la mission. On y va ?' : ['Touche « Jouer », je t’ouvre la route.', 'Une mission, et on voit après ?', 'La neige est bonne. En route !'][st.parties % 3]);
@@ -531,12 +534,19 @@ const horsLigne = () => `<p class="hl ${HORS.etat}"><i></i>${{ pret: 'Prêt pour
 HORS.quand = () => { const z = $('#hl'); if (z) z.innerHTML = horsLigne(); else if (HORS.etat === 'pret' && $('.camp') && !occupe() && !document.querySelector('dialog[open]')) pretUneFois(); };
 HORS.neuf = () => { if ($('.camp') && !occupe()) HORS.accueil(); };
 function pretUneFois() { try { if (localStorage.getItem(CLE + '.horsligne')) return; localStorage.setItem(CLE + '.horsligne', '1'); } catch (e) { return; } dit('<b>Prêt pour jouer sans internet !</b><p>Tu peux lancer le jeu dans le bus ou en avion, avec cette même icône.</p>', '', 'content'); }
+/* Jours récents : ce que le jeu a mesuré, et la possibilité de valider un jour vraiment travaillé. */
+const joursParent = () => { const J7 = { weekday: 'long', day: 'numeric', month: 'long' }, L = SE.recents(), reste = L.filter(j => !SE.fait(j)); return `<section class="carte" id="joursp"><h2>Jours validés</h2><p>Un jour compte seul après ${SE.but() / 60} minutes de travail mesurées. Un jour vraiment travaillé n’a pas été compté ? Validez-le ici : la série, les points et les Crocs sont recalculés.</p>${L.length ? `<ul class="jours-p">${L.map(j => { const m = SE.minutes(j), vu = (st.jours || []).includes(j); return `<li><span><b>${new Date(j + 'T12:00:00').toLocaleDateString('fr-FR', J7).replace(' 1 ', ' 1er ')}</b><small>${m ? `${m} min mesurées` : vu ? 'Jeu ouvert et utilisé, temps non mesuré' : 'Aucune trace sur cet appareil'}</small></span>${SE.fait(j) ? `<em>${COCHE} Validé${(st.jp || []).includes(j) ? ' par un parent' : ''}</em>` : btn('Valider ce jour', `rendjour:${j}`, 'doux')}</li>`; }).join('')}</ul>` : '<p>Les jours passés s’afficheront ici dès demain.</p>'}${reste.length ? `<label>${st.pin ? 'Code parent' : 'Choisissez un code parent (4 chiffres)'} <input id="pinj" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>` : ''}<p id="mesj" role="status"></p></section>`; };
+actions.rendjour = j => {
+  const p = $('#pinj')?.value || '', m = $('#mesj'); if (!SE.recents().includes(j) || SE.fait(j)) return; if (!/^\d{4}$/.test(p)) { m.textContent = st.pin ? 'Entrez d’abord le code parent, juste au-dessus.' : 'Choisissez d’abord un code à 4 chiffres, juste au-dessus. Il évite que l’enfant valide seul.'; $('#pinj')?.focus(); return; } if (st.pin && st.pin !== p) { m.textContent = 'Ce n’est pas le bon code.'; return; }
+  st.pin = p; st.jp = [...st.jp || [], j]; const c = SE.rends(j); garde(); entete(); $('#joursp').outerHTML = joursParent(); $('#mesj').innerHTML = `<b>Le ${dateFr(j).slice(0, -5)} est validé.</b> +${c} Crocs, +${REGLE_GRADES.jour} points de prestige. Série : ${pl(SE.suite(), 'jour')}.`;
+};
 actions.parent = () => {
   JX.stop(); AR.stop(); fond(''); if (sess?.mode === 'test') st.testEn = sess; sess = null; const T = toutes(), h = T.reduce((a, s) => a + lis(s.cle).h, 0), n = T.reduce((a, s) => a + lis(s.cle).n, 0);
   montre(`<div class="page"><section class="carte"><h1>Espace parent</h1><div class="envoi">${btn('Envoyer à mon parent', 'partage', 'gros')}<p>Ouvre le partage de l’appareil, avec le bilan et la sauvegarde. Rien ne part tout seul : vous choisissez à qui l’envoyer.</p></div><div class="chiffres">${P().matieres.map(m => { const i = indice(m.id), T = m.skills.filter(s => !s.calme).map(s => m.id + '.' + s.id); return `<div>${m.nom}<br><strong>${ET.somme(T)} ★</strong><br>sur ${T.length * 4}${i === null ? '' : `, indice ${i} / 100`}</div>`; }).join('')}</div>
   <p class="note" style="margin-top:12px">L’indice va de 0 à 100 sur tout le programme de l’année : il est bas en début d’année, c’est normal. Une notion ne dépasse 80 que si elle est réussie à nouveau au moins 3 jours plus tard.</p>${courbe()}
   <p>${Math.round(st.temps / 60)} min d’exercice sur ${pl(st.jours.length, 'jour')}. ${pl(n, 'réponse')} en entraînement. ${h ? `<b>${pl(h, 'réponse')} au hasard</b>, non ${h > 1 ? 'comptées' : 'comptée'} dans le niveau (fausse et plus rapide que le temps de lecture).` : 'Aucune réponse au hasard repérée.'}</p><p>${pl(st.parties || 0, 'partie sérieuse', 'parties sérieuses')} de mini-jeux. Les notions marquées « estimation » viennent du test seul : elles se corrigent pendant le jeu.</p>${memoire ? '' : '<p><b>Attention :</b> cet appareil bloque la mémoire du navigateur. La progression sera perdue à la fermeture. Copiez la sauvegarde ci-dessous.</p>'}
   <div class="rang">${btn('Retour au jeu', 'retour', 'gros')}${btn('Copier le bilan', 'copb', 'doux')}</div></section>
+  ${joursParent()}
   ${ET.parent()}
   ${BL.parent()}
   ${RT.parent()}
@@ -572,9 +582,9 @@ actions.charge = (_, b) => {
 };
 
 /* ---------- Démarrage : on reprend la question en cours, si elle existe ---------- */
-SE = CALENDRIERS({ valide: c => BM.valide(c), st: () => st, garde, crocs, jour, parDefaut: RYTHME.jour });
+SE = CALENDRIERS({ boite: () => BM.plus(), valide: c => BM.valide(c), st: () => st, garde, crocs, jour, parDefaut: RYTHME.jour });
 QT = QUOTIDIEN({ $, btn, montre, dit, actions, st: () => st, garde, jour, lundi, crocs, fond, lis, acquis, toutes: () => toutes().filter(s => !s.calme), objectifs: () => P().matieres.flatMap(m => vise(m.id)), existe: c => !!SK[c] && !calme(c), titre: c => SK[c].titre, indice: c => SK[c].indice, matiere: c => MAT(c.split('.')[0]).nom, lance: s => lance(s), accueil: () => accueil(), attente: () => GR.attente() });
-GR = GRADE({ dans, perso3d: () => BQ.module(), pour3d: () => BQ.etat(), photo: () => BQ.refais(), image: () => BQ.image(), avatar: () => BQ.svg(), COCHE, btn, pl, montre, dit, actions, st: () => st, garde, toutes: () => toutes().filter(s => !s.calme), lis, acquis, crocs, fond, accueil: () => accueil(), jour, melange: l => hasard(graine()).melange(l) });
+GR = GRADE({ delai: CONFIRME, titre: c => SK[c].titre, matiere: c => MAT(c.split('.')[0]).nom, dans, perso3d: () => BQ.module(), pour3d: () => BQ.etat(), photo: () => BQ.refais(), image: () => BQ.image(), avatar: () => BQ.svg(), COCHE, btn, pl, montre, dit, actions, st: () => st, garde, toutes: () => toutes().filter(s => !s.calme), lis, acquis, crocs, fond, accueil: () => accueil(), jour, melange: l => hasard(graine()).melange(l) });
 DF = DEFIS({ grade: () => GR.ligne(), $, vue, btn, pl, montre, dit, actions, st: () => st, garde, lundi, toutes: () => toutes().filter(s => !s.calme), lis, acquis, crocs, fond, lance: s => lance(s), ouvertes, accueil: () => accueil(), titre: c => SK[c].titre, existe: c => !!SK[c] && !calme(c), matieres: () => P().matieres, vues: () => semaine().vus || [], melange: l => hasard(graine()).melange(l), avatar: () => BQ.svg(), saison1: () => ouverts() >= HISTOIRE.length });
 ET = ETOILES({ jour, st: () => st, btn, pl, montre, dit, actions, garde, crocs, lis, acquis, calme, valeur, tetiere, date: d => dateFr(d).slice(0, -5), toutes: () => toutes().filter(s => !s.calme), titre: c => SK[c].titre, matieres: () => P().matieres, note: m => NOTE_MATIERES[m], calmeTout: () => { JX.stop(); AR.stop(); sess = null; fond(''); }, priorites: () => [...Object.entries(DABORD).flatMap(([m, L]) => L.map(i => m + '.' + i)), ...P().matieres.flatMap(m => vise(m.id))] });
 MO = MONSTRE({ $, btn, pl, montre, dit, actions, st: () => st, garde, jour, crocs, fond, lance: s => lance(s), existe: c => !!SK[c] && !calme(c), titre: c => SK[c].titre, matiere: c => MAT(c.split('.')[0]).nom, melange: l => hasard(graine()).melange(l), avatar: () => BQ.svg(), annonce: () => DF.annonce() + GR.ligne() });

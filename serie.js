@@ -23,8 +23,23 @@ function CALENDRIERS(A) {
     const m = j.slice(0, 7), id = 'm' + (+m.slice(5) - 1); if (duMois(m) === CALENDRIER.mois) { if ((s.exclu || []).includes(id)) neuf.double = A.crocs(300); else { s.exclu = [...s.exclu || [], id]; neuf.mois = id; } }
     A.garde();
   }
+  /* Un jour travaillé mais non compté est ajouté après coup. Série et jokers sont recalculés comme si le jour avait compté ; rien ne peut baisser. */
+  function rends(j) {
+    const s = S(), v = s.suite || { n: 0, best: 0, pris: [] }, anc = { n: suite(), jok: s.jok || [] }; if (fait(j) || j > J()) return 0;
+    s.jv = [...s.jv || [], j].sort(); s.jok = []; let n = 0, der = '', casse = false;
+    for (const x of s.jv) { const L = der ? manques(der, x) : []; if (L.length) { if (protege(L)) s.jok = [...s.jok, ...L]; else { n = 0; casse = true; } } n++; der = x; }
+    v.der = der; v.n = n; s.suite = v; if (suite() < anc.n) { s.jok = anc.jok; n = v.n = Math.max(n, anc.n); } v.best = Math.max(v.best || 0, n); if (casse && n < 3) v.pris = []; s.suite = v;
+    Object.keys(SERIE.coffres).map(Number).filter(k => k <= n && !v.pris.includes(k)).forEach(k => { v.pris.push(k); s.coffre = [...s.coffre || [], k]; });
+    let c = A.crocs(CALENDRIER.jour); if (semaine(j).filter(fait).length === CALENDRIER.semaine[0]) c += A.crocs(CALENDRIER.semaine[1]);
+    const m = j.slice(0, 7), id = 'm' + (+m.slice(5) - 1); if (duMois(m) === CALENDRIER.mois) { if ((s.exclu || []).includes(id)) c += A.crocs(300); else s.exclu = [...s.exclu || [], id]; }
+    A.boite?.(); s.rendu = [...s.rendu || [], j]; A.garde(); return c;
+  }
+  /* Minutes connues pour un jour. Le jour d'arrivée du calendrier, le travail déjà fait n'était pas rangé par jour : on le retrouve dans le temps total. */
+  const minutes = j => { const s = S(), c = s.cal || {}, k = c[j] || 0; return Math.floor((j === CALENDRIER.debut && (s.jours || []).includes(j) ? Math.max(k, (s.temps || 0) - Object.entries(c).reduce((a, [x, t]) => a + (x === j ? 0 : t), 0)) : k) / 60); };
+  function rattrape() { const s = S(), j = CALENDRIER.debut; if (s.rat || J() <= j) return; s.rat = 1; if (!fait(j) && minutes(j) >= CALENDRIER.debutMin) rends(j); }
+  const recents = () => [...Array(CALENDRIER.rendre).keys()].map(i => plus(J(), -i - 1)).filter(j => j >= CALENDRIER.debut);
   function ouvre() { // rend { jours, crocs, id } ; id absent quand tous les objets sont déjà gagnés
     const s = S(), n = s.coffre?.[0]; if (!n) return null; s.coffre = s.coffre.slice(1); const L = COFFRES.map((_, i) => 'c' + i).filter(i => !(s.exclu || []).includes(i)), id = L[Math.floor(Math.random() * L.length)], c = (SERIE.coffres[n] || 250) * (id ? 1 : 2); if (id) s.exclu = [...s.exclu || [], id]; A.crocs(c); A.garde(); return { jours: n, crocs: c, id };
   }
-  return { ajoute, ouvre, suite, prochain, semaine, fait, duMois, jokers, but, fete: () => { const n = neuf; neuf = null; return n; }, sec: (j = J()) => S().cal?.[j] || 0, protege: j => (S().jok || []).includes(j), plus, date };
+  return { rends, minutes, rattrape, recents, ajoute, ouvre, suite, prochain, semaine, fait, duMois, jokers, but, fete: () => { const n = neuf; neuf = null; return n; }, sec: (j = J()) => S().cal?.[j] || 0, protege: j => (S().jok || []).includes(j), plus, date };
 }

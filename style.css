@@ -336,3 +336,5 @@ main{padding-bottom:240px}
 @media(max-width:560px){.hote3d.maison3d{aspect-ratio:600/470}}
 
 .corr{border-top:2px solid #d8dcee;padding:14px 0}.corr .notion{margin:0 0 6px}.corr .doux{margin-top:12px}.annee{margin-bottom:14px}.annee~details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}.annee~details>summary::before{content:"+";width:24px}.annee~details[open]>summary::before{content:"−"}.annee~h3{margin:18px 0 6px}.annee th{text-align:left;font-size:14px;padding:6px 8px}.annee td{font-weight:600}.annee td:first-child{font-weight:400}
+
+.jours-p{list-style:none;padding:0;margin:0 0 14px}.jours-p li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;border-top:1px solid #d8dcee;padding:6px 0}.jours-p b{display:block}.jours-p b::first-letter{text-transform:uppercase}.jours-p em{display:flex;align-items:center;gap:6px;font-style:normal;font-weight:600;color:#0b6b43;text-align:right}.jours-p em svg{width:18px;height:18px;flex:none}#pinj{width:90px;margin-left:8px;min-height:44px;font-size:18px}
